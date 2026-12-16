@@ -303,13 +303,10 @@ function updatePlayerHealth(){
   playerFill.style.width=playerHealth+'%';
   playerText.textContent=Math.ceil(playerHealth)+' / 100';
 }
-
 }else{
   playerHealth-=20*dt;
   updatePlayerHealth();
-
   player.materialFlash = true;
-
   if(playerHealth<=0){
     playerHealth=0;
     updatePlayerHealth();
@@ -320,5 +317,3 @@ function updatePlayerHealth(){
   }
 }
 updatePlayerHealth();
-
-
