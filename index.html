@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -30,7 +31,10 @@ html, body {
   overscroll-behavior: none;
 }
 
-body { height: 100vh; height: 100dvh; }
+body {
+  height: 100vh;
+  height: 100dvh;
+}
 
 canvas {
   display: block;
@@ -39,6 +43,8 @@ canvas {
   width: 100%;
   height: 100%;
   touch-action: none;
+  pointer-events: none;
+  z-index: 0;
 }
 
 #title {
@@ -88,9 +94,17 @@ canvas {
   transition: width .15s;
 }
 
-#healthFill { background: #ff3030; }
-#playerHealthFill { background: #248bff; }
-#playerBox { margin-top: 12px; }
+#healthFill {
+  background: #ff3030;
+}
+
+#playerHealthFill {
+  background: #248bff;
+}
+
+#playerBox {
+  margin-top: 12px;
+}
 
 #joystick {
   position: fixed;
@@ -182,6 +196,18 @@ canvas {
   opacity: 0;
   pointer-events: none;
 }
+
+/* ALLE BEDIENELEMENTE ÜBER DEM SPIEL */
+#title,
+#info,
+#healthBox,
+#damageText,
+#joystick,
+.control,
+#message,
+#restart {
+  z-index: 10;
+}
 </style>
 </head>
 
@@ -192,12 +218,16 @@ canvas {
 
 <div id="healthBox">
   <div>GEGNER ❤️</div>
-  <div class="bar"><div id="healthFill" class="fill"></div></div>
+  <div class="bar">
+    <div id="healthFill" class="fill"></div>
+  </div>
   <div id="healthText">100 / 100</div>
 
   <div id="playerBox">
     <div>DEIN LEBEN 💙</div>
-    <div class="bar"><div id="playerHealthFill" class="fill"></div></div>
+    <div class="bar">
+      <div id="playerHealthFill" class="fill"></div>
+    </div>
     <div id="playerHealthText">100 / 100</div>
   </div>
 </div>
@@ -215,9 +245,12 @@ canvas {
 <button id="restart">NOCHMAL SPIELEN</button>
 
 <script type="module">
+
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
+// ==========================
 // SPIELWELT
+// ==========================
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x101a2c);
@@ -229,21 +262,30 @@ const camera = new THREE.PerspectiveCamera(
 
 camera.position.set(0,12,17);
 
-const renderer = new THREE.WebGLRenderer({antialias:true});
+const renderer = new THREE.WebGLRenderer({
+  antialias:true
+});
+
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled = true;
 document.body.appendChild(renderer.domElement);
 
+// ==========================
 // LICHT
+// ==========================
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x354060,2));
+scene.add(
+  new THREE.HemisphereLight(0xffffff,0x354060,2)
+);
 
 const light = new THREE.DirectionalLight(0xffffff,2);
 light.position.set(5,12,8);
 light.castShadow = true;
 scene.add(light);
 
+// ==========================
 // ARENA
+// ==========================
 
 const floor = new THREE.Mesh(
   new THREE.CylinderGeometry(11,11,.5,64),
@@ -271,20 +313,31 @@ ring.position.y=.02;
 scene.add(ring);
 
 for(let i=0;i<12;i++){
+
   const a=i/12*Math.PI*2;
 
   const pillar=new THREE.Mesh(
     new THREE.BoxGeometry(.7,2,.7),
-    new THREE.MeshStandardMaterial({color:0x425878})
+    new THREE.MeshStandardMaterial({
+      color:0x425878
+    })
   );
 
-  pillar.position.set(Math.cos(a)*9,1,Math.sin(a)*9);
+  pillar.position.set(
+    Math.cos(a)*9,
+    1,
+    Math.sin(a)*9
+  );
+
   scene.add(pillar);
 }
 
+// ==========================
 // KÄMPFER
+// ==========================
 
 function makeFighter(color){
+
   const group=new THREE.Group();
 
   const material=new THREE.MeshStandardMaterial({
@@ -303,7 +356,9 @@ function makeFighter(color){
 
   const head=new THREE.Mesh(
     new THREE.SphereGeometry(.38,20,16),
-    new THREE.MeshStandardMaterial({color:0xffd0a0})
+    new THREE.MeshStandardMaterial({
+      color:0xffd0a0
+    })
   );
 
   head.position.y=2;
@@ -311,7 +366,9 @@ function makeFighter(color){
 
   const arm=new THREE.Mesh(
     new THREE.BoxGeometry(.22,.72,.25),
-    new THREE.MeshStandardMaterial({color:color})
+    new THREE.MeshStandardMaterial({
+      color:color
+    })
   );
 
   arm.position.set(.62,1.35,0);
@@ -321,19 +378,29 @@ function makeFighter(color){
   group.userData.originalColor=new THREE.Color(color);
 
   scene.add(group);
+
   return group;
 }
 
 const player=makeFighter(0x248bff);
 const enemy=makeFighter(0xe52e36);
 
+// WICHTIG: GETRENNTE STARTPOSITIONEN
+
+player.position.set(-3,0,2);
+enemy.position.set(3,0,-2);
+
+// ==========================
 // HAMMER
+// ==========================
 
 const hammer=new THREE.Group();
 
 const handle=new THREE.Mesh(
   new THREE.CylinderGeometry(.09,.12,.95,10),
-  new THREE.MeshStandardMaterial({color:0x8c5428})
+  new THREE.MeshStandardMaterial({
+    color:0x8c5428
+  })
 );
 
 handle.rotation.z=Math.PI/2;
@@ -354,7 +421,9 @@ hammer.add(hammerHead);
 hammer.position.set(.65,1.3,0);
 player.add(hammer);
 
+// ==========================
 // GEGNER-SCHLAGARM
+// ==========================
 
 const enemyArmPivot=new THREE.Group();
 enemyArmPivot.position.set(.62,1.4,0);
@@ -362,7 +431,9 @@ enemy.add(enemyArmPivot);
 
 const enemyArm=new THREE.Mesh(
   new THREE.BoxGeometry(.24,.75,.27),
-  new THREE.MeshStandardMaterial({color:0xb51e2b})
+  new THREE.MeshStandardMaterial({
+    color:0xb51e2b
+  })
 );
 
 enemyArm.position.y=-.38;
@@ -370,13 +441,17 @@ enemyArmPivot.add(enemyArm);
 
 const enemyFist=new THREE.Mesh(
   new THREE.SphereGeometry(.2,14,12),
-  new THREE.MeshStandardMaterial({color:0xffc49b})
+  new THREE.MeshStandardMaterial({
+    color:0xffc49b
+  })
 );
 
 enemyFist.position.set(0,-.78,.02);
 enemyArmPivot.add(enemyFist);
 
+// ==========================
 // EFFEKT-SYSTEM
+// ==========================
 
 const activeEffects=[];
 
@@ -385,9 +460,9 @@ let playerFlash=0;
 let enemyFlash=0;
 
 function createImpact(position,color,count=18){
-  // Funken und Staubpartikel
 
   for(let i=0;i<count;i++){
+
     const isDust=i>=count*.65;
 
     const material=new THREE.MeshBasicMaterial({
@@ -423,7 +498,7 @@ function createImpact(position,color,count=18){
     });
   }
 
-  // Lichtblitz am Einschlagpunkt
+  // LICHTBLITZ
 
   const flash=new THREE.Mesh(
     new THREE.SphereGeometry(.22,12,12),
@@ -444,7 +519,7 @@ function createImpact(position,color,count=18){
     maxLife:.13
   });
 
-  // Kleine Druckwelle am Boden
+  // DRUCKWELLE
 
   const shockwave=new THREE.Mesh(
     new THREE.TorusGeometry(.18,.035,6,24),
@@ -457,6 +532,7 @@ function createImpact(position,color,count=18){
 
   shockwave.rotation.x=Math.PI/2;
   shockwave.position.set(position.x,.04,position.z);
+
   scene.add(shockwave);
 
   activeEffects.push({
@@ -468,14 +544,18 @@ function createImpact(position,color,count=18){
 }
 
 function updateEffects(dt){
+
   for(let i=activeEffects.length-1;i>=0;i--){
+
     const effect=activeEffects[i];
 
     effect.life-=dt;
 
-    const progress=1-Math.max(0,effect.life)/effect.maxLife;
+    const progress=
+      1-Math.max(0,effect.life)/effect.maxLife;
 
     if(effect.type==='particle'){
+
       effect.object.position.addScaledVector(
         effect.velocity,dt
       );
@@ -491,66 +571,95 @@ function updateEffects(dt){
     }
 
     if(effect.type==='flash'){
-      effect.object.scale.setScalar(1+progress*2.5);
+
+      effect.object.scale.setScalar(
+        1+progress*2.5
+      );
+
       effect.object.material.opacity=
         Math.max(0,effect.life/effect.maxLife);
     }
 
     if(effect.type==='shockwave'){
+
       const scale=1+progress*5;
+
       effect.object.scale.set(scale,scale,scale);
+
       effect.object.material.opacity=
         Math.max(0,1-progress);
     }
 
     if(effect.life<=0){
+
       scene.remove(effect.object);
 
-      if(effect.object.geometry) effect.object.geometry.dispose();
-      if(effect.object.material) effect.object.material.dispose();
+      if(effect.object.geometry){
+        effect.object.geometry.dispose();
+      }
+
+      if(effect.object.material){
+        effect.object.material.dispose();
+      }
 
       activeEffects.splice(i,1);
     }
   }
 }
 
+// ==========================
 // SPIELWERTE
+// ==========================
 
 let enemyHealth=100;
 let playerHealth=100;
+
 let attackTime=0;
 let jumpVelocity=0;
+
 let enemyAttackCooldown=.5;
 let enemySwingTime=0;
+
 let won=false;
 let lost=false;
+
 let moveX=0;
 let moveZ=0;
+
 let lastTime=0;
 
 const fill=document.getElementById('healthFill');
 const healthText=document.getElementById('healthText');
+
 const playerFill=document.getElementById('playerHealthFill');
 const playerText=document.getElementById('playerHealthText');
+
 const message=document.getElementById('message');
 const restart=document.getElementById('restart');
 const damageText=document.getElementById('damageText');
 
+// ==========================
 // LEBENSANZEIGEN
+// ==========================
 
 function updateHealth(){
+
   fill.style.width=enemyHealth+'%';
   healthText.textContent=enemyHealth+' / 100';
 }
 
 function updatePlayerHealth(){
+
   playerFill.style.width=playerHealth+'%';
   playerText.textContent=playerHealth+' / 100';
 }
 
-// TREFFERPOSITION BERECHNEN
+// ==========================
+// TREFFERPOSITION
+// ==========================
 
 function getHitPosition(target,attacker){
+
   const direction=new THREE.Vector3()
     .subVectors(attacker.position,target.position)
     .normalize();
@@ -562,9 +671,12 @@ function getHitPosition(target,attacker){
   );
 }
 
+// ==========================
 // HAMMERANGRIFF
+// ==========================
 
 function attack(){
+
   if(won||lost||attackTime>0)return;
 
   attackTime=.55;
@@ -572,10 +684,10 @@ function attack(){
   const distance=player.position.distanceTo(enemy.position);
 
   if(distance<3.5){
-    enemyHealth=Math.max(0,enemyHealth-25);
-    updateHealth();
 
-    // Treffer genau am Gegner
+    enemyHealth=Math.max(0,enemyHealth-25);
+
+    updateHealth();
 
     const hitPosition=getHitPosition(enemy,player);
 
@@ -588,57 +700,84 @@ function attack(){
       .subVectors(enemy.position,player.position)
       .normalize();
 
-    enemy.position.add(direction.multiplyScalar(1.2));
+    enemy.position.add(
+      direction.multiplyScalar(1.2)
+    );
 
-    // Gegner kurz taumeln lassen
-
-    enemy.rotation.y=Math.atan2(direction.x,direction.z);
+    enemy.rotation.y=Math.atan2(
+      direction.x,direction.z
+    );
 
     if(enemyHealth<=0){
+
       won=true;
+
       message.textContent='🏆 SIEG!';
       message.style.display='block';
+
       restart.style.display='block';
     }
   }
 }
 
+// ==========================
+// SPRINGEN
+// ==========================
+
 function jump(){
-  if(player.position.y<.05&&!won&&!lost){
+
+  if(
+    player.position.y<.05 &&
+    !won &&
+    !lost
+  ){
     jumpVelocity=7;
   }
 }
 
+// ==========================
 // STEUERUNG
+// ==========================
 
-document.getElementById('attack').addEventListener('pointerdown',e=>{
+document.getElementById('attack')
+.addEventListener('pointerdown',e=>{
+
   e.preventDefault();
   attack();
 });
 
-document.getElementById('jump').addEventListener('pointerdown',e=>{
+document.getElementById('jump')
+.addEventListener('pointerdown',e=>{
+
   e.preventDefault();
   jump();
 });
 
 const joystick=document.getElementById('joystick');
 const stick=document.getElementById('stick');
+
 let joyPointer=null;
 
 joystick.addEventListener('pointerdown',e=>{
+
   e.preventDefault();
+
   joyPointer=e.pointerId;
+
   joystick.setPointerCapture(joyPointer);
+
   updateJoy(e);
 });
 
 joystick.addEventListener('pointermove',e=>{
+
   if(e.pointerId===joyPointer){
     updateJoy(e);
   }
 });
 
 function updateJoy(e){
+
   const r=joystick.getBoundingClientRect();
 
   let x=e.clientX-(r.left+r.width/2);
@@ -647,6 +786,7 @@ function updateJoy(e){
   const length=Math.hypot(x,y);
 
   if(length>35){
+
     x=x/length*35;
     y=y/length*35;
   }
@@ -659,9 +799,12 @@ function updateJoy(e){
 }
 
 function resetJoy(){
+
   joyPointer=null;
+
   moveX=0;
   moveZ=0;
+
   stick.style.left='32px';
   stick.style.top='32px';
 }
@@ -670,29 +813,51 @@ joystick.addEventListener('pointerup',resetJoy);
 joystick.addEventListener('pointercancel',resetJoy);
 joystick.addEventListener('lostpointercapture',resetJoy);
 
+// TASTATUR
+
 window.addEventListener('keydown',e=>{
+
   if(e.key==='ArrowLeft'||e.key==='a')moveX=-1;
   if(e.key==='ArrowRight'||e.key==='d')moveX=1;
   if(e.key==='ArrowUp'||e.key==='w')moveZ=-1;
   if(e.key==='ArrowDown'||e.key==='s')moveZ=1;
+
   if(e.key===' ')jump();
   if(e.key==='Enter')attack();
 });
 
-window.addEventListener('keyup',()=>{
-  moveX=0;
-  moveZ=0;
+window.addEventListener('keyup',e=>{
+
+  if(
+    e.key==='ArrowLeft'||
+    e.key==='ArrowRight'||
+    e.key==='a'||
+    e.key==='d'
+  ){
+    moveX=0;
+  }
+
+  if(
+    e.key==='ArrowUp'||
+    e.key==='ArrowDown'||
+    e.key==='w'||
+    e.key==='s'
+  ){
+    moveZ=0;
+  }
 });
 
+// ==========================
 // GEGNER TRIFFT SPIELER
+// ==========================
 
 function damagePlayer(){
+
   if(playerHealth<=0||won||lost)return;
 
   playerHealth=Math.max(0,playerHealth-10);
-  updatePlayerHealth();
 
-  // Roter Treffer-Effekt am Spieler
+  updatePlayerHealth();
 
   const hitPosition=getHitPosition(player,enemy);
 
@@ -708,46 +873,66 @@ function damagePlayer(){
     .subVectors(player.position,enemy.position)
     .normalize();
 
-  player.position.add(direction.multiplyScalar(.45));
+  player.position.add(
+    direction.multiplyScalar(.45)
+  );
 
   if(playerHealth<=0){
+
     lost=true;
+
     message.textContent='💀 VERLOREN!';
     message.style.display='block';
+
     restart.style.display='block';
   }
 }
 
+// ==========================
 // NEUSTART
+// ==========================
 
 restart.addEventListener('click',()=>{
+
   enemyHealth=100;
   playerHealth=100;
+
   attackTime=0;
   jumpVelocity=0;
+
   enemyAttackCooldown=.5;
   enemySwingTime=0;
+
   playerFlash=0;
   enemyFlash=0;
   cameraShake=0;
+
   won=false;
   lost=false;
 
-  // Alte Effekte entfernen
-
   for(const effect of activeEffects){
+
     scene.remove(effect.object);
-    if(effect.object.geometry) effect.object.geometry.dispose();
-    if(effect.object.material) effect.object.material.dispose();
+
+    if(effect.object.geometry){
+      effect.object.geometry.dispose();
+    }
+
+    if(effect.object.material){
+      effect.object.material.dispose();
+    }
   }
 
   activeEffects.length=0;
+
+  // STARTPOSITIONEN WIEDERHERSTELLEN
 
   player.position.set(-3,0,2);
   enemy.position.set(3,0,-2);
 
   player.rotation.set(0,0,0);
   enemy.rotation.set(0,0,0);
+
   enemyArmPivot.rotation.x=0;
   hammer.rotation.z=0;
 
@@ -760,47 +945,62 @@ restart.addEventListener('click',()=>{
   );
 
   damageText.style.opacity='0';
+
   message.style.display='none';
   restart.style.display='none';
+
+  resetJoy();
 
   updateHealth();
   updatePlayerHealth();
 });
 
+// ==========================
 // SPIELSCHLEIFE
+// ==========================
 
 function animate(time){
+
   requestAnimationFrame(animate);
 
   const dt=Math.min((time-lastTime)/1000,.04);
-  lastTime=time;
 
-  // Effekte auch nach Spielende aktualisieren
+  lastTime=time;
 
   updateEffects(dt);
 
-  // TREFFER-FARBE ZURÜCKSETZEN
+  // SPIELER TREFFERFARBE
 
   if(playerFlash>0){
+
     playerFlash-=dt;
 
     if(playerFlash<=0){
+
       player.userData.bodyMaterial.color.copy(
         player.userData.originalColor
       );
+
     }else{
+
       player.userData.bodyMaterial.color.set(0xff3333);
     }
   }
 
+  // GEGNER TREFFERFARBE
+
   if(enemyFlash>0){
+
     enemyFlash-=dt;
 
     if(enemyFlash<=0){
+
       enemy.userData.bodyMaterial.color.copy(
         enemy.userData.originalColor
       );
+
     }else{
+
       enemy.userData.bodyMaterial.color.set(0xffffff);
     }
   }
@@ -808,12 +1008,20 @@ function animate(time){
   // KAMERA-WACKELN
 
   if(cameraShake>0){
-    cameraShake=Math.max(0,cameraShake-dt*1.8);
+
+    cameraShake=Math.max(
+      0,
+      cameraShake-dt*1.8
+    );
   }
 
   if(!won&&!lost){
 
-    const movement=new THREE.Vector3(moveX,0,moveZ);
+    // SPIELER BEWEGUNG
+
+    const movement=new THREE.Vector3(
+      moveX,0,moveZ
+    );
 
     if(movement.length()>1){
       movement.normalize();
@@ -831,15 +1039,20 @@ function animate(time){
     );
 
     if(movement.length()>.05){
-      player.rotation.y=Math.atan2(movement.x,movement.z);
+
+      player.rotation.y=Math.atan2(
+        movement.x,movement.z
+      );
     }
 
     // SPRINGEN
 
     player.position.y+=jumpVelocity*dt;
+
     jumpVelocity-=18*dt;
 
     if(player.position.y<0){
+
       player.position.y=0;
       jumpVelocity=0;
     }
@@ -847,25 +1060,38 @@ function animate(time){
     // HAMMERANIMATION
 
     if(attackTime>0){
+
       attackTime-=dt;
 
       hammer.rotation.z=
-        -Math.sin((.55-attackTime)/.55*Math.PI)*1.8;
+        -Math.sin(
+          (.55-attackTime)/.55*Math.PI
+        )*1.8;
+
     }else{
+
       hammer.rotation.z=0;
     }
 
-    const distance=player.position.distanceTo(enemy.position);
+    // GEGNER BEWEGUNG
 
-    // GEGNER VERFOLGT SPIELER
+    const distance=player.position.distanceTo(
+      enemy.position
+    );
 
     if(distance>1.8){
+
       const direction=new THREE.Vector3()
         .subVectors(player.position,enemy.position)
         .normalize();
 
-      enemy.position.add(direction.multiplyScalar(2.1*dt));
-      enemy.rotation.y=Math.atan2(direction.x,direction.z);
+      enemy.position.add(
+        direction.multiplyScalar(2.1*dt)
+      );
+
+      enemy.rotation.y=Math.atan2(
+        direction.x,direction.z
+      );
     }
 
     // GEGNER GREIFT AN
@@ -877,26 +1103,31 @@ function animate(time){
       enemyAttackCooldown<=0 &&
       enemySwingTime<=0
     ){
+
       enemySwingTime=.45;
       enemyAttackCooldown=1.1;
+
       damagePlayer();
     }
 
-    // SCHLAGARM-ANIMATION
+    // SCHLAGARM ANIMATION
 
     if(enemySwingTime>0){
+
       enemySwingTime-=dt;
 
       const progress=1-enemySwingTime/.45;
 
       enemyArmPivot.rotation.x=
         -Math.sin(progress*Math.PI)*1.8;
+
     }else{
+
       enemyArmPivot.rotation.x=0;
     }
   }
 
-  // KAMERA MIT LEICHTEM WACKELN
+  // KAMERA
 
   const shakeX=(Math.random()-.5)*cameraShake;
   const shakeY=(Math.random()-.5)*cameraShake;
@@ -910,9 +1141,12 @@ function animate(time){
   renderer.render(scene,camera);
 }
 
-// BILDSCHIRMGRÖSSE ANPASSEN
+// ==========================
+// BILDSCHIRMGRÖSSE
+// ==========================
 
 function resizeGame(){
+
   const width=window.visualViewport
     ? window.visualViewport.width
     : window.innerWidth;
@@ -922,6 +1156,7 @@ function resizeGame(){
     : window.innerHeight;
 
   camera.aspect=width/height;
+
   camera.updateProjectionMatrix();
 
   renderer.setSize(width,height,false);
@@ -934,10 +1169,15 @@ window.addEventListener('orientationchange',()=>{
 });
 
 if(window.visualViewport){
-  window.visualViewport.addEventListener('resize',resizeGame);
+
+  window.visualViewport.addEventListener(
+    'resize',resizeGame
+  );
 }
 
-// IPHONE-ZOOM UND SEITENBEWEGUNG VERHINDERN
+// ==========================
+// IPHONE ZOOMSCHUTZ
+// ==========================
 
 document.addEventListener('gesturestart',e=>{
   e.preventDefault();
@@ -952,18 +1192,23 @@ document.addEventListener('gestureend',e=>{
 },{passive:false});
 
 document.addEventListener('touchmove',e=>{
+
   if(e.touches.length>1){
     e.preventDefault();
   }
+
 },{passive:false});
 
 document.addEventListener('dblclick',e=>{
   e.preventDefault();
 },{passive:false});
 
-// START
+// ==========================
+// SPIEL STARTEN
+// ==========================
 
 resizeGame();
+
 updateHealth();
 updatePlayerHealth();
 
@@ -972,6 +1217,7 @@ requestAnimationFrame(animate);
 </script>
 </body>
 </html>
+
 
 
 
