@@ -2,317 +2,227 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>CHAOS ARENA</title>
-
 <style>
 * {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
+ box-sizing:border-box;
+ -webkit-tap-highlight-color:transparent;
+ -webkit-user-select:none;
+ user-select:none;
+ touch-action:none;
 }
-
-html, body {
-    margin: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: #050713;
-    font-family: Arial, sans-serif;
-    touch-action: none;
-    user-select: none;
+html,body {
+ margin:0;
+ width:100%;
+ height:100%;
+ overflow:hidden;
+ position:fixed;
+ inset:0;
+ background:#050713;
+ font-family:Arial,sans-serif;
+ overscroll-behavior:none;
 }
-
+body {touch-action:none}
 #game {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
+ position:fixed;
+ inset:0;
+ width:100%;
+ height:100%;
+ display:block;
+ touch-action:none;
 }
-
 #top {
-    position: fixed;
-    top: 12px;
-    left: 50%;
-    transform: translateX(-50%);
-    color: white;
-    text-align: center;
-    z-index: 5;
-    text-shadow: 0 0 12px #00d9ff;
-    pointer-events: none;
+ position:fixed;
+ top:12px;
+ left:50%;
+ transform:translateX(-50%);
+ color:white;
+ text-align:center;
+ z-index:5;
+ text-shadow:0 0 12px #00d9ff;
+ pointer-events:none;
 }
-
-#top h1 {
-    margin: 0;
-    font-size: 23px;
-    letter-spacing: 4px;
-}
-
-#top p {
-    margin: 5px 0 0;
-    font-size: 10px;
-    letter-spacing: 3px;
-    color: #9cecff;
-}
-
+#top h1 {margin:0;font-size:23px;letter-spacing:4px}
+#top p {margin:5px 0 0;font-size:10px;letter-spacing:3px;color:#9cecff}
 .health {
-    position: fixed;
-    top: 18px;
-    width: 36%;
-    max-width: 260px;
-    z-index: 10;
-    pointer-events: none;
+ position:fixed;
+ top:18px;
+ width:36%;
+ max-width:260px;
+ z-index:10;
+ pointer-events:none;
 }
-
-#playerHealth {
-    left: 12px;
-}
-
-#enemyHealth {
-    right: 12px;
-    text-align: right;
-}
-
+#playerHealth {left:12px}
+#enemyHealth {right:12px;text-align:right}
 .healthName {
-    color: white;
-    font-weight: bold;
-    font-size: 12px;
-    margin-bottom: 5px;
-    text-shadow: 0 2px 5px black;
+ color:white;
+ font-weight:bold;
+ font-size:12px;
+ margin-bottom:5px;
+ text-shadow:0 2px 5px black;
 }
-
 .healthBar {
-    height: 13px;
-    border: 2px solid rgba(255,255,255,.8);
-    background: #171717;
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: 0 0 10px #000;
+ height:13px;
+ border:2px solid rgba(255,255,255,.8);
+ background:#171717;
+ border-radius:20px;
+ overflow:hidden;
+ box-shadow:0 0 10px #000;
 }
-
-.healthFill {
-    height: 100%;
-    width: 100%;
-    transition: width .2s;
-}
-
-#playerFill {
-    background: linear-gradient(90deg, #008cff, #5af5ff);
-}
-
-#enemyFill {
-    background: linear-gradient(90deg, #ff3b18, #ff9a24);
-}
-
-.healthValue {
-    color: white;
-    font-size: 10px;
-    margin-top: 3px;
-    text-shadow: 0 2px 4px black;
-}
-
-#joystick {
-    position: fixed;
-    left: 22px;
-    bottom: calc(22px + env(safe-area-inset-bottom));
-    width: 112px;
-    height: 112px;
-    border-radius: 50%;
-    background: rgba(100,190,255,.13);
-    border: 2px solid rgba(100,210,255,.5);
-    z-index: 20;
-    touch-action: none;
-}
-
-#stick {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 48px;
-    height: 48px;
-    margin-left: -24px;
-    margin-top: -24px;
-    border-radius: 50%;
-    background: linear-gradient(145deg, #baf7ff, #1689d9);
-    border: 2px solid white;
-    box-shadow: 0 0 18px #00bfff;
-}
-
-.control {
-    position: fixed;
-    right: 22px;
-    width: 76px;
-    height: 76px;
-    border-radius: 50%;
-    border: 2px solid rgba(255,255,255,.8);
-    color: white;
-    font-weight: bold;
-    font-size: 10px;
-    text-align: center;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    z-index: 20;
-    touch-action: none;
-    box-shadow: 0 0 16px rgba(0,0,0,.7);
-    text-shadow: 0 2px 5px black;
-}
-
-.control:active {
-    transform: scale(.91);
-    filter: brightness(1.5);
-}
-
-#attack {
-    bottom: calc(22px + env(safe-area-inset-bottom));
-    background: radial-gradient(circle, #ff9a35, #9b1d0a);
-    box-shadow: 0 0 18px #ff5b16;
-}
-
-#jump {
-    bottom: calc(112px + env(safe-area-inset-bottom));
-    background: radial-gradient(circle, #e5faff, #1478c7);
-    box-shadow: 0 0 18px #00bfff;
-}
-
-#special {
-    bottom: calc(202px + env(safe-area-inset-bottom));
-    background: radial-gradient(circle, #6dfaff, #0750a5);
-    box-shadow: 0 0 20px #00cfff;
-}
-
-#dodge {
-    left: 42px;
-    right: auto;
-    bottom: calc(158px + env(safe-area-inset-bottom));
-    width: 68px;
-    height: 68px;
-    background: radial-gradient(circle, #d6b7ff, #5921a5);
-    box-shadow: 0 0 18px #9b55ff;
-}
-
-#message {
-    position: fixed;
-    top: 42%;
-    left: 50%;
-    transform: translate(-50%,-50%);
-    color: white;
-    font-size: 34px;
-    font-weight: 900;
-    text-align: center;
-    text-shadow: 0 0 20px #00d9ff, 2px 3px 5px black;
-    z-index: 30;
-    pointer-events: none;
-    display: none;
-    width: 100%;
-}
-
-#restart {
-    position: fixed;
-    left: 50%;
-    top: 57%;
-    transform: translate(-50%,-50%);
-    padding: 14px 28px;
-    border: 2px solid white;
-    border-radius: 30px;
-    background: linear-gradient(90deg,#007bff,#00d9ff);
-    color: white;
-    font-size: 16px;
-    font-weight: bold;
-    display: none;
-    z-index: 40;
-}
-
+.healthFill {height:100%;width:100%;transition:width .2s}
+#playerFill {background:linear-gradient(90deg,#008cff,#5af5ff)}
+#enemyFill {background:linear-gradient(90deg,#ff3b18,#ff9a24)}
+.healthValue {color:white;font-size:10px;margin-top:3px;text-shadow:0 2px 4px black}
 #hint {
-    position: fixed;
-    top: 85px;
-    left: 50%;
-    transform: translateX(-50%);
-    color: rgba(255,255,255,.75);
-    font-size: 10px;
-    text-align: center;
-    z-index: 5;
-    pointer-events: none;
+ position:fixed;
+ top:85px;
+ left:50%;
+ transform:translateX(-50%);
+ color:rgba(255,255,255,.75);
+ font-size:10px;
+ text-align:center;
+ z-index:5;
+ pointer-events:none;
 }
-
-@media (min-width: 800px) {
-    #joystick {
-        width: 130px;
-        height: 130px;
-        left: 40px;
-        bottom: 35px;
-    }
-
-    #stick {
-        width: 55px;
-        height: 55px;
-        margin-left: -27px;
-        margin-top: -27px;
-    }
-
-    .control {
-        right: 35px;
-        width: 85px;
-        height: 85px;
-    }
-
-    #attack { bottom: 35px; }
-    #jump { bottom: 135px; }
-    #special { bottom: 235px; }
-    #dodge {
-        left: 65px;
-        bottom: 190px;
-    }
+#joystick {
+ position:fixed;
+ left:22px;
+ bottom:calc(22px + env(safe-area-inset-bottom));
+ width:112px;
+ height:112px;
+ border-radius:50%;
+ background:rgba(100,190,255,.13);
+ border:2px solid rgba(100,210,255,.5);
+ z-index:20;
+ touch-action:none;
+}
+#stick {
+ position:absolute;
+ left:50%;
+ top:50%;
+ width:48px;
+ height:48px;
+ margin-left:-24px;
+ margin-top:-24px;
+ border-radius:50%;
+ background:linear-gradient(145deg,#baf7ff,#1689d9);
+ border:2px solid white;
+ box-shadow:0 0 18px #00bfff;
+ pointer-events:none;
+}
+.control {
+ position:fixed;
+ right:22px;
+ width:76px;
+ height:76px;
+ border-radius:50%;
+ border:2px solid rgba(255,255,255,.8);
+ color:white;
+ font-weight:bold;
+ font-size:10px;
+ text-align:center;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ flex-direction:column;
+ z-index:20;
+ touch-action:none;
+ box-shadow:0 0 16px rgba(0,0,0,.7);
+ text-shadow:0 2px 5px black;
+}
+.control:active {transform:scale(.91);filter:brightness(1.5)}
+#attack {
+ bottom:calc(22px + env(safe-area-inset-bottom));
+ background:radial-gradient(circle,#ff9a35,#9b1d0a);
+ box-shadow:0 0 18px #ff5b16;
+}
+#jump {
+ bottom:calc(112px + env(safe-area-inset-bottom));
+ background:radial-gradient(circle,#e5faff,#1478c7);
+ box-shadow:0 0 18px #00bfff;
+}
+#special {
+ bottom:calc(202px + env(safe-area-inset-bottom));
+ background:radial-gradient(circle,#6dfaff,#0750a5);
+ box-shadow:0 0 20px #00cfff;
+}
+#dodge {
+ left:42px;
+ right:auto;
+ bottom:calc(158px + env(safe-area-inset-bottom));
+ width:68px;
+ height:68px;
+ background:radial-gradient(circle,#d6b7ff,#5921a5);
+ box-shadow:0 0 18px #9b55ff;
+}
+#message {
+ position:fixed;
+ top:42%;
+ left:50%;
+ transform:translate(-50%,-50%);
+ color:white;
+ font-size:34px;
+ font-weight:900;
+ text-align:center;
+ text-shadow:0 0 20px #00d9ff,2px 3px 5px black;
+ z-index:30;
+ pointer-events:none;
+ display:none;
+ width:100%;
+}
+#restart {
+ position:fixed;
+ left:50%;
+ top:57%;
+ transform:translate(-50%,-50%);
+ padding:14px 28px;
+ border:2px solid white;
+ border-radius:30px;
+ background:linear-gradient(90deg,#007bff,#00d9ff);
+ color:white;
+ font-size:16px;
+ font-weight:bold;
+ display:none;
+ z-index:40;
+ touch-action:manipulation;
+}
+@media(min-width:800px) {
+ #joystick {width:130px;height:130px;left:40px;bottom:35px}
+ #stick {width:55px;height:55px;margin-left:-27px;margin-top:-27px}
+ .control {right:35px;width:85px;height:85px}
+ #attack {bottom:35px}
+ #jump {bottom:135px}
+ #special {bottom:235px}
+ #dodge {left:65px;bottom:190px}
 }
 </style>
 </head>
-
 <body>
 
 <canvas id="game"></canvas>
 
-<div id="top">
-    <h1>CHAOS ARENA</h1>
-    <p>WATER VS FIRE</p>
-</div>
+<div id="top"><h1>CHAOS ARENA</h1><p>WATER VS FIRE</p></div>
 
 <div id="playerHealth" class="health">
-    <div class="healthName">WASSER-KÄMPFER</div>
-    <div class="healthBar"><div id="playerFill" class="healthFill"></div></div>
-    <div id="playerValue" class="healthValue">100 / 100</div>
+ <div class="healthName">WASSER-KÄMPFER</div>
+ <div class="healthBar"><div id="playerFill" class="healthFill"></div></div>
+ <div id="playerValue" class="healthValue">100 / 100</div>
 </div>
 
 <div id="enemyHealth" class="health">
-    <div class="healthName">FLAMMEN-KÄMPFER</div>
-    <div class="healthBar"><div id="enemyFill" class="healthFill"></div></div>
-    <div id="enemyValue" class="healthValue">100 / 100</div>
+ <div class="healthName">FLAMMEN-KÄMPFER</div>
+ <div class="healthBar"><div id="enemyFill" class="healthFill"></div></div>
+ <div id="enemyValue" class="healthValue">100 / 100</div>
 </div>
 
-<div id="hint">Bewege dich mit dem Joystick oder WASD</div>
+<div id="hint">Joystick: bewegen · Katana: 3er-Kombo</div>
 
-<div id="joystick">
-    <div id="stick"></div>
-</div>
-
-<div id="dodge" class="control">
-    <span>ROLLE</span>
-    <small>WEGDUCKEN</small>
-</div>
-
-<div id="special" class="control">
-    <span id="specialName">WASSER 1</span>
-    <small id="specialInfo">TECHNIK</small>
-</div>
-
-<div id="jump" class="control">
-    <span>SPRUNG</span>
-</div>
-
-<div id="attack" class="control">
-    <span>KATANA</span>
-    <small>KOMBO</small>
-</div>
+<div id="joystick"><div id="stick"></div></div>
+<div id="dodge" class="control"><span>ROLLE</span><small>AUSWEICHEN</small></div>
+<div id="special" class="control"><span id="specialName">WASSER 1</span><small id="specialInfo">TECHNIK</small></div>
+<div id="jump" class="control"><span>SPRUNG</span></div>
+<div id="attack" class="control"><span>KATANA</span><small>KOMBO</small></div>
 
 <div id="message"></div>
 <button id="restart">NOCHMAL SPIELEN</button>
@@ -320,1170 +230,637 @@ html, body {
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-const canvas = document.getElementById("game");
+const canvas=document.getElementById("game");
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x070b1a);
+scene.fog=new THREE.Fog(0x070b1a,18,45);
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x070b1a);
-scene.fog = new THREE.Fog(0x070b1a, 18, 45);
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,100);
+camera.position.set(0,8,12);
+camera.lookAt(0,1,0);
 
-const camera = new THREE.PerspectiveCamera(
-    55,
-    window.innerWidth / window.innerHeight,
-    0.1,
-    100
-);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
 
-camera.position.set(0, 8, 12);
-camera.lookAt(0, 1, 0);
+scene.add(new THREE.HemisphereLight(0x9bdcff,0x171020,2));
+const sun=new THREE.DirectionalLight(0xffffff,2.5);
+sun.position.set(-5,12,8);
+sun.castShadow=true;
+scene.add(sun);
 
-const renderer = new THREE.WebGLRenderer({
-    canvas,
-    antialias: true
-});
-
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-
-scene.add(new THREE.HemisphereLight(0x9bdcff, 0x171020, 2));
-
-const mainLight = new THREE.DirectionalLight(0xffffff, 2.5);
-mainLight.position.set(-5, 12, 8);
-mainLight.castShadow = true;
-scene.add(mainLight);
-
-const blueLight = new THREE.PointLight(0x008cff, 18, 12);
-blueLight.position.set(-4, 3, 0);
+const blueLight=new THREE.PointLight(0x008cff,18,12);
+blueLight.position.set(-4,3,0);
 scene.add(blueLight);
-
-const redLight = new THREE.PointLight(0xff2700, 18, 12);
-redLight.position.set(4, 3, 0);
+const redLight=new THREE.PointLight(0xff2700,18,12);
+redLight.position.set(4,3,0);
 scene.add(redLight);
 
-const floor = new THREE.Mesh(
-    new THREE.CylinderGeometry(11, 11, 0.5, 64),
-    new THREE.MeshStandardMaterial({
-        color: 0x171c30,
-        roughness: 0.75,
-        metalness: 0.3
-    })
+const floor=new THREE.Mesh(
+ new THREE.CylinderGeometry(11,11,.5,64),
+ new THREE.MeshStandardMaterial({color:0x171c30,roughness:.75,metalness:.3})
 );
-floor.position.y = -0.3;
-floor.receiveShadow = true;
+floor.position.y=-.3;
+floor.receiveShadow=true;
 scene.add(floor);
 
-const ring = new THREE.Mesh(
-    new THREE.TorusGeometry(9.4, 0.08, 12, 100),
-    new THREE.MeshBasicMaterial({ color: 0x00aaff })
-);
-ring.rotation.x = Math.PI / 2;
-ring.position.y = 0.02;
-scene.add(ring);
+function addRing(radius,tube,color){
+ const m=new THREE.Mesh(
+  new THREE.TorusGeometry(radius,tube,10,100),
+  new THREE.MeshBasicMaterial({color})
+ );
+ m.rotation.x=Math.PI/2;
+ m.position.y=.02;
+ scene.add(m);
+ return m;
+}
+const ring=addRing(9.4,.08,0x00aaff);
+const innerRing=addRing(6.7,.035,0x304b83);
 
-const innerRing = new THREE.Mesh(
-    new THREE.TorusGeometry(6.7, 0.035, 8, 100),
-    new THREE.MeshBasicMaterial({ color: 0x304b83 })
-);
-innerRing.rotation.x = Math.PI / 2;
-innerRing.position.y = 0.02;
-scene.add(innerRing);
-
-const pillars = [];
-
-for (let i = 0; i < 12; i++) {
-    const a = i / 12 * Math.PI * 2;
-    const pillar = new THREE.Mesh(
-        new THREE.CylinderGeometry(.35, .55, 4, 8),
-        new THREE.MeshStandardMaterial({
-            color: 0x28334d,
-            metalness: .6,
-            roughness: .4
-        })
-    );
-
-    pillar.position.set(
-        Math.cos(a) * 10,
-        1.8,
-        Math.sin(a) * 10
-    );
-
-    pillar.castShadow = true;
-    scene.add(pillar);
-    pillars.push(pillar);
-
-    const light = new THREE.PointLight(
-        i % 2 === 0 ? 0x0088ff : 0xff3300,
-        2,
-        5
-    );
-
-    light.position.set(
-        Math.cos(a) * 10,
-        3,
-        Math.sin(a) * 10
-    );
-
-    scene.add(light);
+for(let i=0;i<12;i++){
+ const a=i/12*Math.PI*2;
+ const pillar=new THREE.Mesh(
+  new THREE.CylinderGeometry(.35,.55,4,8),
+  new THREE.MeshStandardMaterial({color:0x28334d,metalness:.6,roughness:.4})
+ );
+ pillar.position.set(Math.cos(a)*10,1.8,Math.sin(a)*10);
+ pillar.castShadow=true;
+ scene.add(pillar);
+ const light=new THREE.PointLight(i%2===0?0x0088ff:0xff3300,2,5);
+ light.position.set(Math.cos(a)*10,3,Math.sin(a)*10);
+ scene.add(light);
 }
 
-function material(color, metalness = 0.2) {
-    return new THREE.MeshStandardMaterial({
-        color,
-        metalness,
-        roughness: 0.45
-    });
+function mat(color,metalness=.2){
+ return new THREE.MeshStandardMaterial({color,metalness,roughness:.45});
+}
+const blueMat=mat(0x0876c9,.4);
+const blueDark=mat(0x092a52,.3);
+const skinMat=mat(0xe5b38c);
+const blackMat=mat(0x11131d);
+const whiteMat=mat(0xe7f5ff);
+const redMat=mat(0xb51d16,.3);
+const redDark=mat(0x420b13);
+const fireMat=mat(0xff5a12);
+const goldMat=mat(0xffcf62,.7);
+
+function mesh(parent,geo,material,x,y,z){
+ const m=new THREE.Mesh(geo,material);
+ m.position.set(x,y,z);
+ m.castShadow=true;
+ m.receiveShadow=true;
+ parent.add(m);
+ return m;
 }
 
-const blueMat = material(0x0876c9, .4);
-const blueDark = material(0x092a52, .3);
-const skinMat = material(0xe5b38c);
-const blackMat = material(0x11131d);
-const whiteMat = material(0xe7f5ff);
-const redMat = material(0xb51d16, .3);
-const redDark = material(0x420b13);
-const fireMat = material(0xff5a12);
-const goldMat = material(0xffcf62, .7);
+function makeCharacter(type){
+ const root=new THREE.Group();
+ scene.add(root);
+ const isPlayer=type==="player";
+ const bodyMat=isPlayer?blueMat:redMat;
+ const darkMat=isPlayer?blueDark:redDark;
+ const body=new THREE.Group();
+ root.add(body);
 
-function addMesh(parent, geometry, mat, x, y, z) {
-    const mesh = new THREE.Mesh(geometry, mat);
-    mesh.position.set(x, y, z);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    parent.add(mesh);
-    return mesh;
+ mesh(body,new THREE.CylinderGeometry(.34,.48,1.05,10),bodyMat,0,1.35,0);
+ mesh(body,new THREE.SphereGeometry(.31,16,16),skinMat,0,2.18,0);
+ mesh(body,new THREE.SphereGeometry(.34,12,12),darkMat,0,2.4,-.04);
+
+ for(let i=0;i<5;i++){
+  const spike=mesh(body,new THREE.ConeGeometry(.13,.5,6),isPlayer?blackMat:redDark,(i-2)*.13,2.62+Math.random()*.12,-.02);
+  spike.rotation.z=(i-2)*.3;
+  spike.rotation.x=-.3;
+ }
+
+ mesh(body,new THREE.BoxGeometry(.48,.12,.43),darkMat,0,.8,0);
+
+ const leftArm=new THREE.Group();
+ leftArm.position.set(-.42,1.75,0);
+ body.add(leftArm);
+ mesh(leftArm,new THREE.CylinderGeometry(.12,.14,.72,8),bodyMat,0,-.32,0);
+
+ const rightArm=new THREE.Group();
+ rightArm.position.set(.42,1.75,0);
+ body.add(rightArm);
+ mesh(rightArm,new THREE.CylinderGeometry(.12,.14,.72,8),bodyMat,0,-.32,0);
+
+ const leftLeg=new THREE.Group();
+ leftLeg.position.set(-.2,.78,0);
+ body.add(leftLeg);
+ mesh(leftLeg,new THREE.CylinderGeometry(.15,.16,.7,8),darkMat,0,-.3,0);
+
+ const rightLeg=new THREE.Group();
+ rightLeg.position.set(.2,.78,0);
+ body.add(rightLeg);
+ mesh(rightLeg,new THREE.CylinderGeometry(.15,.16,.7,8),darkMat,0,-.3,0);
+
+ const sword=new THREE.Group();
+ sword.position.set(0,-.35,0);
+ rightArm.add(sword);
+ mesh(sword,new THREE.CylinderGeometry(.035,.045,.75,8),goldMat,0,-.42,0);
+ const blade=mesh(sword,new THREE.BoxGeometry(.07,1.25,.035),isPlayer?whiteMat:fireMat,0,-1.35,0);
+ blade.rotation.z=-.08;
+ mesh(sword,new THREE.CylinderGeometry(.1,.1,.08,8),goldMat,0,-.85,0);
+
+ const cape=mesh(body,new THREE.BoxGeometry(.8,1.1,.08),darkMat,0,1.45,-.35);
+ cape.rotation.x=-.1;
+
+ const aura=new THREE.PointLight(isPlayer?0x008cff:0xff3300,2,3);
+ aura.position.y=1.5;
+ root.add(aura);
+
+ return {root,body,leftArm,rightArm,leftLeg,rightLeg,sword,cape,aura,walkTime:0};
 }
 
-function makeCharacter(type) {
-    const root = new THREE.Group();
-    scene.add(root);
+const player=makeCharacter("player");
+const enemy=makeCharacter("enemy");
+player.root.position.set(-3,0,1.5);
+enemy.root.position.set(3,0,-1.5);
 
-    const isPlayer = type === "player";
-    const bodyMat = isPlayer ? blueMat : redMat;
-    const darkMat = isPlayer ? blueDark : redDark;
+function faceDirection(character,dir){
+ if(dir.lengthSq()<.001)return;
+ character.root.rotation.y=Math.atan2(dir.x,dir.z);
+}
+function directionToTarget(from,to){
+ const d=new THREE.Vector3().subVectors(to.root.position,from.root.position);
+ d.y=0;
+ return d.normalize();
+}
+function distanceBetween(a,b){return a.root.position.distanceTo(b.root.position)}
 
-    const body = new THREE.Group();
-    root.add(body);
+let playerHP=100,enemyHP=100,gameOver=false;
+let attackTime=0,attackStep=0,comboTimer=0;
+const attackDuration=.48;
+let specialCooldown=0,specialTechnique=0;
+let enemyCooldown=1.5,enemyAttackTime=0,enemyAttackNumber=0;
+let jumpVelocity=0,playerY=0;
+let dodgeTime=0,dodgeCooldown=0;
+const dodgeDirection=new THREE.Vector3(1,0,0);
+let joystickX=0,joystickY=0;
+let cameraShake=0,elapsed=0;
+const effects=[];
 
-    addMesh(
-        body,
-        new THREE.CylinderGeometry(.34, .48, 1.05, 10),
-        bodyMat,
-        0, 1.35, 0
-    );
+const $=id=>document.getElementById(id);
 
-    addMesh(
-        body,
-        new THREE.SphereGeometry(.31, 16, 16),
-        skinMat,
-        0, 2.18, 0
-    );
-
-    addMesh(
-        body,
-        new THREE.SphereGeometry(.34, 12, 12),
-        darkMat,
-        0, 2.4, -.04
-    );
-
-    for (let i = 0; i < 5; i++) {
-        const spike = addMesh(
-            body,
-            new THREE.ConeGeometry(.13, .5, 6),
-            isPlayer ? blackMat : redDark,
-            (i - 2) * .13,
-            2.62 + Math.random() * .12,
-            -.02
-        );
-
-        spike.rotation.z = (i - 2) * .3;
-        spike.rotation.x = -.3;
-    }
-
-    addMesh(
-        body,
-        new THREE.BoxGeometry(.48, .12, .43),
-        darkMat,
-        0, .8, 0
-    );
-
-    const leftArm = new THREE.Group();
-    leftArm.position.set(-.42, 1.75, 0);
-    body.add(leftArm);
-
-    addMesh(
-        leftArm,
-        new THREE.CylinderGeometry(.12, .14, .72, 8),
-        bodyMat,
-        0, -.32, 0
-    );
-
-    const rightArm = new THREE.Group();
-    rightArm.position.set(.42, 1.75, 0);
-    body.add(rightArm);
-
-    addMesh(
-        rightArm,
-        new THREE.CylinderGeometry(.12, .14, .72, 8),
-        bodyMat,
-        0, -.32, 0
-    );
-
-    const leftLeg = new THREE.Group();
-    leftLeg.position.set(-.2, .78, 0);
-    body.add(leftLeg);
-
-    addMesh(
-        leftLeg,
-        new THREE.CylinderGeometry(.15, .16, .7, 8),
-        darkMat,
-        0, -.3, 0
-    );
-
-    const rightLeg = new THREE.Group();
-    rightLeg.position.set(.2, .78, 0);
-    body.add(rightLeg);
-
-    addMesh(
-        rightLeg,
-        new THREE.CylinderGeometry(.15, .16, .7, 8),
-        darkMat,
-        0, -.3, 0
-    );
-
-    const sword = new THREE.Group();
-    sword.position.set(0, -.35, 0);
-    rightArm.add(sword);
-
-    addMesh(
-        sword,
-        new THREE.CylinderGeometry(.035, .045, .75, 8),
-        goldMat,
-        0, -.42, 0
-    );
-
-    const blade = addMesh(
-        sword,
-        new THREE.BoxGeometry(.07, 1.25, .035),
-        isPlayer ? whiteMat : fireMat,
-        0, -1.35, 0
-    );
-
-    blade.rotation.z = -.08;
-
-    addMesh(
-        sword,
-        new THREE.CylinderGeometry(.1, .1, .08, 8),
-        goldMat,
-        0, -.85, 0
-    );
-
-    const cape = addMesh(
-        body,
-        new THREE.BoxGeometry(.8, 1.1, .08),
-        darkMat,
-        0, 1.45, -.35
-    );
-    cape.rotation.x = -.1;
-
-    const aura = new THREE.PointLight(
-        isPlayer ? 0x008cff : 0xff3300,
-        2,
-        3
-    );
-    aura.position.y = 1.5;
-    root.add(aura);
-
-    return {
-        root,
-        body,
-        leftArm,
-        rightArm,
-        leftLeg,
-        rightLeg,
-        sword,
-        cape,
-        aura,
-        walkTime: 0
-    };
+function updateHealth(){
+ $("playerFill").style.width=Math.max(0,playerHP)+"%";
+ $("enemyFill").style.width=Math.max(0,enemyHP)+"%";
+ $("playerValue").textContent=Math.max(0,playerHP)+" / 100";
+ $("enemyValue").textContent=Math.max(0,enemyHP)+" / 100";
+}
+function finishGame(won){
+ gameOver=true;
+ $("message").style.display="block";
+ $("message").innerHTML=won?"SIEG!<br><small>DU HAST GEWONNEN</small>":"VERLOREN!<br><small>DER FLAMMEN-KÄMPFER HAT GEWONNEN</small>";
+ $("restart").style.display="block";
+}
+function damageEnemy(amount){
+ if(gameOver||enemyHP<=0)return;
+ enemyHP=Math.max(0,enemyHP-amount);
+ updateHealth();
+ cameraShake=Math.max(cameraShake,.12);
+ if(enemyHP<=0)finishGame(true);
+}
+function damagePlayer(amount){
+ if(gameOver||playerHP<=0||dodgeTime>0)return;
+ playerHP=Math.max(0,playerHP-amount);
+ updateHealth();
+ cameraShake=Math.max(cameraShake,.18);
+ if(playerHP<=0)finishGame(false);
 }
 
-const player = makeCharacter("player");
-const enemy = makeCharacter("enemy");
-
-player.root.position.set(-3, 0, 1.5);
-enemy.root.position.set(3, 0, -1.5);
-
-player.root.rotation.y = Math.PI / 2;
-enemy.root.rotation.y = -Math.PI / 2;
-
-let playerHP = 100;
-let enemyHP = 100;
-
-let gameOver = false;
-let gameStarted = true;
-
-let attackTime = 0;
-let attackStep = 0;
-let comboTimer = 0;
-
-let specialCooldown = 0;
-let specialTechnique = 0;
-
-let enemyCooldown = 1.5;
-let enemyAttackTime = 0;
-let enemyAttackNumber = 0;
-
-let jumpVelocity = 0;
-let playerY = 0;
-
-let dodgeTime = 0;
-let dodgeCooldown = 0;
-let dodgeDirection = new THREE.Vector3(0, 0, 1);
-
-let joystickX = 0;
-let joystickY = 0;
-
-let cameraShake = 0;
-let elapsed = 0;
-
-const effects = [];
-
-const playerFill = document.getElementById("playerFill");
-const enemyFill = document.getElementById("enemyFill");
-const playerValue = document.getElementById("playerValue");
-const enemyValue = document.getElementById("enemyValue");
-const message = document.getElementById("message");
-const restartButton = document.getElementById("restart");
-const specialName = document.getElementById("specialName");
-const specialInfo = document.getElementById("specialInfo");
-
-function updateHealth() {
-    playerFill.style.width = Math.max(0, playerHP) + "%";
-    enemyFill.style.width = Math.max(0, enemyHP) + "%";
-
-    playerValue.textContent = Math.max(0, playerHP) + " / 100";
-    enemyValue.textContent = Math.max(0, enemyHP) + " / 100";
+function particle(position,color,size=.12,life=.7,speed=3){
+ const m=new THREE.Mesh(
+  new THREE.SphereGeometry(size,8,8),
+  new THREE.MeshBasicMaterial({color,transparent:true,opacity:1})
+ );
+ m.position.copy(position);
+ scene.add(m);
+ const velocity=new THREE.Vector3((Math.random()-.5)*speed,Math.random()*speed,(Math.random()-.5)*speed);
+ effects.push({mesh:m,velocity,life,maxLife:life,kind:"particle"});
+}
+function slash(position,color,scale=1,rotation=0){
+ const m=new THREE.Mesh(
+  new THREE.TorusGeometry(.8*scale,.045,8,32,Math.PI*1.25),
+  new THREE.MeshBasicMaterial({color,transparent:true,opacity:.95})
+ );
+ m.position.copy(position);
+ m.rotation.x=Math.PI/2;
+ m.rotation.z=rotation;
+ scene.add(m);
+ effects.push({mesh:m,velocity:new THREE.Vector3(0,.8,0),life:.42,maxLife:.42,kind:"slash"});
+}
+function wave(position,color,size,life=.65){
+ const m=new THREE.Mesh(
+  new THREE.TorusGeometry(size,.1,8,48),
+  new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9})
+ );
+ m.position.copy(position);
+ m.rotation.x=Math.PI/2;
+ scene.add(m);
+ effects.push({mesh:m,velocity:new THREE.Vector3(0,.2,0),life,maxLife:life,kind:"wave"});
+}
+function waterBurst(position){
+ wave(position,0x00d9ff,1.2,.65);
+ for(let i=0;i<28;i++)particle(position.clone().add(new THREE.Vector3(0,.8,0)),i%2?0x00d9ff:0x8cfaff,.12+Math.random()*.1,.8,5);
+}
+function fireBurst(position){
+ wave(position,0xff3b08,1.1,.5);
+ for(let i=0;i<22;i++)particle(position.clone().add(new THREE.Vector3(0,.6,0)),i%2?0xff3b08:0xffb52b,.13+Math.random()*.1,.7,5);
 }
 
-function damageEnemy(amount) {
-    if (gameOver || enemyHP <= 0) return;
-
-    enemyHP = Math.max(0, enemyHP - amount);
-    updateHealth();
-
-    cameraShake = Math.max(cameraShake, .12);
-
-    if (enemyHP <= 0) {
-        finishGame(true);
-    }
+/* Bewegung bleibt unabhängig von der Blickrichtung. */
+function getMovementVector(){
+ const v=new THREE.Vector3(joystickX,0,joystickY);
+ if(v.lengthSq()>1)v.normalize();
+ return v;
 }
 
-function damagePlayer(amount) {
-    if (gameOver || playerHP <= 0 || dodgeTime > 0) return;
+function swordAttack(){
+ if(gameOver||attackTime>0)return;
+ if(comboTimer<=0)attackStep=0;
+ attackStep=(attackStep%3)+1;
+ comboTimer=1.05;
+ attackTime=attackDuration;
+ faceDirection(player,directionToTarget(player,enemy));
 
-    playerHP = Math.max(0, playerHP - amount);
-    updateHealth();
+ const distance=distanceBetween(player,enemy);
+ const damages=[13,19,28];
+ const colors=[0x9dfaff,0x00bfff,0xffffff];
 
-    cameraShake = Math.max(cameraShake, .18);
-
-    if (playerHP <= 0) {
-        finishGame(false);
-    }
+ if(distance<4){
+  damageEnemy(damages[attackStep-1]);
+  const p=enemy.root.position.clone();
+  p.y+=1.5;
+  slash(p,colors[attackStep-1],1+attackStep*.18,attackStep*.7);
+  for(let i=0;i<10;i++)particle(p,colors[attackStep-1],.1,.4,4);
+ }else{
+  const p=player.root.position.clone();
+  p.y+=1.5;
+  slash(p,colors[attackStep-1],.9,attackStep*.7);
+ }
+ if(attackStep===3)cameraShake=.25;
 }
 
-function finishGame(won) {
-    gameOver = true;
-    message.style.display = "block";
+function useSpecial(){
+ if(gameOver||specialCooldown>0)return;
+ const distance=distanceBetween(player,enemy);
+ faceDirection(player,directionToTarget(player,enemy));
+ const p=player.root.position.clone();
+ p.y+=1;
 
-    if (won) {
-        message.innerHTML = "SIEG!<br><small>DU HAST GEWONNEN</small>";
-    } else {
-        message.innerHTML = "VERLOREN!<br><small>DER FLAMMEN-KÄMPFER HAT GEWONNEN</small>";
-    }
-
-    restartButton.style.display = "block";
+ if(specialTechnique===0){
+  waterBurst(p);
+  const dir=directionToTarget(player,enemy);
+  for(let i=0;i<28;i++){
+   const point=p.clone().add(dir.clone().multiplyScalar(i*.22));
+   point.y+=Math.sin(i*.5)*.6;
+   particle(point,0x00cfff,.16,.7,2);
+  }
+  if(distance<7.5){
+   damageEnemy(32);
+   waterBurst(enemy.root.position.clone().add(new THREE.Vector3(0,1,0)));
+  }
+  specialCooldown=5.5;
+ }else if(specialTechnique===1){
+  waterBurst(p);
+  for(let i=0;i<3;i++)wave(p,0x00cfff,1.3+i*.8,.8);
+  if(distance<5){
+   damageEnemy(38);
+   waterBurst(enemy.root.position.clone().add(new THREE.Vector3(0,1,0)));
+  }
+  specialCooldown=6;
+ }else{
+  const dir=directionToTarget(player,enemy);
+  player.root.position.add(dir.clone().multiplyScalar(Math.min(2.5,Math.max(0,distance-1.5))));
+  waterBurst(player.root.position.clone().add(new THREE.Vector3(0,1,0)));
+  for(let i=0;i<3;i++)slash(player.root.position.clone().add(new THREE.Vector3(0,1+i*.4,0)),0x5dfaff,1.1+i*.2,i);
+  if(distance<5.5)damageEnemy(42);
+  specialCooldown=6.5;
+ }
+ specialTechnique=(specialTechnique+1)%3;
+ $("specialName").textContent="WASSER "+(specialTechnique+1);
 }
 
-function distanceBetween(a, b) {
-    return a.root.position.distanceTo(b.root.position);
+function dodge(){
+ if(gameOver||dodgeCooldown>0)return;
+ const move=getMovementVector();
+ if(move.lengthSq()>.02)dodgeDirection.copy(move).normalize();
+ else{
+  const toEnemy=directionToTarget(player,enemy);
+  dodgeDirection.set(toEnemy.z,0,-toEnemy.x);
+ }
+ dodgeTime=.38;
+ dodgeCooldown=1.2;
+ wave(player.root.position.clone().add(new THREE.Vector3(0,.3,0)),0x9b5bff,.8,.45);
+ for(let i=0;i<12;i++)particle(player.root.position.clone().add(new THREE.Vector3(0,1,0)),0x9b5bff,.1,.45,3);
+}
+function jump(){if(gameOver||playerY>.05)return;jumpVelocity=7.5}
+
+function updateSwordAnimation(){
+ if(attackTime<=0){
+  player.rightArm.rotation.x*=.78;
+  player.rightArm.rotation.y*=.78;
+  player.rightArm.rotation.z*=.78;
+  player.body.rotation.y*=.82;
+  return;
+ }
+ const t=1-attackTime/attackDuration;
+ const swing=Math.sin(t*Math.PI);
+ if(attackStep===1){
+  player.rightArm.rotation.x=-1.8*swing;
+  player.rightArm.rotation.z=.9-1.8*t;
+  player.rightArm.rotation.y=-.5*swing;
+  player.body.rotation.y=.35*swing;
+ }else if(attackStep===2){
+  player.rightArm.rotation.x=-.6*swing;
+  player.rightArm.rotation.z=-1.5*swing;
+  player.rightArm.rotation.y=1*swing;
+  player.body.rotation.y=-.65*swing;
+ }else{
+  player.rightArm.rotation.x=-2.2*swing;
+  player.rightArm.rotation.z=1.8*Math.sin(t*Math.PI*1.5);
+  player.rightArm.rotation.y=-1.4*swing;
+  player.body.rotation.y=1*Math.sin(t*Math.PI*1.5);
+ }
 }
 
-function directionToTarget(from, to) {
-    const direction = new THREE.Vector3()
-        .subVectors(to.root.position, from.root.position);
+function updatePlayer(delta){
+ if(gameOver)return;
+ comboTimer=Math.max(0,comboTimer-delta);
+ attackTime=Math.max(0,attackTime-delta);
+ specialCooldown=Math.max(0,specialCooldown-delta);
+ dodgeCooldown=Math.max(0,dodgeCooldown-delta);
+ dodgeTime=Math.max(0,dodgeTime-delta);
+ $("specialInfo").textContent=specialCooldown>0?specialCooldown.toFixed(1)+" SEK":"TECHNIK";
 
-    direction.y = 0;
+ if(dodgeTime>0){
+  player.root.position.add(dodgeDirection.clone().multiplyScalar(delta*13));
+ }else{
+  const move=getMovementVector();
+  if(move.lengthSq()>.01){
+   player.root.position.x+=move.x*delta*4.2;
+   player.root.position.z+=move.z*delta*4.2;
+   faceDirection(player,move);
+   player.walkTime+=delta*11;
+   player.leftLeg.rotation.x=Math.sin(player.walkTime)*.55;
+   player.rightLeg.rotation.x=-Math.sin(player.walkTime)*.55;
+   player.leftArm.rotation.x=-Math.sin(player.walkTime)*.25;
+  }else{
+   player.leftLeg.rotation.x*=.8;
+   player.rightLeg.rotation.x*=.8;
+  }
+ }
 
-    if (direction.lengthSq() > 0) {
-        direction.normalize();
-    }
+ jumpVelocity-=delta*18;
+ playerY+=jumpVelocity*delta;
+ if(playerY<0){playerY=0;jumpVelocity=0}
+ player.root.position.y=playerY;
+ updateSwordAnimation();
 
-    return direction;
+ player.root.position.x=THREE.MathUtils.clamp(player.root.position.x,-8.5,8.5);
+ player.root.position.z=THREE.MathUtils.clamp(player.root.position.z,-8.5,8.5);
 }
 
-function faceTarget(from, to) {
-    const direction = directionToTarget(from, to);
+function enemyFlameAttack(){
+ if(gameOver||enemyAttackTime>0)return;
+ enemyAttackTime=.55;
+ enemyCooldown=2+Math.random()*.8;
+ faceDirection(enemy,directionToTarget(enemy,player));
+ enemy.rightArm.rotation.x=-1.7;
+ enemy.rightArm.rotation.z=-.8;
+ enemyAttackNumber++;
 
-    from.root.rotation.y = Math.atan2(
-        direction.x,
-        direction.z
-    );
+ const distance=distanceBetween(enemy,player);
+ const p=enemy.root.position.clone();
+ p.y+=1;
+ fireBurst(p);
+
+ if(enemyAttackNumber%3===0){
+  wave(p,0xff2500,2.1,.8);
+  for(let i=0;i<24;i++)particle(p,0xff6a00,.16,.7,6);
+  if(distance<4.3)damagePlayer(19);
+ }else{
+  slash(player.root.position.clone().add(new THREE.Vector3(0,1.5,0)),0xff4300,1.3,Math.random());
+  if(distance<3.3)damagePlayer(12);
+ }
+}
+function updateEnemy(delta){
+ if(gameOver)return;
+ enemyCooldown-=delta;
+ enemyAttackTime=Math.max(0,enemyAttackTime-delta);
+ const distance=distanceBetween(enemy,player);
+ faceDirection(enemy,directionToTarget(enemy,player));
+
+ if(distance>2.2){
+  const dir=directionToTarget(enemy,player);
+  enemy.root.position.add(dir.multiplyScalar(delta*2));
+  enemy.walkTime+=delta*8;
+  enemy.leftLeg.rotation.x=Math.sin(enemy.walkTime)*.45;
+  enemy.rightLeg.rotation.x=-Math.sin(enemy.walkTime)*.45;
+ }else if(enemyCooldown<=0)enemyFlameAttack();
+
+ if(enemy.root.position.length()>8.5)enemy.root.position.setLength(8.5);
+ if(enemyAttackTime<=0){
+  enemy.rightArm.rotation.x*=.85;
+  enemy.rightArm.rotation.z*=.85;
+ }
 }
 
-function createParticle(position, color, size = .12, life = .7, speed = 3) {
-    const mesh = new THREE.Mesh(
-        new THREE.SphereGeometry(size, 8, 8),
-        new THREE.MeshBasicMaterial({
-            color,
-            transparent: true,
-            opacity: 1
-        })
-    );
-
-    mesh.position.copy(position);
-    scene.add(mesh);
-
-    const velocity = new THREE.Vector3(
-        (Math.random() - .5) * speed,
-        Math.random() * speed,
-        (Math.random() - .5) * speed
-    );
-
-    effects.push({
-        mesh,
-        velocity,
-        life,
-        maxLife: life,
-        kind: "particle"
-    });
+function updateEffects(delta){
+ for(let i=effects.length-1;i>=0;i--){
+  const e=effects[i];
+  e.life-=delta;
+  const ratio=Math.max(0,e.life/e.maxLife);
+  if(e.kind==="particle"){
+   e.mesh.position.add(e.velocity.clone().multiplyScalar(delta));
+   e.velocity.y-=delta*2;
+   e.mesh.scale.setScalar(ratio);
+  }else if(e.kind==="slash"){
+   e.mesh.scale.multiplyScalar(1+delta*2);
+   e.mesh.rotation.z+=delta*4;
+   e.mesh.material.opacity=ratio;
+  }else if(e.kind==="wave"){
+   e.mesh.scale.multiplyScalar(1+delta*2.2);
+   e.mesh.material.opacity=ratio;
+  }
+  if(e.life<=0){
+   scene.remove(e.mesh);
+   e.mesh.geometry.dispose();
+   e.mesh.material.dispose();
+   effects.splice(i,1);
+  }
+ }
 }
 
-function createSlash(position, color, scale = 1, rotation = 0) {
-    const mesh = new THREE.Mesh(
-        new THREE.TorusGeometry(.8 * scale, .045, 8, 32, Math.PI * 1.25),
-        new THREE.MeshBasicMaterial({
-            color,
-            transparent: true,
-            opacity: .95
-        })
-    );
-
-    mesh.position.copy(position);
-    mesh.rotation.x = Math.PI / 2;
-    mesh.rotation.z = rotation;
-    scene.add(mesh);
-
-    effects.push({
-        mesh,
-        velocity: new THREE.Vector3(0, .8, 0),
-        life: .42,
-        maxLife: .42,
-        kind: "slash"
-    });
+function updateCamera(delta){
+ const middle=new THREE.Vector3().addVectors(player.root.position,enemy.root.position).multiplyScalar(.5);
+ const target=new THREE.Vector3(middle.x,7.5,middle.z+10.5);
+ camera.position.lerp(target,delta*2.5);
+ if(cameraShake>0){
+  camera.position.x+=(Math.random()-.5)*cameraShake;
+  camera.position.y+=(Math.random()-.5)*cameraShake;
+  cameraShake=Math.max(0,cameraShake-delta);
+ }
+ camera.lookAt(middle.x,1,middle.z);
 }
 
-function createWave(position, color, size, life = .65) {
-    const mesh = new THREE.Mesh(
-        new THREE.TorusGeometry(size, .1, 8, 48),
-        new THREE.MeshBasicMaterial({
-            color,
-            transparent: true,
-            opacity: .9
-        })
-    );
-
-    mesh.position.copy(position);
-    mesh.rotation.x = Math.PI / 2;
-    scene.add(mesh);
-
-    effects.push({
-        mesh,
-        velocity: new THREE.Vector3(0, .2, 0),
-        life,
-        maxLife: life,
-        kind: "wave"
-    });
+const clock=new THREE.Clock();
+function animate(){
+ requestAnimationFrame(animate);
+ const delta=Math.min(clock.getDelta(),.04);
+ elapsed+=delta;
+ if(!gameOver){updatePlayer(delta);updateEnemy(delta)}
+ updateEffects(delta);
+ updateCamera(delta);
+ ring.rotation.z+=delta*.08;
+ innerRing.rotation.z-=delta*.05;
+ player.cape.rotation.x=-.1+Math.sin(elapsed*4)*.04;
+ enemy.cape.rotation.x=-.1+Math.sin(elapsed*4+1)*.04;
+ renderer.render(scene,camera);
 }
-
-function createFireBurst(position) {
-    createWave(position, 0xff3b08, 1.1, .5);
-
-    for (let i = 0; i < 22; i++) {
-        createParticle(
-            position.clone().add(new THREE.Vector3(0, .6, 0)),
-            i % 2 ? 0xff3b08 : 0xffb52b,
-            .13 + Math.random() * .1,
-            .7,
-            5
-        );
-    }
-}
-
-function createWaterBurst(position) {
-    createWave(position, 0x00d9ff, 1.2, .65);
-
-    for (let i = 0; i < 28; i++) {
-        createParticle(
-            position.clone().add(new THREE.Vector3(0, .8, 0)),
-            i % 2 ? 0x00d9ff : 0x8cfaff,
-            .12 + Math.random() * .1,
-            .8,
-            5
-        );
-    }
-}
-
-function swordAttack() {
-    if (gameOver || attackTime > 0) return;
-
-    if (comboTimer <= 0) {
-        attackStep = 0;
-    }
-
-    attackStep = (attackStep % 3) + 1;
-    comboTimer = 1.0;
-    attackTime = .42;
-
-    faceTarget(player, enemy);
-
-    const distance = distanceBetween(player, enemy);
-
-    const damages = [12, 17, 25];
-    const colors = [0x9dfaff, 0x00bfff, 0xffffff];
-
-    const damage = damages[attackStep - 1];
-
-    player.rightArm.rotation.x = -1.5;
-    player.rightArm.rotation.z = attackStep === 2 ? -.9 : .8;
-
-    if (distance < 3.8) {
-        damageEnemy(damage);
-
-        const pos = enemy.root.position.clone();
-        pos.y += 1.5;
-
-        createSlash(
-            pos,
-            colors[attackStep - 1],
-            1 + attackStep * .16,
-            attackStep * .7
-        );
-
-        for (let i = 0; i < 9; i++) {
-            createParticle(pos, colors[attackStep - 1], .1, .4, 4);
-        }
-    } else {
-        const pos = player.root.position.clone();
-        pos.y += 1.5;
-        createSlash(pos, 0x00bfff, .8, attackStep);
-    }
-
-    if (attackStep === 3) {
-        cameraShake = .22;
-    }
-}
-
-function useSpecial() {
-    if (gameOver || specialCooldown > 0) return;
-
-    const distance = distanceBetween(player, enemy);
-
-    faceTarget(player, enemy);
-
-    const techniques = [
-        "WASSERDRACHE",
-        "WASSERRAD",
-        "STRÖMUNGSTANZ"
-    ];
-
-    specialName.textContent = "WASSER " + (specialTechnique + 1);
-    specialInfo.textContent = "AUFGELADEN";
-
-    const pos = player.root.position.clone();
-    pos.y += 1;
-
-    if (specialTechnique === 0) {
-        // Wasserdrache: Fernangriff
-        createWaterBurst(pos);
-
-        const direction = directionToTarget(player, enemy);
-
-        for (let i = 0; i < 28; i++) {
-            const point = pos.clone().add(
-                direction.clone().multiplyScalar(i * .22)
-            );
-
-            point.y += Math.sin(i * .5) * .6;
-            createParticle(point, 0x00cfff, .16, .7, 2);
-        }
-
-        if (distance < 7.5) {
-            damageEnemy(32);
-            createWaterBurst(enemy.root.position.clone().add(
-                new THREE.Vector3(0, 1, 0)
-            ));
-        }
-
-        specialCooldown = 5.5;
-    }
-
-    else if (specialTechnique === 1) {
-        // Wasserrad: Angriff um den Spieler
-        createWaterBurst(pos);
-
-        for (let i = 0; i < 3; i++) {
-            createWave(pos, 0x00cfff, 1.3 + i * .8, .8);
-        }
-
-        if (distance < 5) {
-            damageEnemy(38);
-            createWaterBurst(enemy.root.position.clone().add(
-                new THREE.Vector3(0, 1, 0)
-            ));
-        }
-
-        specialCooldown = 6;
-    }
-
-    else {
-        // Strömungstanz: schneller Vorstoß
-        const direction = directionToTarget(player, enemy);
-
-        player.root.position.add(direction.clone().multiplyScalar(
-            Math.min(2.5, Math.max(0, distance - 1.5))
-        ));
-
-        createWaterBurst(player.root.position.clone().add(
-            new THREE.Vector3(0, 1, 0)
-        ));
-
-        for (let i = 0; i < 3; i++) {
-            createSlash(
-                player.root.position.clone().add(
-                    new THREE.Vector3(0, 1 + i * .4, 0)
-                ),
-                0x5dfaff,
-                1.1 + i * .2,
-                i
-            );
-        }
-
-        if (distance < 5.5) {
-            damageEnemy(42);
-        }
-
-        specialCooldown = 6.5;
-    }
-
-    specialTechnique = (specialTechnique + 1) % 3;
-
-    specialName.textContent = "WASSER " + (specialTechnique + 1);
-    specialInfo.textContent = "TECHNIK";
-}
-
-function dodge() {
-    if (gameOver || dodgeCooldown > 0) return;
-
-    let x = joystickX;
-    let z = joystickY;
-
-    if (Math.abs(x) < .15 && Math.abs(z) < .15) {
-        const direction = directionToTarget(player, enemy);
-        dodgeDirection.set(-direction.z, 0, direction.x);
-    } else {
-        const forward = new THREE.Vector3(
-            Math.sin(player.root.rotation.y),
-            0,
-            Math.cos(player.root.rotation.y)
-        );
-
-        const right = new THREE.Vector3(
-            forward.z,
-            0,
-            -forward.x
-        );
-
-        dodgeDirection.copy(right.multiplyScalar(x))
-            .add(forward.multiplyScalar(-z));
-
-        if (dodgeDirection.lengthSq() < .01) {
-            dodgeDirection.copy(right);
-        }
-
-        dodgeDirection.normalize();
-    }
-
-    dodgeTime = .38;
-    dodgeCooldown = 1.2;
-
-    createWave(
-        player.root.position.clone().add(new THREE.Vector3(0, .3, 0)),
-        0x9b5bff,
-        .8,
-        .45
-    );
-
-    for (let i = 0; i < 12; i++) {
-        createParticle(
-            player.root.position.clone().add(
-                new THREE.Vector3(0, 1, 0)
-            ),
-            0x9b5bff,
-            .1,
-            .45,
-            3
-        );
-    }
-}
-
-function jump() {
-    if (gameOver || playerY > .05) return;
-    jumpVelocity = 7.5;
-}
-
-function enemyFlameAttack() {
-    if (gameOver || enemyAttackTime > 0) return;
-
-    enemyAttackTime = .55;
-    enemyCooldown = 2.0 + Math.random() * .8;
-
-    faceTarget(enemy, player);
-
-    enemy.rightArm.rotation.x = -1.7;
-    enemy.rightArm.rotation.z = -.8;
-
-    enemyAttackNumber++;
-
-    const distance = distanceBetween(enemy, player);
-
-    const pos = enemy.root.position.clone();
-    pos.y += 1;
-
-    createFireBurst(pos);
-
-    if (enemyAttackNumber % 3 === 0) {
-        // Größerer Flammenangriff
-        createWave(pos, 0xff2500, 2.1, .8);
-
-        for (let i = 0; i < 24; i++) {
-            createParticle(pos, 0xff6a00, .16, .7, 6);
-        }
-
-        if (distance < 4.3) {
-            damagePlayer(19);
-        }
-    } else {
-        // Normaler Flammenhieb
-        createSlash(
-            player.root.position.clone().add(
-                new THREE.Vector3(0, 1.5, 0)
-            ),
-            0xff4300,
-            1.3,
-            Math.random()
-        );
-
-        if (distance < 3.3) {
-            damagePlayer(12);
-        }
-    }
-}
-
-function updateEnemy(delta) {
-    if (gameOver) return;
-
-    enemyCooldown -= delta;
-    enemyAttackTime = Math.max(0, enemyAttackTime - delta);
-
-    const distance = distanceBetween(enemy, player);
-
-    faceTarget(enemy, player);
-
-    if (distance > 2.2) {
-        const direction = directionToTarget(enemy, player);
-
-        enemy.root.position.add(
-            direction.multiplyScalar(delta * 2.0)
-        );
-
-        enemy.walkTime += delta * 8;
-
-        enemy.leftLeg.rotation.x = Math.sin(enemy.walkTime) * .45;
-        enemy.rightLeg.rotation.x = -Math.sin(enemy.walkTime) * .45;
-        enemy.leftArm.rotation.x = -Math.sin(enemy.walkTime) * .25;
-        enemy.rightArm.rotation.x = Math.sin(enemy.walkTime) * .25;
-    } else if (enemyCooldown <= 0) {
-        enemyFlameAttack();
-    }
-
-    if (enemy.root.position.length() > 8.5) {
-        enemy.root.position.setLength(8.5);
-    }
-
-    if (enemyAttackTime <= 0) {
-        enemy.rightArm.rotation.x *= .85;
-        enemy.rightArm.rotation.z *= .85;
-    }
-}
-
-function updatePlayer(delta) {
-    if (gameOver) return;
-
-    attackTime = Math.max(0, attackTime - delta);
-    comboTimer = Math.max(0, comboTimer - delta);
-    specialCooldown = Math.max(0, specialCooldown - delta);
-    dodgeCooldown = Math.max(0, dodgeCooldown - delta);
-
-    dodgeTime = Math.max(0, dodgeTime - delta);
-
-    if (specialCooldown > 0) {
-        specialInfo.textContent = specialCooldown.toFixed(1) + " SEK";
-    } else {
-        specialInfo.textContent = "TECHNIK";
-    }
-
-    if (dodgeTime > 0) {
-        player.root.position.add(
-            dodgeDirection.clone().multiplyScalar(delta * 13)
-        );
-    } else {
-        const forward = new THREE.Vector3(
-            Math.sin(player.root.rotation.y),
-            0,
-            Math.cos(player.root.rotation.y)
-        );
-
-        const right = new THREE.Vector3(
-            forward.z,
-            0,
-            -forward.x
-        );
-
-        const move = right.multiplyScalar(joystickX)
-            .add(forward.multiplyScalar(-joystickY));
-
-        if (move.lengthSq() > .02) {
-            move.normalize();
-
-            player.root.position.add(
-                move.multiplyScalar(delta * 4.2)
-            );
-
-            player.root.rotation.y = Math.atan2(
-                move.x,
-                move.z
-            );
-
-            player.walkTime += delta * 11;
-
-            player.leftLeg.rotation.x = Math.sin(player.walkTime) * .55;
-            player.rightLeg.rotation.x = -Math.sin(player.walkTime) * .55;
-            player.leftArm.rotation.x = -Math.sin(player.walkTime) * .35;
-            player.rightArm.rotation.x = Math.sin(player.walkTime) * .35;
-        } else {
-            player.leftLeg.rotation.x *= .8;
-            player.rightLeg.rotation.x *= .8;
-        }
-    }
-
-    jumpVelocity -= delta * 18;
-    playerY += jumpVelocity * delta;
-
-    if (playerY < 0) {
-        playerY = 0;
-        jumpVelocity = 0;
-    }
-
-    player.root.position.y = playerY;
-
-    if (attackTime <= 0) {
-        player.rightArm.rotation.x *= .82;
-        player.rightArm.rotation.z *= .82;
-    }
-
-    player.root.position.x = THREE.MathUtils.clamp(
-        player.root.position.x, -8.5, 8.5
-    );
-
-    player.root.position.z = THREE.MathUtils.clamp(
-        player.root.position.z, -8.5, 8.5
-    );
-}
-
-function updateEffects(delta) {
-    for (let i = effects.length - 1; i >= 0; i--) {
-        const effect = effects[i];
-
-        effect.life -= delta;
-
-        const ratio = Math.max(0, effect.life / effect.maxLife);
-
-        if (effect.kind === "particle") {
-            effect.mesh.position.add(
-                effect.velocity.clone().multiplyScalar(delta)
-            );
-
-            effect.velocity.y -= delta * 2;
-            effect.mesh.scale.setScalar(ratio);
-        }
-
-        if (effect.kind === "slash") {
-            effect.mesh.scale.multiplyScalar(1 + delta * 2);
-            effect.mesh.rotation.z += delta * 4;
-            effect.mesh.material.opacity = ratio;
-        }
-
-        if (effect.kind === "wave") {
-            effect.mesh.scale.multiplyScalar(1 + delta * 2.2);
-            effect.mesh.material.opacity = ratio;
-        }
-
-        if (effect.life <= 0) {
-            scene.remove(effect.mesh);
-            effect.mesh.geometry.dispose();
-            effect.mesh.material.dispose();
-            effects.splice(i, 1);
-        }
-    }
-}
-
-function updateCamera(delta) {
-    const middle = new THREE.Vector3()
-        .addVectors(player.root.position, enemy.root.position)
-        .multiplyScalar(.5);
-
-    const targetPosition = new THREE.Vector3(
-        middle.x,
-        7.5,
-        middle.z + 10.5
-    );
-
-    camera.position.lerp(targetPosition, delta * 2.5);
-
-    if (cameraShake > 0) {
-        camera.position.x += (Math.random() - .5) * cameraShake;
-        camera.position.y += (Math.random() - .5) * cameraShake;
-        cameraShake = Math.max(0, cameraShake - delta);
-    }
-
-    camera.lookAt(middle.x, 1, middle.z);
-}
-
-function animate() {
-    requestAnimationFrame(animate);
-
-    const delta = Math.min(clock.getDelta(), .04);
-    elapsed += delta;
-
-    if (!gameOver) {
-        updatePlayer(delta);
-        updateEnemy(delta);
-    }
-
-    updateEffects(delta);
-    updateCamera(delta);
-
-    ring.rotation.z += delta * .08;
-    innerRing.rotation.z -= delta * .05;
-
-    player.cape.rotation.x = -.1 + Math.sin(elapsed * 4) * .04;
-    enemy.cape.rotation.x = -.1 + Math.sin(elapsed * 4 + 1) * .04;
-
-    renderer.render(scene, camera);
-}
-
-const clock = new THREE.Clock();
-
 animate();
 
-function bindButton(id, callback) {
-    const element = document.getElementById(id);
+/* Joystick */
+const joystick=$("joystick");
+const stick=$("stick");
+let joystickPointer=null;
 
-    element.addEventListener("pointerdown", event => {
-        event.preventDefault();
-        callback();
-    });
+function moveJoystick(event){
+ const rect=joystick.getBoundingClientRect();
+ const cx=rect.left+rect.width/2;
+ const cy=rect.top+rect.height/2;
+ let dx=event.clientX-cx;
+ let dy=event.clientY-cy;
+ const max=37;
+ const length=Math.hypot(dx,dy);
+ if(length>max){dx=dx/length*max;dy=dy/length*max}
+ stick.style.transform=`translate(${dx}px,${dy}px)`;
+ joystickX=dx/max;
+ joystickY=dy/max;
 }
-
-bindButton("attack", swordAttack);
-bindButton("special", useSpecial);
-bindButton("jump", jump);
-bindButton("dodge", dodge);
-
-restartButton.addEventListener("click", restartGame);
-
-function restartGame() {
-    playerHP = 100;
-    enemyHP = 100;
-
-    gameOver = false;
-
-    player.root.position.set(-3, 0, 1.5);
-    enemy.root.position.set(3, 0, -1.5);
-
-    player.root.rotation.y = Math.PI / 2;
-    enemy.root.rotation.y = -Math.PI / 2;
-
-    playerY = 0;
-    jumpVelocity = 0;
-
-    attackTime = 0;
-    attackStep = 0;
-    comboTimer = 0;
-
-    specialCooldown = 0;
-    specialTechnique = 0;
-
-    enemyCooldown = 1.5;
-    enemyAttackTime = 0;
-    enemyAttackNumber = 0;
-
-    dodgeTime = 0;
-    dodgeCooldown = 0;
-
-    specialName.textContent = "WASSER 1";
-    specialInfo.textContent = "TECHNIK";
-
-    message.style.display = "none";
-    restartButton.style.display = "none";
-
-    updateHealth();
-}
-
-// Joystick
-const joystick = document.getElementById("joystick");
-const stick = document.getElementById("stick");
-
-let joystickActive = false;
-let joystickPointer = null;
-
-function moveJoystick(event) {
-    const rect = joystick.getBoundingClientRect();
-
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-
-    let dx = event.clientX - centerX;
-    let dy = event.clientY - centerY;
-
-    const max = 37;
-    const length = Math.sqrt(dx * dx + dy * dy);
-
-    if (length > max) {
-        dx = dx / length * max;
-        dy = dy / length * max;
-    }
-
-    stick.style.transform = `translate(${dx}px, ${dy}px)`;
-
-    joystickX = dx / max;
-    joystickY = dy / max;
-}
-
-joystick.addEventListener("pointerdown", event => {
-    event.preventDefault();
-
-    joystickActive = true;
-    joystickPointer = event.pointerId;
-
-    joystick.setPointerCapture(event.pointerId);
-    moveJoystick(event);
+joystick.addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ joystickPointer=e.pointerId;
+ joystick.setPointerCapture(e.pointerId);
+ moveJoystick(e);
 });
-
-joystick.addEventListener("pointermove", event => {
-    if (!joystickActive || event.pointerId !== joystickPointer) return;
-    moveJoystick(event);
+joystick.addEventListener("pointermove",e=>{
+ if(e.pointerId===joystickPointer)moveJoystick(e);
 });
-
-function releaseJoystick(event) {
-    if (event.pointerId !== joystickPointer) return;
-
-    joystickActive = false;
-    joystickPointer = null;
-
-    joystickX = 0;
-    joystickY = 0;
-
-    stick.style.transform = "translate(0px, 0px)";
+function releaseJoystick(e){
+ if(e.pointerId!==joystickPointer)return;
+ joystickPointer=null;
+ joystickX=0;
+ joystickY=0;
+ stick.style.transform="translate(0px,0px)";
 }
+joystick.addEventListener("pointerup",releaseJoystick);
+joystick.addEventListener("pointercancel",releaseJoystick);
 
-joystick.addEventListener("pointerup", releaseJoystick);
-joystick.addEventListener("pointercancel", releaseJoystick);
+function bindButton(id,callback){
+ $(id).addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  callback();
+ });
+}
+bindButton("attack",swordAttack);
+bindButton("special",useSpecial);
+bindButton("jump",jump);
+bindButton("dodge",dodge);
 
-// Tastatursteuerung
-const keys = {};
-
-window.addEventListener("keydown", event => {
-    keys[event.key.toLowerCase()] = true;
-
-    if (event.repeat) return;
-
-    if (event.key === " " || event.key === "ArrowUp") {
-        jump();
-    }
-
-    if (event.key.toLowerCase() === "j") {
-        swordAttack();
-    }
-
-    if (event.key.toLowerCase() === "k") {
-        useSpecial();
-    }
-
-    if (event.key.toLowerCase() === "l") {
-        dodge();
-    }
+/* Tastatur */
+const keys={};
+window.addEventListener("keydown",e=>{
+ keys[e.key.toLowerCase()]=true;
+ if(e.repeat)return;
+ if(e.key===" "||e.key==="ArrowUp")jump();
+ if(e.key.toLowerCase()==="j")swordAttack();
+ if(e.key.toLowerCase()==="k")useSpecial();
+ if(e.key.toLowerCase()==="l")dodge();
 });
+window.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
 
-window.addEventListener("keyup", event => {
-    keys[event.key.toLowerCase()] = false;
-});
-
-const originalUpdatePlayer = updatePlayer;
-
-function updateKeyboard() {
-    let x = 0;
-    let y = 0;
-
-    if (keys["a"] || keys["arrowleft"]) x -= 1;
-    if (keys["d"] || keys["arrowright"]) x += 1;
-    if (keys["w"] || keys["arrowup"]) y -= 1;
-    if (keys["s"] || keys["arrowdown"]) y += 1;
-
-    if (!joystickActive) {
-        joystickX = x;
-        joystickY = y;
-    }
+function keyboardLoop(){
+ if(joystickPointer===null){
+  let x=0,z=0;
+  if(keys["a"]||keys["arrowleft"])x-=1;
+  if(keys["d"]||keys["arrowright"])x+=1;
+  if(keys["w"]||keys["arrowup"])z-=1;
+  if(keys["s"]||keys["arrowdown"])z+=1;
+  joystickX=x;
+  joystickY=z;
+ }
+ requestAnimationFrame(keyboardLoop);
 }
-
-const originalAnimate = animate;
-
-function keyboardLoop() {
-    updateKeyboard();
-    requestAnimationFrame(keyboardLoop);
-}
-
 keyboardLoop();
 
-window.addEventListener("resize", () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
+function restartGame(){
+ playerHP=100;
+ enemyHP=100;
+ gameOver=false;
+ player.root.position.set(-3,0,1.5);
+ enemy.root.position.set(3,0,-1.5);
+ player.root.rotation.y=Math.PI/2;
+ enemy.root.rotation.y=-Math.PI/2;
+ playerY=0;
+ jumpVelocity=0;
+ attackTime=0;
+ attackStep=0;
+ comboTimer=0;
+ specialCooldown=0;
+ specialTechnique=0;
+ enemyCooldown=1.5;
+ enemyAttackTime=0;
+ enemyAttackNumber=0;
+ dodgeTime=0;
+ dodgeCooldown=0;
+ joystickX=0;
+ joystickY=0;
+ $("specialName").textContent="WASSER 1";
+ $("specialInfo").textContent="TECHNIK";
+ $("message").style.display="none";
+ $("restart").style.display="none";
+ updateHealth();
+}
+$("restart").addEventListener("click",restartGame);
 
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+window.addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 });
 
-document.addEventListener("contextmenu", event => {
-    event.preventDefault();
-});
+/* iPhone-Zoomschutz: Pinch, Doppeltipp und Gesten blockieren. */
+document.addEventListener("touchstart",e=>{
+ if(e.touches.length>1)e.preventDefault();
+},{passive:false});
+
+document.addEventListener("touchmove",e=>{
+ e.preventDefault();
+},{passive:false});
+
+document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});
+document.addEventListener("gesturechange",e=>e.preventDefault(),{passive:false});
+document.addEventListener("gestureend",e=>e.preventDefault(),{passive:false});
+
+let lastTouchEnd=0;
+document.addEventListener("touchend",e=>{
+ const now=Date.now();
+ if(now-lastTouchEnd<=300)e.preventDefault();
+ lastTouchEnd=now;
+},{passive:false});
+
+document.addEventListener("contextmenu",e=>e.preventDefault());
 
 updateHealth();
-
 </script>
 </body>
 </html>
+
 
 
 
