@@ -303,9 +303,22 @@ function updatePlayerHealth(){
   playerFill.style.width=playerHealth+'%';
   playerText.textContent=Math.ceil(playerHealth)+' / 100';
 }
-playerHealth-=8*dt;
-updatePlayerHealth();
-playerHealth=100;
+
+}else{
+  playerHealth-=20*dt;
+  updatePlayerHealth();
+
+  player.materialFlash = true;
+
+  if(playerHealth<=0){
+    playerHealth=0;
+    updatePlayerHealth();
+    lost=true;
+    message.textContent='💀 VERLOREN!';
+    message.style.display='block';
+    restart.style.display='block';
+  }
+}
 updatePlayerHealth();
 
 
