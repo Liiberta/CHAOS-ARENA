@@ -295,5 +295,17 @@ updateHealth();
   <div id="playerHealthFill" style="height:100%;width:100%;background:#248bff"></div>
 </div>
 <div id="playerHealthText">100 / 100</div>
+const healthText=document.getElementById('healthText');
+const playerFill=document.getElementById('playerHealthFill');
+const playerText=document.getElementById('playerHealthText');
+
+function updatePlayerHealth(){
+  playerFill.style.width=playerHealth+'%';
+  playerText.textContent=Math.ceil(playerHealth)+' / 100';
+}
+playerHealth-=8*dt;
+updatePlayerHealth();
+playerHealth=100;
+updatePlayerHealth();
 
 
