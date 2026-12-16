@@ -1,1 +1,312 @@
-index.html
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>CHAOS ARENA</title>
+<style>
+* { box-sizing:border-box; }
+body {
+  margin:0; overflow:hidden; background:#101820;
+  font-family:Arial,sans-serif; touch-action:none;
+}
+#hud {
+  position:absolute; top:15px; left:0; width:100%;
+  text-align:center; color:white; pointer-events:none;
+}
+#hud h1 { margin:0; font-size:25px; letter-spacing:4px; }
+#status { margin-top:7px; color:#b9d8e8; font-size:13px; }
+#controls {
+  position:absolute; bottom:25px; left:20px; right:20px;
+  display:flex; justify-content:space-between; align-items:end;
+}
+#stick {
+  width:120px; height:120px; border-radius:50%;
+  background:#ffffff22; border:2px solid #ffffff77;
+  position:relative; touch-action:none;
+}
+#knob {
+  width:48px; height:48px; border-radius:50%;
+  background:#d8e9f4; position:absolute;
+  left:34px; top:34px; box-shadow:0 3px 12px #0008;
+}
+#jump {
+  width:85px; height:85px; border-radius:50%;
+  border:2px solid white; background:#e56b35;
+  color:white; font-size:16px; font-weight:bold;
+  touch-action:none;
+}
+</style>
+</head>
+<body>
+<div id="hud">
+  <h1>CHAOS ARENA</h1>
+  <div id="status">ÜBERLEBE DIE ARENA!</div>
+</div>
+
+<div id="controls">
+  <div id="stick"><div id="knob"></div></div>
+  <button id="jump">SPRINGEN</button>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x91a9bd);
+scene.fog = new THREE.Fog(0x91a9bd, 30, 75);
+
+const camera = new THREE.PerspectiveCamera(
+  65, innerWidth / innerHeight, 0.1, 150
+);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.prepend(renderer.domElement);
+
+// Licht
+scene.add(new THREE.HemisphereLight(0xdcecff,0x35404b,2));
+
+const sun = new THREE.DirectionalLight(0xffffff,3);
+sun.position.set(-10,20,10);
+sun.castShadow = true;
+scene.add(sun);
+
+// Materialien
+const steel = new THREE.MeshStandardMaterial({
+  color:0x536779, metalness:0.7, roughness:0.35
+});
+const floorMat = new THREE.MeshStandardMaterial({
+  color:0x344653, metalness:0.45, roughness:0.65
+});
+
+// Arena
+const floor = new THREE.Mesh(
+  new THREE.BoxGeometry(24,1,24),floorMat
+);
+floor.position.y=-0.5;
+floor.receiveShadow=true;
+scene.add(floor);
+
+// Randbegrenzungen
+function wall(x,z,w,d) {
+  const m = new THREE.Mesh(
+    new THREE.BoxGeometry(w,1.3,d),steel
+  );
+  m.position.set(x,0.65,z);
+  m.castShadow=true;
+  m.receiveShadow=true;
+  scene.add(m);
+}
+wall(0,-12,24,0.6);
+wall(0,12,24,0.6);
+wall(-12,0,0.6,24);
+wall(12,0,0.6,24);
+
+// Plattformmarkierungen
+const grid = new THREE.GridHelper(24,24,0x8ba9ba,0x607786);
+grid.position.y=0.012;
+scene.add(grid);
+
+// Hindernisse
+function obstacle(x,z,w,h,d,color=0x9b5436) {
+  const mesh = new THREE.Mesh(
+    new THREE.BoxGeometry(w,h,d),
+    new THREE.MeshStandardMaterial({
+      color,metalness:0.55,roughness:0.4
+    })
+  );
+  mesh.position.set(x,h/2,z);
+  mesh.castShadow=true;
+  mesh.receiveShadow=true;
+  scene.add(mesh);
+  return mesh;
+}
+
+obstacle(-5,-4,2,2,2);
+obstacle(5,4,2,2,2);
+obstacle(4,-5,3,1,1);
+obstacle(-4,5,3,1,1);
+
+// Drehender Hammer
+const hammer = new THREE.Group();
+const beam = new THREE.Mesh(
+  new THREE.BoxGeometry(7,0.45,0.65),
+  new THREE.MeshStandardMaterial({
+    color:0xe4a52f,metalness:0.65,roughness:0.35
+  })
+);
+beam.castShadow=true;
+hammer.add(beam);
+const center = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.5,0.5,1,24),steel
+);
+center.position.y=0.7;
+hammer.add(center);
+hammer.position.set(0,0,0);
+scene.add(hammer);
+
+// Spielfigur
+const player = new THREE.Group();
+
+const body = new THREE.Mesh(
+  new THREE.CapsuleGeometry(0.48,0.8,5,12),
+  new THREE.MeshStandardMaterial({
+    color:0x1689e5,metalness:0.2,roughness:0.45
+  })
+);
+body.position.y=1.05;
+body.castShadow=true;
+player.add(body);
+
+const head = new THREE.Mesh(
+  new THREE.SphereGeometry(0.32,20,16),
+  new THREE.MeshStandardMaterial({color:0xe8c5a1})
+);
+head.position.y=1.85;
+head.castShadow=true;
+player.add(head);
+
+const visor = new THREE.Mesh(
+  new THREE.BoxGeometry(0.4,0.13,0.12),
+  new THREE.MeshStandardMaterial({
+    color:0x172b3b,metalness:0.5
+  })
+);
+visor.position.set(0,1.9,-0.27);
+player.add(visor);
+
+player.position.set(0,0,8);
+scene.add(player);
+
+// Steuerung
+let inputX=0,inputY=0,velocityY=0;
+let grounded=true;
+let jumpPressed=false;
+
+const stick=document.getElementById('stick');
+const knob=document.getElementById('knob');
+const jump=document.getElementById('jump');
+
+let stickPointer=null;
+
+stick.addEventListener('pointerdown',e=>{
+  stickPointer=e.pointerId;
+  stick.setPointerCapture(e.pointerId);
+  updateStick(e);
+});
+stick.addEventListener('pointermove',e=>{
+  if(e.pointerId===stickPointer) updateStick(e);
+});
+function updateStick(e){
+  const r=stick.getBoundingClientRect();
+  const dx=e.clientX-(r.left+r.width/2);
+  const dy=e.clientY-(r.top+r.height/2);
+  const length=Math.min(36,Math.hypot(dx,dy));
+  const angle=Math.atan2(dy,dx);
+  const x=Math.cos(angle)*length;
+  const y=Math.sin(angle)*length;
+  knob.style.transform=`translate(${x}px,${y}px)`;
+  inputX=x/36;
+  inputY=y/36;
+}
+function resetStick(e){
+  if(e.pointerId!==stickPointer)return;
+  stickPointer=null;
+  inputX=0;inputY=0;
+  knob.style.transform='translate(0,0)';
+}
+stick.addEventListener('pointerup',resetStick);
+stick.addEventListener('pointercancel',resetStick);
+
+jump.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  jumpPressed=true;
+});
+
+// Kamera
+camera.position.set(0,8,15);
+const clock=new THREE.Clock();
+const direction=new THREE.Vector3();
+
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=Math.min(clock.getDelta(),0.04);
+
+  // Hammer bewegt sich
+  hammer.rotation.y+=dt*1.1;
+
+  // Bewegung der Figur
+  const speed=6;
+  direction.set(inputX,0,inputY);
+  if(direction.length()>1) direction.normalize();
+
+  player.position.x+=direction.x*speed*dt;
+  player.position.z+=direction.z*speed*dt;
+
+  if(direction.length()>0.05){
+    player.rotation.y=Math.atan2(direction.x,direction.z);
+  }
+
+  // Springen und Schwerkraft
+  if(jumpPressed && grounded){
+    velocityY=8;
+    grounded=false;
+  }
+  jumpPressed=false;
+  velocityY-=20*dt;
+  player.position.y+=velocityY*dt;
+
+  if(player.position.y<=0){
+    player.position.y=0;
+    velocityY=0;
+    grounded=true;
+  }
+
+  // Arenagrenzen
+  player.position.x=THREE.MathUtils.clamp(
+    player.position.x,-10.5,10.5
+  );
+  player.position.z=THREE.MathUtils.clamp(
+    player.position.z,-10.5,10.5
+  );
+
+  // Kamera folgt der Figur
+  const target=new THREE.Vector3(
+    player.position.x,
+    player.position.y+2,
+    player.position.z
+  );
+  const desired=new THREE.Vector3(
+    player.position.x,
+    player.position.y+7,
+    player.position.z+10
+  );
+  camera.position.lerp(desired,1-Math.exp(-4*dt));
+  camera.lookAt(target);
+
+  renderer.render(scene,camera);
+}
+animate();
+
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>
