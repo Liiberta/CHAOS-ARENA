@@ -61,7 +61,7 @@ wss.on("connection", socket => {
       if (room.players.size >= MAX_PLAYERS) return send(socket, { type: "error", message: "Raum ist voll." });
       const fighterClass = ["brawler", "scout", "guardian"].includes(msg.fighterClass) ? msg.fighterClass : "brawler";
       player = { id: randomUUID(), socket, room, name: String(msg.name || "Spieler").replace(/[<>]/g, "").slice(0, 18), fighterClass,
-        x: ARENA.x / 2 + (Math.random() - .5) * 80, y: ARENA.y / 2 + (Math.random() - .5) * 80, vx: 0, vy: 0, input: { x: 0, y: 0 }, attackAt: 0, specialAt: 0, hp: 100, alive: true, score: 0, knockX: 0, knockY: 0 };
+        x: ARENA.x / 2 + (Math.random() - .5) * 80, y: ARENA.y / 2 + (Math.random() - .5) * 80, vx: 0, vy: 0, input: { x: 0, y: 0 }, attackAt: 0, specialAt: 0, hp: 100, alive: room.phase !== "active", score: 0, knockX: 0, knockY: 0 };
       room.players.set(player.id, player);
       send(socket, { type: "joined", id: player.id, room: code, maxPlayers: MAX_PLAYERS });
       broadcast(room, snapshot(room));
@@ -71,13 +71,13 @@ wss.on("connection", socket => {
       if (player.room.phase === "waiting" && player.room.players.size >= 2) startRound(player.room);
       else if (player.room.players.size < 2) send(socket, { type: "error", message: "Mindestens zwei Spieler werden für eine Online-Runde benötigt." });
     } else if (msg.type === "input") {
-      if (player.room.phase !== "active" || !player.alive) return;
+      if (player.room.phase !== "active" || !player.alive || !player.room.roundPlayers.has(player.id)) return;
       const x = Number(msg.x), y = Number(msg.y);
       if (!Number.isFinite(x) || !Number.isFinite(y)) return;
       player.input.x = Math.max(-1, Math.min(1, x));
       player.input.y = Math.max(-1, Math.min(1, y));
     } else if (msg.type === "attack" || msg.type === "special") {
-      if (player.room.phase !== "active" || !player.alive) return;
+      if (player.room.phase !== "active" || !player.alive || !player.room.roundPlayers.has(player.id)) return;
       const now = Date.now();
       const special = msg.type === "special";
       const cooldown = special ? 1800 : 420;
