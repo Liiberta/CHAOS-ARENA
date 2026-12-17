@@ -15,7 +15,7 @@ const send = (socket, data) => {
   if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(data));
 };
 function roomFor(code) {
-  if (!rooms.has(code)) rooms.set(code, { code, players: new Map(), tick: 0, phase: "waiting", round: 1, endsAt: 0, intermissionAt: 0, winnerId: null, roundPlayers: new Set() });
+  if (!rooms.has(code)) rooms.set(code, { code, players: new Map(), tick: 0, phase: "waiting", round: 1, endsAt: 0, intermissionAt: 0, winnerId: null, hostId: null, roundPlayers: new Set() });
   return rooms.get(code);
 }
 function arenaRadius(room, now = Date.now()) {
@@ -25,8 +25,8 @@ function arenaRadius(room, now = Date.now()) {
   return ARENA.radius - shrink * 145;
 }
 function snapshot(room) {
-  return { type: "state", room: room.code, tick: room.tick, phase: room.phase, round: room.round, remainingMs: room.phase === "active" ? Math.max(0, room.endsAt - Date.now()) : 0, radius: arenaRadius(room), winnerId: room.winnerId, players: [...room.players.values()].map(p => ({
-    id: p.id, name: p.name, x: p.x, y: p.y, vx: p.vx, vy: p.vy, class: p.fighterClass, hp: p.hp, alive: p.alive, score: p.score || 0
+  return { type: "state", room: room.code, tick: room.tick, phase: room.phase, round: room.round, remainingMs: room.phase === "active" ? Math.max(0, room.endsAt - Date.now()) : 0, radius: arenaRadius(room), winnerId: room.winnerId, hostId: room.hostId, players: [...room.players.values()].map(p => ({
+    id: p.id, name: p.name, ready: !!p.ready, host: p.id === room.hostId, x: p.x, y: p.y, vx: p.vx, vy: p.vy, class: p.fighterClass, hp: p.hp, alive: p.alive, score: p.score || 0
   })) };
 }
 function startRound(room) {
@@ -68,14 +68,24 @@ wss.on("connection", socket => {
       const fighterClass = ["brawler", "scout", "guardian"].includes(msg.fighterClass) ? msg.fighterClass : "brawler";
       player = { id: randomUUID(), socket, room, name: String(msg.name || "Spieler").replace(/[<>]/g, "").slice(0, 18), fighterClass,
         x: ARENA.x / 2 + (Math.random() - .5) * 80, y: ARENA.y / 2 + (Math.random() - .5) * 80, vx: 0, vy: 0, input: { x: 0, y: 0 }, attackAt: 0, specialAt: 0, dashAt: 0, hp: 100, alive: room.phase !== "active", score: 0, knockX: 0, knockY: 0 };
+      player.ready = false;
       room.players.set(player.id, player);
+      if (!room.hostId) room.hostId = player.id;
       send(socket, { type: "joined", id: player.id, room: code, maxPlayers: MAX_PLAYERS });
       broadcast(room, snapshot(room));
       return;
     }
-    if (msg.type === "roundStart") {
-      if (player.room.phase === "waiting" && player.room.players.size >= 2) startRound(player.room);
-      else if (player.room.players.size < 2) send(socket, { type: "error", message: "Mindestens zwei Spieler werden für eine Online-Runde benötigt." });
+    if (msg.type === "ready") {
+      if (player.room.phase !== "waiting") return;
+      player.ready = msg.ready === true;
+      broadcast(player.room, snapshot(player.room));
+    } else if (msg.type === "roundStart") {
+      const room = player.room;
+      if (room.phase !== "waiting") return;
+      if (player.id !== room.hostId) return send(socket, { type: "error", message: "Nur der Host kann die Runde starten." });
+      if (room.players.size < 2) return send(socket, { type: "error", message: "Mindestens zwei Spieler werden für eine Online-Runde benötigt." });
+      if ([...room.players.values()].some(p => !p.ready)) return send(socket, { type: "error", message: "Alle Spieler müssen bereit sein." });
+      startRound(room);
     } else if (msg.type === "input") {
       if (player.room.phase !== "active" || !player.alive || !player.room.roundPlayers.has(player.id)) return;
       const x = Number(msg.x), y = Number(msg.y);
@@ -127,6 +137,10 @@ wss.on("connection", socket => {
     const room = player.room;
     room.players.delete(player.id);
     room.roundPlayers.delete(player.id);
+    if (room.hostId === player.id) {
+      room.hostId = room.players.keys().next().value || null;
+      if (room.hostId) broadcast(room, { type: "hostChanged", hostId: room.hostId });
+    }
     broadcast(room, { type: "left", id: player.id });
     if (room.phase === "active") {
       const remaining = [...room.roundPlayers].map(id => room.players.get(id)).filter(p => p?.alive);
