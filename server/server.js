@@ -55,7 +55,7 @@ function arenaRadius(room, now = Date.now()) {
 }
 function snapshot(room) {
   return { type: "state", room: room.code, tick: room.tick, phase: room.phase, round: room.round, remainingMs: room.phase === "active" ? Math.max(0, room.endsAt - Date.now()) : 0, radius: arenaRadius(room), winnerId: room.winnerId, hostId: room.hostId, players: [...room.players.values()].map(p => ({
-    id: p.id, name: p.name, ready: !!p.ready, host: p.id === room.hostId, x: p.x, y: p.y, vx: p.vx, vy: p.vy, class: p.fighterClass, hp: p.hp, alive: p.alive, energy: p.energy, guarding: p.guarding, score: p.score || 0
+    id: p.id, name: p.name, ready: !!p.ready, host: p.id === room.hostId, x: p.x, y: p.y, vx: p.vx, vy: p.vy, facingX: p.facingX, facingY: p.facingY, class: p.fighterClass, hp: p.hp, alive: p.alive, energy: p.energy, guarding: p.guarding, score: p.score || 0
   })) };
 }
 function startRound(room) {
