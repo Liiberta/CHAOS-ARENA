@@ -839,6 +839,22 @@ const arms=[],legs=[];for(const side of [-1,1]){const a=new THREE.Group();a.posi
 u.arms=arms;u.legs=legs;
 // Layered class armor: chest crest, shoulder plates, bracers, belt and greaves.
 const trim=mat(kind==='brawler'?0xffc078:kind==='scout'?0x9cf4ff:0xd6c4ff,.38,.42);
+// Distinct forged helmets and readable faceplates for each fighter class.
+const helm=add(new THREE.SphereGeometry(.355,18,12,0,Math.PI*2,0,Math.PI*.57),armor,0,2.2,0);
+const visorMat=mat(kind==='scout'?0x153b49:0x101b27,.72,.22);
+const visor=add(new THREE.BoxGeometry(.43,.13,.055),visorMat,0,2.18,-.286);visor.scale.set(1,1,.8);
+add(new THREE.BoxGeometry(.48,.055,.07),trim,0,2.29,-.29);
+for(const side of [-1,1]){
+ const ear=add(new THREE.SphereGeometry(.105,10,8),dark,side*.305,2.17,0);ear.scale.set(.72,1.15,.72);
+ const earRim=add(new THREE.TorusGeometry(.075,.018,6,12),trim,side*.34,2.17,-.015);earRim.scale.set(.9,1.15,1);
+}
+if(kind==='scout'){
+ const crestFin=add(new THREE.BoxGeometry(.09,.34,.12),glow,0,2.48,.02);crestFin.rotation.z=-.16;
+}else if(kind==='brawler'){
+ const browSpike=add(new THREE.ConeGeometry(.105,.26,5),trim,0,2.51,-.015);browSpike.rotation.x=-.22;
+}else{
+ const crown=add(new THREE.CylinderGeometry(.13,.2,.16,6),trim,0,2.48,.02);crown.rotation.y=Math.PI/6;
+}
 const chest=add(new THREE.BoxGeometry(.52,.56,.14),armor,0,1.48,-.335);chest.scale.set(1,.92,1);
 add(new THREE.BoxGeometry(.34,.075,.035),trim,0,1.78,-.423);
 const crest=add(new THREE.CylinderGeometry(.105,.13,.055,6),glow,0,1.48,-.435);crest.rotation.x=Math.PI/2;
