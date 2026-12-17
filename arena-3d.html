@@ -18,7 +18,7 @@
 <body>
 <div id="game"></div>
 <div id="brand"><strong>CHAOS ARENA</strong><span>ISLANDS OF BALANCE · PROTOTYP 01</span></div>
-<div id="hud"><div class="pill">ENERGIE <b id="score">0 / 5</b></div><div class="pill">ZEIT <b id="time">90</b></div><div class="pill">WELT-EVENT <b id="event">RUHIG</b></div><div class="pill">INSELN <b id="islandScore">0</b></div></div>
+<div id="hud"><div class="pill">ENERGIE <b id="score">0 / 5</b></div><div class="pill">ZEIT <b id="time">90</b></div><div class="pill">WELT-EVENT <b id="event">RUHIG</b></div><div class="pill">INSELN <b id="islandScore">0</b></div><div class="pill">CHECKPOINT <b id="checkpoint">HAUPTINSEL</b></div></div>
 <div id="mission"><h2>DEINE MISSION</h2><p id="objective">Sammle fünf Energiekristalle und bringe sie zum Resonanz-Tor in der Mitte.</p><div id="progress"><div id="bar"></div></div></div>
 <div id="hint">WASD bewegen · Leertaste springen · Lichtbalken überspringen · Maus ziehen: Kamera drehen</div>
 <div id="toast"></div>
@@ -80,7 +80,7 @@ const shards=[];const shardMat=mat(0x9af5ff,.16,.5);shardMat.emissive=new THREE.
 const positions=[[-8,3.65,-6],[9,3.65,-7],[-10,4.65,8],[10,4.15,8],[0,5.65,-14],[0,.9,10],[14,.9,0],[-14,.9,0]];
 for(const [x,y,z] of positions){const g=new THREE.Group();g.position.set(x,y,z);world.add(g);const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.55,0),shardMat);gem.rotation.z=.2;g.add(gem);const glow=new THREE.Mesh(new THREE.TorusGeometry(.65,.035,8,24),waterMat);glow.rotation.x=Math.PI/2;g.add(glow);shards.push({g,gem,baseY:y,active:true});}
 const keys={};let started=false,score=0,time=90,elapsed=0,camYaw=0,camPitch=.32,velocityY=0,onGround=true,won=false,toastTimer=0,lastSweepHit=-10,islandPoints=0,islandCycle=-1,islandAwarded=-1;
-const scoreEl=document.querySelector('#score'),timeEl=document.querySelector('#time'),eventEl=document.querySelector('#event'),islandScoreEl=document.querySelector('#islandScore'),bar=document.querySelector('#bar'),objective=document.querySelector('#objective'),toast=document.querySelector('#toast');
+const scoreEl=document.querySelector('#score'),timeEl=document.querySelector('#time'),eventEl=document.querySelector('#event'),islandScoreEl=document.querySelector('#islandScore'),checkpointEl=document.querySelector('#checkpoint'),bar=document.querySelector('#bar'),objective=document.querySelector('#objective'),toast=document.querySelector('#toast');
 function say(t){toast.textContent=t;toast.classList.add('show');toastTimer=2}
 function updateScore(){scoreEl.textContent=score+' / 5';bar.style.width=(score/5*100)+'%'}
 function collect(){for(const s of shards){if(!s.active)continue;const dx=player.position.x-s.g.position.x,dz=player.position.z-s.g.position.z,dy=player.position.y-s.g.position.y;if(dx*dx+dz*dz<2.1&&Math.abs(dy)<2.6){s.active=false;s.g.visible=false;score++;updateScore();say('Energie aufgenommen · '+score+'/5');if(score>=5)objective.textContent='Geschafft! Kehre zum Resonanz-Tor in der Mitte zurück.';}}}
@@ -102,8 +102,8 @@ const islandCycleNow=Math.floor(elapsed/18),islandPhase=elapsed%18,islandTarget=
 const forward=new THREE.Vector3(-Math.sin(camYaw),0,-Math.cos(camYaw)),right=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));let move=new THREE.Vector3();if(keys.w||keys.arrowup)move.add(forward);if(keys.s||keys.arrowdown)move.sub(forward);if(keys.d||keys.arrowright)move.add(right);if(keys.a||keys.arrowleft)move.sub(right);if(move.lengthSq()>0){move.normalize();player.position.addScaledVector(move,dt*7);player.rotation.y=Math.atan2(move.x,move.z)}
 if((keys.space||keys[' '])&&onGround){velocityY=8.5;onGround=false;keys.space=false;keys[' ']=false}
 const previousY=player.position.y;velocityY-=20*dt;player.position.y+=velocityY*dt;
-let safe=false;if(Math.hypot(player.position.x,player.position.z)<17.5&&player.position.y<=.62){player.position.y=.62;velocityY=0;onGround=true;safe=true}
-for(const p of platforms){const dx=player.position.x-p.g.position.x,dz=player.position.z-p.g.position.z,top=p.g.position.y+.83,inside=dx*dx+dz*dz<(p.r*.9)**2;if(inside&&previousY>=top-.22&&player.position.y<=top+.3&&velocityY<=0){player.position.y=top+.01;velocityY=0;onGround=true;safe=true;checkpoint={x:p.g.position.x,y:top+.01,z:p.g.position.z,platform:p};checkpointName="Schwebende Insel";}}
+let safe=false;if(Math.hypot(player.position.x,player.position.z)<17.5&&player.position.y<=.62){player.position.y=.62;velocityY=0;onGround=true;safe=true;checkpoint={x:player.position.x,y:.62,z:player.position.z,platform:null};checkpointName="Hauptinsel";checkpointEl.textContent="HAUPTINSEL";}
+for(const p of platforms){const dx=player.position.x-p.g.position.x,dz=player.position.z-p.g.position.z,top=p.g.position.y+.83,inside=dx*dx+dz*dz<(p.r*.9)**2;if(inside&&previousY>=top-.22&&player.position.y<=top+.3&&velocityY<=0){player.position.y=top+.01;velocityY=0;onGround=true;safe=true;checkpoint={x:p.g.position.x,y:top+.01,z:p.g.position.z,platform:p};checkpointName="Schwebende Insel";checkpointEl.textContent="INSEL";}}
 if(!safe&&player.position.y<-.4){const cp=checkpoint.platform,cpY=cp?cp.g.position.y+.84:checkpoint.y;player.position.set(cp?cp.g.position.x:checkpoint.x,cpY,cp?cp.g.position.z:checkpoint.z);velocityY=0;onGround=true;say('Zurück zum letzten sicheren Punkt · '+checkpointName)}
 const rr=Math.hypot(player.position.x,player.position.z);if(rr>18){let a=Math.atan2(player.position.z,player.position.x);player.position.x=Math.cos(a)*17.5;player.position.z=Math.sin(a)*17.5}
 const hazard=Math.abs(rr-12)<.75||Math.abs(rr-7.5)<.55;if(hazard&&Math.random()<.018){player.position.y+=1.2;say('Elementstrom! Pass auf, wo du hintrittst.')}
