@@ -69,7 +69,7 @@ const halo=new THREE.Mesh(new THREE.TorusGeometry(.58,.055,8,32),accent);halo.po
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.65,24),new THREE.MeshBasicMaterial({color:0x020810,transparent:true,opacity:.35}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.03;player.add(shadow);
 // Energy fragments, placed on the routes
 const shards=[];const shardMat=mat(0x9af5ff,.16,.5);shardMat.emissive=new THREE.Color(0x27baff);shardMat.emissiveIntensity=2;
-const positions=[[-8,.9,-6],[9,.9,-7],[-10,1,8],[10,.9,8],[0,1.1,-14],[0,.9,10],[14,.9,0],[-14,.9,0]];
+const positions=[[-8,3.65,-6],[9,3.65,-7],[-10,4.65,8],[10,4.15,8],[0,5.65,-14],[0,.9,10],[14,.9,0],[-14,.9,0]];
 for(const [x,y,z] of positions){const g=new THREE.Group();g.position.set(x,y,z);world.add(g);const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.55,0),shardMat);gem.rotation.z=.2;g.add(gem);const glow=new THREE.Mesh(new THREE.TorusGeometry(.65,.035,8,24),waterMat);glow.rotation.x=Math.PI/2;g.add(glow);shards.push({g,gem,active:true});}
 const keys={};let started=false,score=0,time=90,elapsed=0,camYaw=0,camPitch=.32,velocityY=0,onGround=true,won=false,toastTimer=0;
 const scoreEl=document.querySelector('#score'),timeEl=document.querySelector('#time'),bar=document.querySelector('#bar'),objective=document.querySelector('#objective'),toast=document.querySelector('#toast');
