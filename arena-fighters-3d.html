@@ -928,7 +928,13 @@ function specialWave(f){
   for(let i=0;i<3;i++){const m=new THREE.Mesh(new THREE.TorusGeometry(.72,.065,8,48),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9,depthWrite:false}));m.rotation.x=Math.PI/2;m.position.set(x,.12+i*.035,z);scene.add(m);effects.push({m,t:.62+i*.07,life:.62+i*.07,expand:true,expandSpeed:3.1})}
   impactBurst(f.position,color);
  }else if(kind==='scout'){
-  for(let i=0;i<8;i++){const a=i*Math.PI/4+Math.atan2(f.userData.face.z,f.userData.face.x),len=1.5+(i%2)*.55;const points=[new THREE.Vector3(x+Math.cos(a)*.35,.95,z+Math.sin(a)*.35),new THREE.Vector3(x+Math.cos(a)*len,1.15,z+Math.sin(a)*len)];const geo=new THREE.BufferGeometry().setFromPoints(points),m=new THREE.Line(geo,new THREE.LineBasicMaterial({color,transparent:true,opacity:.95}));scene.add(m);effects.push({m,t:.34,life:.34,expand:true,expandSpeed:1.9})}
+  const facing=Math.atan2(f.userData.face.z,f.userData.face.x);
+  for(let i=0;i<7;i++){
+   const spread=(i-3)*.17,a=facing+spread,len=1.8+(3-Math.abs(i-3))*.22;
+   const points=[new THREE.Vector3(Math.cos(a)*.28,.92,Math.sin(a)*.28),new THREE.Vector3(Math.cos(a)*len,1.08+(i%2)*.1,Math.sin(a)*len)];
+   const geo=new THREE.BufferGeometry().setFromPoints(points),m=new THREE.Line(geo,new THREE.LineBasicMaterial({color,transparent:true,opacity:.96}));
+   m.position.set(x,0,z);scene.add(m);effects.push({m,t:.34,life:.34,expand:true,expandSpeed:1.9})
+  }
   for(let i=0;i<2;i++){const m=new THREE.Mesh(new THREE.TorusGeometry(.7+i*.22,.035,6,36),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.8,depthWrite:false}));m.rotation.x=Math.PI/2;m.position.set(x,.16+i*.04,z);scene.add(m);effects.push({m,t:.42,life:.42,expand:true,expandSpeed:2.6})}
  }else{
   const dome=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),new THREE.MeshBasicMaterial({color,wireframe:true,transparent:true,opacity:.72,depthWrite:false}));dome.position.set(x,.9,z);dome.scale.set(.7,.7,.7);scene.add(dome);effects.push({m:dome,t:.85,life:.85,expand:true,expandSpeed:2.25});
