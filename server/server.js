@@ -8,6 +8,12 @@ const PORT = Number(process.env.PORT || 8080);
 const TICK_RATE = 20;
 const MAX_PLAYERS = 4;
 const ARENA = { x: 900, y: 600, radius: 250 };
+const CLASS_STATS = {
+  brawler: { speed: 230, attackCooldown: 720, attackRange: 115, attackPower: 700, attackDamage: 22, specialCooldown: 7000, specialRange: 210, specialPower: 1050, specialDamage: 34, dashCooldown: 2200 },
+  scout: { speed: 285, attackCooldown: 420, attackRange: 105, attackPower: 470, attackDamage: 15, specialCooldown: 5000, specialRange: 145, specialPower: 780, specialDamage: 24, dashCooldown: 1550 },
+  guardian: { speed: 205, attackCooldown: 550, attackRange: 112, attackPower: 510, attackDamage: 18, specialCooldown: 6000, specialRange: 175, specialPower: 900, specialDamage: 29, dashCooldown: 2200 }
+};
+const statsFor = player => CLASS_STATS[player.fighterClass] || CLASS_STATS.brawler;
 const rooms = new Map();
 
 const wss = new WebSocketServer({ port: PORT, maxPayload: 2048 });
@@ -97,7 +103,7 @@ wss.on("connection", socket => {
     } else if (msg.type === "dash") {
       if (player.room.phase !== "active" || !player.alive || !player.room.roundPlayers.has(player.id)) return;
       const now = Date.now();
-      const cooldown = player.fighterClass === "scout" ? 1550 : 2200;
+      const cooldown = statsFor(player).dashCooldown;
       if (now - player.dashAt < cooldown) return;
       const x = Number(msg.x), y = Number(msg.y);
       if (!Number.isFinite(x) || !Number.isFinite(y)) return;
@@ -111,13 +117,14 @@ wss.on("connection", socket => {
       if (player.room.phase !== "active" || !player.alive || !player.room.roundPlayers.has(player.id)) return;
       const now = Date.now();
       const special = msg.type === "special";
-      const cooldown = special ? 1800 : 420;
+      const stats = statsFor(player);
+      const cooldown = special ? stats.specialCooldown : stats.attackCooldown;
       const last = special ? player.specialAt : player.attackAt;
       if (now - last < cooldown) return;
       if (special) player.specialAt = now; else player.attackAt = now;
-      const range = special ? 190 : 115;
-      const power = special ? 560 : 300;
-      const damage = special ? 34 : 18;
+      const range = special ? stats.specialRange : stats.attackRange;
+      const power = special ? stats.specialPower : stats.attackPower;
+      const damage = special ? stats.specialDamage : stats.attackDamage;
       for (const target of player.room.players.values()) {
         if (target.id === player.id || !target.alive) continue;
         const dx = target.x - player.x, dy = target.y - player.y;
@@ -160,8 +167,9 @@ setInterval(() => {
     }
     for (const p of room.players.values()) {
       if (room.phase !== "active" || !p.alive) { p.vx = 0; p.vy = 0; continue; }
-      p.vx = p.input.x * 230 + p.knockX;
-      p.vy = p.input.y * 230 + p.knockY;
+      const movementSpeed = statsFor(p).speed;
+      p.vx = p.input.x * movementSpeed + p.knockX;
+      p.vy = p.input.y * movementSpeed + p.knockY;
       p.x += p.vx / TICK_RATE;
       p.y += p.vy / TICK_RATE;
       const dxCenter = p.x - ARENA.x / 2, dyCenter = p.y - ARENA.y / 2;
