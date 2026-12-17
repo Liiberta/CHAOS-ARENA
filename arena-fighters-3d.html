@@ -290,6 +290,41 @@ const thresholdArch=new THREE.Mesh(new THREE.TubeGeometry(thresholdCurve,56,.24,
 const keystone=new THREE.Mesh(new THREE.OctahedronGeometry(.48,1),carved);keystone.position.set(0,5.94,-22.45);scene.add(keystone);
 const courtSigil=new THREE.Mesh(new THREE.TorusGeometry(1.15,.035,7,64),bronze);courtSigil.rotation.x=Math.PI/2;courtSigil.position.set(0,-.28,0);forecourt.add(courtSigil);
 for(let i=0;i<8;i++){const a=i*Math.PI/4,mark=new THREE.Mesh(new THREE.BoxGeometry(.34,.035,.055),carved);mark.position.set(Math.cos(a)*1.55,-.27,Math.sin(a)*1.55);mark.rotation.y=-a;forecourt.add(mark)}
+/* SIDE PROCESSIONAL WALKS — physically connect the forecourt to both cliff chapels. */
+const pathStone=[mat(0x858b82,.12,.9),mat(0xa6a18f,.1,.86),mat(0x737d77,.08,.94)];
+for(const side of [-1,1]){
+ const walk=new THREE.Group();walk.position.set(side*13.35,-.48,-17.1);walk.rotation.y=side*.035;scene.add(walk);
+ const foundation=new THREE.Mesh(new THREE.BoxGeometry(13.2,.34,3.55),darkStone);foundation.position.x=0;foundation.receiveShadow=true;walk.add(foundation);
+ // Individual worn paving blocks, with staggered joints and occasional darker repairs.
+ for(let row=0;row<5;row++)for(let col=0;col<13;col++){
+  const tile=new THREE.Mesh(new THREE.BoxGeometry(.91,.095,.61),pathStone[(row*7+col*3)%pathStone.length]);
+  tile.position.set((col-6)*.99,.19,(row-2)*.68);
+  tile.rotation.y=((row+col)%2?.018:-.014);tile.receiveShadow=true;tile.castShadow=true;walk.add(tile);
+ }
+ for(const edge of [-1,1]){
+  const curb=new THREE.Mesh(new THREE.BoxGeometry(13.35,.42,.24),carved);curb.position.set(0,.22,edge*1.82);curb.receiveShadow=true;walk.add(curb);
+  const drain=new THREE.Mesh(new THREE.BoxGeometry(12.8,.035,.075),bronze);drain.position.set(0,.445,edge*1.68);walk.add(drain);
+  for(let n=0;n<7;n++){
+   const post=new THREE.Mesh(new THREE.BoxGeometry(.32,.68,.34),rockLit);post.position.set(-5.65+n*1.88,.5,edge*2.08);post.castShadow=true;walk.add(post);
+   const cap=new THREE.Mesh(new THREE.BoxGeometry(.46,.13,.46),carved);cap.position.set(post.position.x,.9,post.position.z);walk.add(cap);
+  }
+ }
+ // Broken paving and moss seams make the route feel old rather than newly constructed.
+ for(let i=0;i<18;i++){
+  const seam=new THREE.Mesh(new THREE.BoxGeometry(.16,.018,.1),mossDark);
+  seam.position.set(-5.8+(i*1.73)%11.6,.245,((i*7)%5-2)*.66);seam.rotation.y=(i%2?.2:-.18);walk.add(seam);
+ }
+ // Short transition steps meet the chapel forecourt at the outer end of each path.
+ for(let n=0;n<3;n++){
+  const step=new THREE.Mesh(new THREE.BoxGeometry(2.4,.18,.72),carved);
+  step.position.set(side*6.9,-.08,-17.1+(n-1)*.08);scene.add(step);
+ }
+ // Weathered marker stones and restrained warm insets mark the route entrance.
+ for(const end of [-1,1]){
+  const marker=new THREE.Mesh(new THREE.BoxGeometry(.56,1.35,.56),warmStone);marker.position.set(side*7.4,.2,-17.1+end*2.35);marker.castShadow=true;scene.add(marker);
+  const inset=new THREE.Mesh(new THREE.BoxGeometry(.12,.62,.045),bronze);inset.position.set(side*7.4,.22,-17.1+end*2.35+.29);scene.add(inset);
+ }
+}
 const arenaRoot=new THREE.Group();scene.add(arenaRoot);
 const classes={brawler:{speed:7,power:20,color:0xff743b,scale:1.05},scout:{speed:9,power:14,color:0x35dfff,scale:.92},guardian:{speed:6.3,power:16,color:0xa78bfa,scale:1.13}};
 let cameraYaw=0;let player,bots=[],running=false,chosen='brawler',energy=100,wins=0,round=1;const keys={},stick={x:0,z:0},clock=new THREE.Clock(),effects=[];
