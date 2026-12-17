@@ -20,7 +20,7 @@ const rooms = new Map();
 const httpServer = createServer((request, response) => {
   if (request.url === "/health" || request.url === "/health/") {
     response.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
-    response.end(JSON.stringify({ ok: true, service: "chaos-arena-multiplayer" }));
+    response.end(JSON.stringify({ ok: true, service: "chaos-arena-multiplayer", uptimeSec: Math.floor(process.uptime()), rooms: rooms.size, players: [...rooms.values()].reduce((total, room) => total + room.players.size, 0), websocketClients: wss.clients.size }));
     return;
   }
   response.writeHead(200, { "content-type": "text/plain; charset=utf-8" });
@@ -87,8 +87,23 @@ function broadcast(room, payload) {
 wss.on("connection", socket => {
   socket.isAlive = true;
   socket.on("pong", () => { socket.isAlive = true; });
+  // Token bucket: tolerate normal 22 Hz movement plus gameplay events, but cap abusive clients.
+  socket.messageTokens = 70;
+  socket.messageTokenAt = Date.now();
+  socket.lastRateWarningAt = 0;
   let player = null;
   socket.on("message", raw => {
+    const nowForLimit = Date.now();
+    socket.messageTokens = Math.min(70, socket.messageTokens + (nowForLimit - socket.messageTokenAt) * 0.035);
+    socket.messageTokenAt = nowForLimit;
+    if (socket.messageTokens < 1) {
+      if (nowForLimit - socket.lastRateWarningAt > 2000) {
+        socket.lastRateWarningAt = nowForLimit;
+        send(socket, { type: "error", message: "Zu viele Nachrichten. Bitte Eingaben etwas langsamer senden." });
+      }
+      return;
+    }
+    socket.messageTokens -= 1;
     let msg;
     try { msg = JSON.parse(raw.toString()); } catch { return send(socket, { type: "error", message: "Ungültige Nachricht." }); }
     if (!player) {
