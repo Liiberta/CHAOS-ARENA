@@ -62,7 +62,7 @@ input:focus{border-color:#d6bd8b!important;box-shadow:0 0 0 2px #d6bd8b33}
   window.__chaosStartWatchdog=setTimeout(function(){
    if(typeof window.__chaosStartGame!=='function' && info && info.textContent.indexOf('3D-Engine lädt')===0){
     const phase=window.__chaos3dPhase|| (window.__chaos3dModuleStarted?'3D-Modul gestartet, Phase unbekannt':'3D-Modul wurde von Safari nicht gestartet');
-    info.textContent='3D-Diagnose: '+phase;
+    info.textContent='3D-Diagnose ['+(window.__chaos3dBuild||'Build unbekannt')+']: '+phase;
     info.style.color='#ffb6a8';
    }
   },12000);
@@ -72,6 +72,7 @@ input:focus{border-color:#d6bd8b!important;box-shadow:0 0 0 2px #d6bd8b33}
 </script>
 <script type="module">
 window.__chaos3dModuleStarted=true;
+window.__chaos3dBuild='diag-18dec26-a';
 window.__chaos3dPhase='Three.js wird von unpkg geladen';
 let THREE;
 const timedImport=(url,label)=>Promise.race([
@@ -153,7 +154,7 @@ const sealRing=new THREE.Mesh(new THREE.TorusGeometry(.78,.045,8,64),inlayMat);s
 
 // Weathered stone columns frame the arena without obstructing the original play area.
 for(let i=0;i<12;i++){const a=i*Math.PI/6,x=Math.cos(a)*12.8,z=Math.sin(a)*12.8;const base=new THREE.Mesh(new THREE.CylinderGeometry(.62,.78,.45,8),darkStone);base.position.set(x,.22,z);scene.add(base);const col=new THREE.Mesh(new THREE.CylinderGeometry(.34,.48,3.8,8),stone);col.position.set(x,2.25,z);col.castShadow=true;scene.add(col);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.58,.42,.42,8),stoneLight);cap.position.set(x,4.35,z);scene.add(cap)}
-window.__chaos3dPhase='Weltaufbau: schwebende Insel und Hauptheiligtum';
+window.__chaos3dPhase='Weltaufbau: Materialbibliothek wird vorbereitet';
 /* COMPLETE ENVIRONMENT ART PASS — grounded fantasy sanctuary in a vast floating valley.
    The original circular combat platform and all fighter/gameplay code remain untouched. */
 const worldBase=new THREE.Group();scene.add(worldBase);
