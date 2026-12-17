@@ -18,8 +18,14 @@ function roomFor(code) {
   if (!rooms.has(code)) rooms.set(code, { code, players: new Map(), tick: 0, phase: "waiting", round: 1, endsAt: 0, intermissionAt: 0, winnerId: null, roundPlayers: new Set() });
   return rooms.get(code);
 }
+function arenaRadius(room, now = Date.now()) {
+  if (room.phase !== "active") return ARENA.radius;
+  const elapsed = 60000 - Math.max(0, room.endsAt - now);
+  const shrink = Math.max(0, Math.min(1, (elapsed - 40000) / 20000));
+  return ARENA.radius - shrink * 145;
+}
 function snapshot(room) {
-  return { type: "state", room: room.code, tick: room.tick, phase: room.phase, round: room.round, remainingMs: room.phase === "active" ? Math.max(0, room.endsAt - Date.now()) : 0, winnerId: room.winnerId, players: [...room.players.values()].map(p => ({
+  return { type: "state", room: room.code, tick: room.tick, phase: room.phase, round: room.round, remainingMs: room.phase === "active" ? Math.max(0, room.endsAt - Date.now()) : 0, radius: arenaRadius(room), winnerId: room.winnerId, players: [...room.players.values()].map(p => ({
     id: p.id, name: p.name, x: p.x, y: p.y, vx: p.vx, vy: p.vy, class: p.fighterClass, hp: p.hp, alive: p.alive, score: p.score || 0
   })) };
 }
@@ -124,8 +130,13 @@ setInterval(() => {
       if (room.phase !== "active" || !p.alive) { p.vx = 0; p.vy = 0; continue; }
       p.vx = p.input.x * 230 + p.knockX;
       p.vy = p.input.y * 230 + p.knockY;
-      p.x = Math.max(20, Math.min(ARENA.x - 20, p.x + p.vx / TICK_RATE));
-      p.y = Math.max(20, Math.min(ARENA.y - 20, p.y + p.vy / TICK_RATE));
+      p.x += p.vx / TICK_RATE;
+      p.y += p.vy / TICK_RATE;
+      const dxCenter = p.x - ARENA.x / 2, dyCenter = p.y - ARENA.y / 2;
+      if (Math.hypot(dxCenter, dyCenter) > arenaRadius(room) || p.x < 0 || p.x > ARENA.x || p.y < 0 || p.y > ARENA.y) {
+        p.alive = false; p.hp = 0; p.input = { x: 0, y: 0 }; p.vx = 0; p.vy = 0;
+        broadcast(room, { type: "fall", playerId: p.id, name: p.name });
+      }
       const decay = Math.pow(0.10, 1 / TICK_RATE);
       p.knockX *= decay;
       p.knockY *= decay;
