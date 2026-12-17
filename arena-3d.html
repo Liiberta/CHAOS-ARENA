@@ -70,7 +70,7 @@ const shadow=new THREE.Mesh(new THREE.CircleGeometry(.65,24),new THREE.MeshBasic
 // Energy fragments, placed on the routes
 const shards=[];const shardMat=mat(0x9af5ff,.16,.5);shardMat.emissive=new THREE.Color(0x27baff);shardMat.emissiveIntensity=2;
 const positions=[[-8,3.65,-6],[9,3.65,-7],[-10,4.65,8],[10,4.15,8],[0,5.65,-14],[0,.9,10],[14,.9,0],[-14,.9,0]];
-for(const [x,y,z] of positions){const g=new THREE.Group();g.position.set(x,y,z);world.add(g);const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.55,0),shardMat);gem.rotation.z=.2;g.add(gem);const glow=new THREE.Mesh(new THREE.TorusGeometry(.65,.035,8,24),waterMat);glow.rotation.x=Math.PI/2;g.add(glow);shards.push({g,gem,active:true});}
+for(const [x,y,z] of positions){const g=new THREE.Group();g.position.set(x,y,z);world.add(g);const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.55,0),shardMat);gem.rotation.z=.2;g.add(gem);const glow=new THREE.Mesh(new THREE.TorusGeometry(.65,.035,8,24),waterMat);glow.rotation.x=Math.PI/2;g.add(glow);shards.push({g,gem,baseY:y,active:true});}
 const keys={};let started=false,score=0,time=90,elapsed=0,camYaw=0,camPitch=.32,velocityY=0,onGround=true,won=false,toastTimer=0;
 const scoreEl=document.querySelector('#score'),timeEl=document.querySelector('#time'),bar=document.querySelector('#bar'),objective=document.querySelector('#objective'),toast=document.querySelector('#toast');
 function say(t){toast.textContent=t;toast.classList.add('show');toastTimer=2}
@@ -88,14 +88,14 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
 water.rotation.z+=dt*.08;fire.rotation.z-=dt*.12;ring.rotation.y+=dt*.5;ring2.rotation.y-=dt*.7;core.rotation.y+=dt*.8;halo.rotation.z+=dt*.7;
 platforms.forEach((p,i)=>{p.g.position.y=p.y+Math.sin(elapsed*.8+p.phase)*.42;p.g.rotation.y=Math.sin(elapsed*.3+p.phase)*.12});
 vents.forEach(v=>{let pulse=.7+Math.sin(elapsed*5+v.phase)*.35;v.flame.scale.set(.8*pulse,1.5*pulse,.8*pulse);v.flame.position.y=.8+.12*Math.sin(elapsed*4+v.phase)});
-shards.forEach((s,i)=>{if(s.active){s.g.rotation.y+=dt*.9;s.g.position.y+=(Math.sin(elapsed*2+i)*.001);s.g.position.y=.9+Math.sin(elapsed*2+i)*.16}});
+shards.forEach((s,i)=>{if(s.active){s.g.rotation.y+=dt*.9;s.g.position.y=s.baseY+Math.sin(elapsed*2+i)*.16}});
 if(started&&!won){time=Math.max(0,90-elapsed);timeEl.textContent=Math.ceil(time);if(time===0){say('Zeit abgelaufen – erkunde weiter und probiere es erneut.');started=false;document.querySelector('#start').classList.remove('hidden');document.querySelector('.panel h1').innerHTML='VERSUCH<br>BEENDET';document.querySelector('.panel p').textContent='Die Inseln bleiben bestehen. Starte einen neuen Versuch und sammle die Energie schneller.';document.querySelector('#play').textContent='NEU STARTEN';document.querySelector('#play').onclick=()=>location.reload()}
 const forward=new THREE.Vector3(-Math.sin(camYaw),0,-Math.cos(camYaw)),right=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));let move=new THREE.Vector3();if(keys.w||keys.arrowup)move.add(forward);if(keys.s||keys.arrowdown)move.sub(forward);if(keys.d||keys.arrowright)move.add(right);if(keys.a||keys.arrowleft)move.sub(right);if(move.lengthSq()>0){move.normalize();player.position.addScaledVector(move,dt*7);player.rotation.y=Math.atan2(move.x,move.z)}
 if((keys.space||keys[' '])&&onGround){velocityY=8.5;onGround=false;keys.space=false;keys[' ']=false}
-velocityY-=20*dt;player.position.y+=velocityY*dt;
+const previousY=player.position.y;velocityY-=20*dt;player.position.y+=velocityY*dt;
 let safe=false;if(Math.hypot(player.position.x,player.position.z)<17.5&&player.position.y<=.62){player.position.y=.62;velocityY=0;onGround=true;safe=true}
-for(const p of platforms){let dx=player.position.x-p.g.position.x,dz=player.position.z-p.g.position.z;if(dx*dx+dz*dz<(p.g.children[0].geometry.parameters.radiusTop*.82)**2&&player.position.y<=p.g.position.y+2.25&&player.position.y>=p.g.position.y+.7&&velocityY<=0){player.position.y=p.g.position.y+1.55;velocityY=0;onGround=true;safe=true}}
-if(!safe&&player.position.y<-.4){player.position.set(0,4,13);velocityY=0;say('Zurück auf die Hauptinsel!')}
+for(const p of platforms){let dx=player.position.x-p.g.position.x,dz=player.position.z-p.g.position.z;if(dx*dx+dz*dz<(p.g.children[0].geometry.parameters.radiusTop*.82)**2&&previousY>=p.g.position.y+.82&&player.position.y<=p.g.position.y+.82&&velocityY<=0){player.position.y=p.g.position.y+1.45;velocityY=0;onGround=true;safe=true}}
+if(!safe&&player.position.y<-.4){player.position.set(0,.62,13);velocityY=0;onGround=true;say('Zurück auf die Hauptinsel!')}
 const rr=Math.hypot(player.position.x,player.position.z);if(rr>18){let a=Math.atan2(player.position.z,player.position.x);player.position.x=Math.cos(a)*17.5;player.position.z=Math.sin(a)*17.5}
 const hazard=Math.abs(rr-12)<.75||Math.abs(rr-7.5)<.55;if(hazard&&Math.random()<.018){player.position.y+=1.2;say('Elementstrom! Pass auf, wo du hintrittst.')}
 collect();finish();
