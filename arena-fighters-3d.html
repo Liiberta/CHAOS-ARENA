@@ -148,6 +148,76 @@ for(let i=0;i<14;i++){const a=i*Math.PI*2/14,x=Math.cos(a)*13.4,z=Math.sin(a)*13
 for(let i=0;i<8;i++){const flag=new THREE.Group();flag.position.set(-5.4+i*1.55,6.4,-24.3);sanctuary.add(flag);const pole=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,2.2,7),bronze);pole.position.y=1.05;flag.add(pole);const cloth=new THREE.Mesh(new THREE.PlaneGeometry(.78,1.2),new THREE.MeshStandardMaterial({color:i%2?0x667c69:0x9b7460,side:THREE.DoubleSide,roughness:.95}));cloth.position.set(.38,.75,0);flag.add(cloth)}
 // Drifting petals and soft pollen motes provide subtle movement, not distracting VFX.
 for(let i=0;i<65;i++){const p=new THREE.Mesh(new THREE.CircleGeometry(.035+(i%3)*.016,6),new THREE.MeshBasicMaterial({color:i%2?0xe9b9b9:0xf5dfc9,side:THREE.DoubleSide,transparent:true,opacity:.72}));p.position.set((Math.random()-.5)*34,2+Math.random()*11,-22+Math.random()*35);p.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);scene.add(p);petals.push({mesh:p,speed:.28+Math.random()*.42,phase:Math.random()*6})}
+
+/* EXPANDED WORLD PASS — distant geography, side sanctuaries, cliff gardens and readable depth.
+   All additions stay outside the circular combat footprint. */
+const distantRock=mat(0x68746f,.04,.96),farRock=mat(0x7d8983,.02,.98),warmStone=mat(0x9a927e,.12,.82);
+const mossDark=mat(0x405b45,.01,1),reedMat=mat(0x8b9b70,.01,.98);
+// Layered valley walls continue the floating island into a much larger landscape.
+for(let side of [-1,1]){
+  for(let row=0;row<3;row++){
+    const ridge=new THREE.Group();ridge.position.set(side*(25+row*5),-1.6-row*.6,-15-row*10);ridge.rotation.y=side*.16;scene.add(ridge);
+    for(let i=0;i<9;i++){
+      const h=7+(i%4)*2.8+(row%2)*1.5,w=3.4+(i%3)*1.1;
+      const peak=new THREE.Mesh(new THREE.ConeGeometry(w,h,7),row===2?farRock:distantRock);
+      peak.position.set((i-4)*4.5,h*.34,(i%3)*-2.8);peak.rotation.z=(i%2?.08:-.07);peak.rotation.y=i*.31;peak.castShadow=true;ridge.add(peak);
+      if(i%3===0){const ledge=new THREE.Mesh(new THREE.BoxGeometry(w*1.65,.42,2.1),mossDark);ledge.position.set((i-4)*4.5,h*.45,-.5);ledge.rotation.z=.08;ridge.add(ledge)}
+    }
+  }
+}
+// Suspended mesas in the far distance establish a complete floating-world horizon.
+function floatingMesa(x,y,z,scale,seed){
+  const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(scale);scene.add(g);
+  const top=new THREE.Mesh(new THREE.CylinderGeometry(5.2,4.7,.9,9),mossMat);top.position.y=.15;top.castShadow=true;top.receiveShadow=true;g.add(top);
+  const body=radialRock(4.8,1.15,5.8,24,farRock,-.2,seed);body.position.y=-.25;g.add(body);
+  for(let k=0;k<7;k++){const a=k*2.399,r=3.2+(k%3)*.45;const treeBit=new THREE.Mesh(new THREE.IcosahedronGeometry(.55+(k%2)*.22,1),leafMats[k%3]);treeBit.position.set(Math.cos(a)*r,.85,Math.sin(a)*r);treeBit.scale.y=1.35;g.add(treeBit)}
+  for(let k=0;k<5;k++){const tooth=new THREE.Mesh(new THREE.ConeGeometry(.42+(k%2)*.22,2.1+(k%3)*.8,6),rockMat);const a=k*1.26;tooth.position.set(Math.cos(a)*2.1,-3.5-(k%2),Math.sin(a)*2.1);tooth.rotation.z=Math.PI+.12;g.add(tooth)}
+  return g;
+}
+floatingMesa(-34,10,-49,1.15,4);floatingMesa(36,13,-56,1.35,8);floatingMesa(-17,17,-68,.78,11);floatingMesa(15,20,-76,.9,15);
+// Broken natural stone arches bridge the side cliffs, framing the sanctuary like a lost mountain pass.
+for(let side of [-1,1]){
+  const pts=[new THREE.Vector3(side*17,1,-17),new THREE.Vector3(side*20,5,-20),new THREE.Vector3(side*25,7,-23),new THREE.Vector3(side*29,4,-25),new THREE.Vector3(side*31,1,-26)];
+  const arch=new THREE.CatmullRomCurve3(pts);
+  const bridge=new THREE.Mesh(new THREE.TubeGeometry(arch,48,.72,8,false),warmStone);bridge.castShadow=true;bridge.receiveShadow=true;scene.add(bridge);
+  for(let i=0;i<8;i++){const t=i/7,p=arch.getPoint(t),rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.48+(i%3)*.13,1),i%2?rockLit:rockMat);rock.position.copy(p);rock.scale.set(1.25,.72,1.1);scene.add(rock)}
+}
+// Small side chapels with layered roofs, open shadowed doors and carved lintels.
+for(let side of [-1,1]){
+  const chapel=new THREE.Group();chapel.position.set(side*21,.1,-17);chapel.rotation.y=side*.18;scene.add(chapel);
+  const base=new THREE.Mesh(new THREE.BoxGeometry(4.8,.65,3.8),rockMat);base.position.y=.15;chapel.add(base);
+  const back=new THREE.Mesh(new THREE.BoxGeometry(3.9,3.1,.42),darkStone);back.position.set(0,1.75,-1.45);chapel.add(back);
+  for(let x of [-1.65,1.65]){const col=new THREE.Mesh(new THREE.CylinderGeometry(.19,.26,2.8,9),carved);col.position.set(x,1.65,.55);col.castShadow=true;chapel.add(col);const cap=new THREE.Mesh(new THREE.BoxGeometry(.65,.24,.65),bronze);cap.position.set(x,3.12,.55);chapel.add(cap)}
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(3.15,1.05,4),warmStone);roof.position.set(0,3.55,-.25);roof.rotation.y=Math.PI/4;roof.scale.z=.82;chapel.add(roof);
+  const lintel=new THREE.Mesh(new THREE.BoxGeometry(2.15,.22,.35),bronze);lintel.position.set(0,2.95,.58);chapel.add(lintel);
+  const seal=new THREE.Mesh(new THREE.TorusGeometry(.48,.07,8,32),bronze);seal.position.set(0,2.12,.72);chapel.add(seal);
+}
+// Weathered broken pillars and fallen masonry make the old sanctuary feel inhabited by history.
+for(let i=0;i<18;i++){
+  const a=i*2.399,r=18.4+(i%4)*1.7,x=Math.cos(a)*r,z=Math.sin(a)*r-3;
+  const h=1.1+(i%5)*.62,pillar=new THREE.Group();pillar.position.set(x,-.45,z);pillar.rotation.z=(i%2?.09:-.12);scene.add(pillar);
+  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.22,.31,h,8),i%3?carved:rockLit);shaft.position.y=h/2;shaft.castShadow=true;pillar.add(shaft);
+  const cap=new THREE.Mesh(new THREE.BoxGeometry(.86,.2,.86),warmStone);cap.position.y=h+.06;pillar.add(cap);
+  if(i%3===0){const fallen=new THREE.Mesh(new THREE.BoxGeometry(1.8,.32,.5),rockLit);fallen.position.set(x+.8,-.25,z+.4);fallen.rotation.y=a;fallen.rotation.z=.12;scene.add(fallen)}
+}
+// Fern beds, reed clumps and low broad-leaf plants fill the shelves beyond the ring.
+const fernGeo=new THREE.BufferGeometry(),fernPos=[],fernIdx=[];
+for(let j=0;j<=5;j++){const y=j/5;fernPos.push(-.12,y,0,.12,y,0,0,y+.18,0);if(j<5){const q=j*3;fernIdx.push(q,q+1,q+3,q+1,q+4,q+3)}}
+fernGeo.setAttribute('position',new THREE.Float32BufferAttribute(fernPos,3));fernGeo.setIndex(fernIdx);fernGeo.computeVertexNormals();
+const fernMesh=new THREE.InstancedMesh(fernGeo,new THREE.MeshStandardMaterial({color:0x68845b,side:THREE.DoubleSide,roughness:.95}),260),fernDummy=new THREE.Object3D();
+for(let i=0;i<260;i++){const a=i*2.399,r=14.2+(i%11)*1.18;fernDummy.position.set(Math.cos(a)*r,-.35,Math.sin(a)*r);fernDummy.rotation.set((i%5)*.08,a,(i%7-3)*.09);fernDummy.scale.setScalar(.7+(i%4)*.16);fernDummy.updateMatrix();fernMesh.setMatrixAt(i,fernDummy.matrix)}
+fernMesh.instanceMatrix.needsUpdate=true;fernMesh.castShadow=false;scene.add(fernMesh);
+for(let i=0;i<54;i++){const a=i*2.399,r=15+(i%9)*1.05,x=Math.cos(a)*r,z=Math.sin(a)*r;const tuft=new THREE.Group();tuft.position.set(x,-.55,z);scene.add(tuft);for(let j=0;j<4;j++){const reed=new THREE.Mesh(new THREE.ConeGeometry(.075,.8+(j%2)*.35,5),reedMat);reed.position.set((j-1.5)*.13,.38,Math.sin(j)*.12);reed.rotation.z=(j-1.5)*.16;tuft.add(reed)}}
+// Fine stone edging, drainage channels and stepped terraces around the outer garden.
+for(let side of [-1,1])for(let i=0;i<10;i++){
+  const z=-10-i*2.2,x=side*(15.4+(i%3)*.45),ledge=new THREE.Mesh(new THREE.BoxGeometry(2.5,.24,.72),i%2?stoneLight:warmStone);
+  ledge.position.set(x,-.35,z);ledge.rotation.y=side*.16;ledge.receiveShadow=true;scene.add(ledge);
+  const channel=new THREE.Mesh(new THREE.BoxGeometry(.08,.045,1.9),bronze);channel.position.set(x-side*1.05,-.21,z);scene.add(channel);
+}
+// A few distant gliding birds add scale to the open sky without competing with combat.
+const birds=[];
+for(let i=0;i<7;i++){const bird=new THREE.Group(),wingMat=new THREE.MeshStandardMaterial({color:0x465b5b,roughness:1,side:THREE.DoubleSide});for(let side of [-1,1]){const wing=new THREE.Mesh(new THREE.BufferGeometry(),wingMat);const v=new Float32Array([0,0,0,side*.62,.08,-.12,side*.28,-.04,.22]);wing.geometry.setAttribute('position',new THREE.BufferAttribute(v,3));wing.geometry.computeVertexNormals();bird.add(wing)}bird.position.set(-30+i*9,13+(i%3)*3,-43-(i%4)*8);scene.add(bird);birds.push({mesh:bird,speed:.7+(i%3)*.22,phase:i*1.7})}
+
 const arenaRoot=new THREE.Group();scene.add(arenaRoot);
 const classes={brawler:{speed:7,power:20,color:0xff743b,scale:1.05},scout:{speed:9,power:14,color:0x35dfff,scale:.92},guardian:{speed:6.3,power:16,color:0xa78bfa,scale:1.13}};
 let cameraYaw=0;let player,bots=[],running=false,chosen='brawler',energy=100,wins=0,round=1;const keys={},stick={x:0,z:0},clock=new THREE.Clock(),effects=[];
@@ -179,6 +249,6 @@ const netRemotes=new Map();document.querySelector('#connect').onclick=connectOnl
 addEventListener('keydown',e=>{keys[e.code.toLowerCase()]=true;if(e.code==='KeyQ'&&online){sendNet({type:'special'});pulse(player.position,0xb58cff)}if(e.code==='Space'){e.preventDefault();jump()}if(e.code==='KeyF'||e.code==='Enter')hit(player);if(e.code==='ShiftLeft'||e.code==='ShiftRight')dash()});addEventListener('keyup',e=>keys[e.code.toLowerCase()]=false);
 document.querySelector('#hit').onpointerdown=e=>{e.preventDefault();hit(player)};document.querySelector('#block').onpointerdown=e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);if(online){netGuard=true;sendNet({type:'guard',enabled:true})}};document.querySelector('#block').onpointerup=()=>{netGuard=false;if(online)sendNet({type:'guard',enabled:false})};document.querySelector('#block').onpointercancel=()=>{netGuard=false;if(online)sendNet({type:'guard',enabled:false})};document.querySelector('#special').onpointerdown=e=>{e.preventDefault();if(online){sendNet({type:'special'});pulse(player.position,0xb58cff)}else hit(player)};document.querySelector('#jump').onpointerdown=e=>{e.preventDefault();jump()};document.querySelector('#dash').onpointerdown=e=>{e.preventDefault();dash()};
 let camDrag=null;renderer.domElement.addEventListener('pointerdown',e=>{camDrag={id:e.pointerId,x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(!camDrag||camDrag.id!==e.pointerId)return;cameraYaw-=(e.clientX-camDrag.x)*.006;camDrag.x=e.clientX;camDrag.y=e.clientY});renderer.domElement.addEventListener('pointerup',e=>{if(camDrag&&camDrag.id===e.pointerId)camDrag=null});renderer.domElement.addEventListener('pointercancel',()=>camDrag=null);const stickEl=document.querySelector('#stick'),nub=document.querySelector('#nub');let sid=null;stickEl.onpointerdown=e=>{sid=e.pointerId;stickEl.setPointerCapture(sid);stickMove(e)};stickEl.onpointermove=e=>{if(e.pointerId===sid)stickMove(e)};function stickMove(e){const r=stickEl.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,k=Math.min(1,32/Math.max(1,Math.hypot(dx,dy)));stick.x=dx*k/32;stick.z=dy*k/32;nub.style.transform='translate('+dx*k+'px,'+dy*k+'px)'}function stickEnd(e){if(e.pointerId!==sid)return;sid=null;stick.x=stick.z=0;nub.style.transform='translate(0,0)'}stickEl.onpointerup=stickEnd;stickEl.onpointercancel=stickEnd;
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);waterfalls.forEach((w,i)=>{w.group.children[0].material.opacity=.72+Math.sin(clock.elapsedTime*2.1+w.phase)*.06;w.group.position.x+=Math.sin(clock.elapsedTime*1.3+w.phase)*dt*.018});relic.rotation.y=clock.elapsedTime*.24;relic.position.y=7.6+Math.sin(clock.elapsedTime*1.15)*.16;relicRing.rotation.z=clock.elapsedTime*.12;sanctuary.rotation.y=Math.sin(clock.elapsedTime*.12)*.002;petals.forEach(p=>{p.mesh.position.y-=p.speed*dt;if(p.mesh.position.y<.15){p.mesh.position.y=13;p.mesh.position.x=(Math.random()-.5)*38}p.mesh.position.x+=Math.sin(clock.elapsedTime+p.phase)*dt*.28;p.mesh.rotation.z+=dt*.4});if(running&&player){const mv=movement();if(online){if(net&&net.readyState===WebSocket.OPEN&&clock.elapsedTime-netInputAt>.045){netInputAt=clock.elapsedTime;sendNet({type:'input',x:mv.x,y:-mv.z})}if(player.userData.alive){player.userData.face.copy(mv.lengthSq()>.01?mv:player.userData.face);player.userData.cool=Math.max(0,player.userData.cool-dt)} }else{updateF(player,dt,mv);bots.forEach(b=>updateF(b,dt,new THREE.Vector3(),true));energy=Math.min(100,energy+dt*14)}document.querySelector('#hp').style.width=Math.max(0,player.userData.hp)+'%';document.querySelector('#hptext').textContent=Math.max(0,Math.ceil(player.userData.hp));document.querySelector('#en').style.width=energy+'%';document.querySelector('#stats').innerHTML=online?'RUNDE '+round+'<br>ONLINE: '+netPlayers.size+'<br>PING: '+(netPing||'–')+' ms':'RUNDE '+round+'<br>GEGNER: '+bots.filter(b=>b.userData.alive).length+'<br>SIEGE: '+wins;const target=new THREE.Vector3(player.position.x,player.position.y+1,player.position.z);const camOffset=new THREE.Vector3(Math.sin(cameraYaw)*14,10,Math.cos(cameraYaw)*14);camera.position.lerp(target.clone().add(camOffset),.09);camera.lookAt(target);if(net&&net.readyState===WebSocket.OPEN&&clock.elapsedTime-netPingAt>10){netPingAt=clock.elapsedTime;sendNet({type:'ping',at:Date.now()})}}for(let i=effects.length-1;i>=0;i--){const e=effects[i];e.t-=dt;e.m.scale.setScalar(1+(1-e.t/.25)*2);e.m.material.opacity=Math.max(0,e.t/.25);if(e.t<=0){scene.remove(e.m);effects.splice(i,1)}}renderer.render(scene,camera)}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);waterfalls.forEach((w,i)=>{w.group.children[0].material.opacity=.72+Math.sin(clock.elapsedTime*2.1+w.phase)*.06;w.group.position.x+=Math.sin(clock.elapsedTime*1.3+w.phase)*dt*.018});relic.rotation.y=clock.elapsedTime*.24;relic.position.y=7.6+Math.sin(clock.elapsedTime*1.15)*.16;relicRing.rotation.z=clock.elapsedTime*.12;sanctuary.rotation.y=Math.sin(clock.elapsedTime*.12)*.002;petals.forEach(p=>{p.mesh.position.y-=p.speed*dt;if(p.mesh.position.y<.15){p.mesh.position.y=13;p.mesh.position.x=(Math.random()-.5)*38}p.mesh.position.x+=Math.sin(clock.elapsedTime+p.phase)*dt*.28;p.mesh.rotation.z+=dt*.4});birds.forEach(b=>{b.mesh.position.x+=b.speed*dt;if(b.mesh.position.x>48)b.mesh.position.x=-48;b.mesh.position.y+=Math.sin(clock.elapsedTime*1.4+b.phase)*dt*.18;b.mesh.rotation.z=Math.sin(clock.elapsedTime+b.phase)*.035});if(running&&player){const mv=movement();if(online){if(net&&net.readyState===WebSocket.OPEN&&clock.elapsedTime-netInputAt>.045){netInputAt=clock.elapsedTime;sendNet({type:'input',x:mv.x,y:-mv.z})}if(player.userData.alive){player.userData.face.copy(mv.lengthSq()>.01?mv:player.userData.face);player.userData.cool=Math.max(0,player.userData.cool-dt)} }else{updateF(player,dt,mv);bots.forEach(b=>updateF(b,dt,new THREE.Vector3(),true));energy=Math.min(100,energy+dt*14)}document.querySelector('#hp').style.width=Math.max(0,player.userData.hp)+'%';document.querySelector('#hptext').textContent=Math.max(0,Math.ceil(player.userData.hp));document.querySelector('#en').style.width=energy+'%';document.querySelector('#stats').innerHTML=online?'RUNDE '+round+'<br>ONLINE: '+netPlayers.size+'<br>PING: '+(netPing||'–')+' ms':'RUNDE '+round+'<br>GEGNER: '+bots.filter(b=>b.userData.alive).length+'<br>SIEGE: '+wins;const target=new THREE.Vector3(player.position.x,player.position.y+1,player.position.z);const camOffset=new THREE.Vector3(Math.sin(cameraYaw)*14,10,Math.cos(cameraYaw)*14);camera.position.lerp(target.clone().add(camOffset),.09);camera.lookAt(target);if(net&&net.readyState===WebSocket.OPEN&&clock.elapsedTime-netPingAt>10){netPingAt=clock.elapsedTime;sendNet({type:'ping',at:Date.now()})}}for(let i=effects.length-1;i>=0;i--){const e=effects[i];e.t-=dt;e.m.scale.setScalar(1+(1-e.t/.25)*2);e.m.material.opacity=Math.max(0,e.t/.25);if(e.t<=0){scene.remove(e.m);effects.splice(i,1)}}renderer.render(scene,camera)}
 camera.position.set(0,11,17);camera.lookAt(0,1,0);animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
