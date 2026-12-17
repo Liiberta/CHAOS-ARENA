@@ -143,6 +143,31 @@ for(let tier=0;tier<4;tier++){const step=new THREE.Mesh(new THREE.BoxGeometry(14
 for(let side of [-1,1]){for(let col=0;col<4;col++){const x=side*(2.5+col*1.35);const base=new THREE.Mesh(new THREE.BoxGeometry(.92,.45,.95),bronze);base.position.set(x,1.55,-.15);sanctuary.add(base);const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.34,.48,6.1,12),stoneLight);shaft.position.set(x,4.65,-.15);shaft.castShadow=true;sanctuary.add(shaft);for(let k=0;k<5;k++){const groove=new THREE.Mesh(new THREE.TorusGeometry(.36,.035,6,16),bronze);groove.rotation.x=Math.PI/2;groove.position.set(x,2.2+k*.95,-.15);sanctuary.add(groove)}const capital=new THREE.Mesh(new THREE.BoxGeometry(1.2,.5,1.2),carved);capital.position.set(x,7.8,-.15);sanctuary.add(capital)}}
 for(let t=0;t<3;t++){const roof=new THREE.Mesh(new THREE.ConeGeometry(9-t*1.55,1.5,4),t===0?carved:stone);roof.position.set(0,8.5+t*1.25,-.2);roof.rotation.y=Math.PI/4;roof.scale.z=.72;sanctuary.add(roof)}
 const archCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(-6,8.1,-.15),new THREE.Vector3(-5,10.8,-.15),new THREE.Vector3(0,12,-.15),new THREE.Vector3(5,10.8,-.15),new THREE.Vector3(6,8.1,-.15)]);sanctuary.add(new THREE.Mesh(new THREE.TubeGeometry(archCurve,64,.28,10,false),carved));
+
+/* GRAND SANCTUARY PORTAL — a carved, monumental double door gives the temple a finished focal façade. */
+const portalDarkMat=mat(0x293a39,.22,.72),portalBronzeMat=mat(0x9b8051,.72,.34),portalEdgeMat=mat(0xc0ad82,.48,.48);
+const portal=new THREE.Group();portal.position.set(0,0,.52);sanctuary.add(portal);
+const portalRecess=new THREE.Mesh(new THREE.BoxGeometry(3.55,4.45,.24),portalDarkMat);portalRecess.position.set(0,4.15,-.015);portal.add(portalRecess);
+for(const side of [-1,1]){
+ const leaf=new THREE.Mesh(new THREE.BoxGeometry(1.63,4.08,.22),portalBronzeMat);leaf.position.set(side*.82,4.13,.14);portal.add(leaf);
+ const inset=new THREE.Mesh(new THREE.BoxGeometry(1.34,3.78,.075),portalDarkMat);inset.position.set(side*.82,4.13,.27);portal.add(inset);
+ for(let row=0;row<3;row++){
+  const panel=new THREE.Mesh(new THREE.BoxGeometry(1.02,.82,.055),carved);panel.position.set(side*.82,2.85+row*1.22,.33);portal.add(panel);
+  const inner=new THREE.Mesh(new THREE.BoxGeometry(.78,.58,.035),portalEdgeMat);inner.position.set(side*.82,2.85+row*1.22,.37);portal.add(inner);
+ }
+ const stile=new THREE.Mesh(new THREE.BoxGeometry(.075,3.72,.07),portalEdgeMat);stile.position.set(side*1.48,4.13,.36);portal.add(stile);
+ const handle=new THREE.Mesh(new THREE.TorusGeometry(.14,.035,8,24),portalEdgeMat);handle.position.set(side*.19,4.05,.43);portal.add(handle);
+ const boss=new THREE.Mesh(new THREE.SphereGeometry(.09,12,8),portalBronzeMat);boss.position.set(side*.19,4.05,.44);portal.add(boss);
+}
+for(const side of [-1,1]){
+ const jamb=new THREE.Mesh(new THREE.BoxGeometry(.34,4.75,.48),carved);jamb.position.set(side*1.93,4.18,.18);portal.add(jamb);
+ const capital=new THREE.Mesh(new THREE.BoxGeometry(.62,.32,.72),portalBronzeMat);capital.position.set(side*1.93,6.58,.18);portal.add(capital);
+ const foot=new THREE.Mesh(new THREE.BoxGeometry(.62,.32,.72),portalBronzeMat);foot.position.set(side*1.93,1.78,.18);portal.add(foot);
+}
+const portalLintel=new THREE.Mesh(new THREE.BoxGeometry(4.35,.42,.68),carved);portalLintel.position.set(0,6.58,.18);portal.add(portalLintel);
+const portalCrest=new THREE.Mesh(new THREE.OctahedronGeometry(.52,1),portalEdgeMat);portalCrest.position.set(0,6.98,.38);portalCrest.rotation.z=Math.PI/4;portal.add(portalCrest);
+const portalSeal=new THREE.Mesh(new THREE.TorusGeometry(.38,.045,8,48),portalBronzeMat);portalSeal.position.set(0,4.15,.44);portal.add(portalSeal);
+
 const relicMat=new THREE.MeshStandardMaterial({color:0xb8c9b0,metalness:.42,roughness:.2,emissive:0x314d43,emissiveIntensity:.3});
 const relic=new THREE.Mesh(new THREE.OctahedronGeometry(1.25,1),relicMat);relic.position.set(0,7.6,.5);sanctuary.add(relic);
 const relicRing=new THREE.Mesh(new THREE.TorusGeometry(1.85,.055,8,64),bronze);relicRing.position.copy(relic.position);relicRing.rotation.x=.8;sanctuary.add(relicRing);
