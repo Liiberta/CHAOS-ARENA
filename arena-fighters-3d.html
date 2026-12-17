@@ -363,6 +363,48 @@ for(const side of [-1,1]){
   plate.position.set(side*(19.5+k*.58),-.34+k*.22,-17.1);plate.rotation.y=side*.035;scene.add(plate);
  }
 }
+/* GEOLOGICAL CLIFF PASS — layered exposed strata, fractured shelves and hanging root systems. */
+const cliffBands=[];
+for(let side of [-1,1]){
+ for(let band=0;band<4;band++){
+  const pts=[];
+  for(let i=0;i<=18;i++){
+   const t=i/18,angle=side===1?-.92+t*1.84:Math.PI-.92+t*1.84;
+   const radius=22.95+.18*Math.sin(i*1.7+band);
+   pts.push(new THREE.Vector3(Math.cos(angle)*radius,-2.05-band*1.42+.16*Math.sin(i*.9+band),Math.sin(angle)*radius));
+  }
+  const curve=new THREE.CatmullRomCurve3(pts);
+  const seam=new THREE.Mesh(new THREE.TubeGeometry(curve,64,.075+(band%2)*.035,5,false),band%2?rockLit:warmStone);
+  seam.castShadow=true;seam.receiveShadow=true;scene.add(seam);cliffBands.push(seam);
+ }
+ // Broken shelves project from the cliff face at irregular intervals, creating readable depth.
+ for(let i=0;i<11;i++){
+  const angle=(side===1?-.9:Math.PI-.9)+i*.18;
+  const radius=22.55+(i%3)*.35;
+  const shelf=new THREE.Mesh(new THREE.DodecahedronGeometry(.72+(i%4)*.2,1),i%3?rockLit:rockMat);
+  shelf.position.set(Math.cos(angle)*radius,-2.55-(i%5)*1.12,Math.sin(angle)*radius);
+  shelf.scale.set(1.75,.42+(i%3)*.12,1.05);shelf.rotation.set(.12*Math.sin(i),angle,.16*Math.cos(i));
+  shelf.castShadow=true;shelf.receiveShadow=true;scene.add(shelf);
+  if(i%3===0){
+   const root=new THREE.Mesh(new THREE.CylinderGeometry(.025,.075,1.8+(i%2)*.7,6),wood);
+   root.position.set(Math.cos(angle)*(radius-.2),-3.8-(i%4)*.8,Math.sin(angle)*(radius-.2));
+   root.rotation.set(.35*Math.sin(angle),0,.55*Math.cos(angle));root.castShadow=true;scene.add(root);
+   for(let twig=0;twig<3;twig++){
+    const branch=new THREE.Mesh(new THREE.CylinderGeometry(.012,.035,.68,5),wood);
+    branch.position.copy(root.position).add(new THREE.Vector3((twig-1)*.22,-.48,Math.sin(twig)*.16));
+    branch.rotation.z=.45+(twig-1)*.28;scene.add(branch);
+   }
+  }
+ }
+}
+// A few mineral seams catch the daylight without turning the cliffs into neon scenery.
+const mineralMat=mat(0x9bafa2,.42,.48);
+for(let side of [-1,1])for(let i=0;i<5;i++){
+ const angle=(side===1?-.72:Math.PI-.72)+i*.34,r=22.72;
+ const vein=new THREE.Mesh(new THREE.BoxGeometry(.045,1.35+(i%3)*.42,.055),mineralMat);
+ vein.position.set(Math.cos(angle)*r,-4.2-(i%2)*1.35,Math.sin(angle)*r);
+ vein.rotation.set(.18,angle,.12*(i%2?1:-1));scene.add(vein);
+}
 const arenaRoot=new THREE.Group();scene.add(arenaRoot);
 const classes={brawler:{speed:7,power:20,color:0xff743b,scale:1.05},scout:{speed:9,power:14,color:0x35dfff,scale:.92},guardian:{speed:6.3,power:16,color:0xa78bfa,scale:1.13}};
 let cameraYaw=0;let player,bots=[],running=false,chosen='brawler',energy=100,wins=0,round=1;const keys={},stick={x:0,z:0},clock=new THREE.Clock(),effects=[];
