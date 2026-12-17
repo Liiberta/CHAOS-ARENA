@@ -1,6 +1,7 @@
 // CHAOS ARENA multiplayer relay — Node.js 20+
 // Run: npm install && npm start
 // This server is intentionally separate from GitHub Pages (which cannot host WebSockets).
+import { createServer } from "node:http";
 import { WebSocketServer, WebSocket } from "ws";
 import { randomUUID } from "node:crypto";
 
@@ -16,7 +17,16 @@ const CLASS_STATS = {
 const statsFor = player => CLASS_STATS[player.fighterClass] || CLASS_STATS.brawler;
 const rooms = new Map();
 
-const wss = new WebSocketServer({ port: PORT, maxPayload: 2048 });
+const httpServer = createServer((request, response) => {
+  if (request.url === "/health" || request.url === "/health/") {
+    response.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
+    response.end(JSON.stringify({ ok: true, service: "chaos-arena-multiplayer" }));
+    return;
+  }
+  response.writeHead(200, { "content-type": "text/plain; charset=utf-8" });
+  response.end("CHAOS ARENA multiplayer server is running.\n");
+});
+const wss = new WebSocketServer({ server: httpServer, maxPayload: 2048 });
 const send = (socket, data) => {
   if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(data));
 };
@@ -246,4 +256,4 @@ setInterval(() => {
   }
 }, 1000 / TICK_RATE);
 
-wss.on("listening", () => console.log(`CHAOS ARENA multiplayer listening on :${PORT}`));
+httpServer.listen(PORT, "0.0.0.0", () => console.log(`CHAOS ARENA multiplayer listening on :${PORT}`));
