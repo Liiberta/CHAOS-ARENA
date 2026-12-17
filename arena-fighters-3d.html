@@ -55,8 +55,17 @@ input:focus{border-color:#d6bd8b!important;box-shadow:0 0 0 2px #d6bd8b33}
  play.addEventListener('click',function(){
   if(typeof window.__chaosStartGame==='function'){window.__chaosStartGame(selected);return;}
   window.__chaosLocalStartPending=selected;
+  window.__chaosStartRequestedAt=Date.now();
   const info=document.getElementById('netInfo');
   if(info){info.textContent='3D-Engine lädt – der lokale Kampf startet sofort danach.';info.style.color='#f1d7a8';}
+  clearTimeout(window.__chaosStartWatchdog);
+  window.__chaosStartWatchdog=setTimeout(function(){
+   if(typeof window.__chaosStartGame!=='function' && info && info.textContent.indexOf('3D-Engine lädt')===0){
+    const phase=window.__chaos3dModuleStarted?'3D-Modul läuft, aber die Spielinitialisierung wurde nicht abgeschlossen.':'3D-Modul wurde von Safari nicht gestartet.';
+    info.textContent='3D-Diagnose: '+phase;
+    info.style.color='#ffb6a8';
+   }
+  },12000);
  });
  window.__chaosSelectedClass=()=>selected;
 })();
@@ -1004,13 +1013,6 @@ camera.position.set(0,11,17);camera.lookAt(0,1,0);animate();addEventListener('re
 </script><script>
 (function(){
  const info=document.getElementById('netInfo');
- window.setTimeout(function(){
-  if(window.__chaosLocalStartPending && typeof window.__chaosStartGame!=='function' && info && info.textContent.indexOf('3D-Startfehler:')!==0){
-   const phase=window.__chaos3dModuleStarted?'Die 3D-Engine wurde gestartet, wartet aber auf eine Grafikbibliothek oder Initialisierung.':'Das 3D-Modul wurde vom Browser nicht gestartet.';
-   info.textContent='3D-Diagnose: '+phase+' Bitte diese Meldung genau weitergeben.';
-   info.style.color='#ffb6a8';
-  }
- },12000);
  function showFailure(message){if(info){info.textContent='3D-Startfehler: '+message+' — Seite bitte neu laden.';info.style.color='#ffb6a8';}}
  window.addEventListener('error',function(e){showFailure(e.message||'Grafik konnte nicht initialisiert werden');});
  window.addEventListener('unhandledrejection',function(e){showFailure(e.reason&&e.reason.message?e.reason.message:'3D-Modul konnte nicht geladen werden');});
