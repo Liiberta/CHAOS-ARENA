@@ -836,7 +836,31 @@ const armor=mat(s.color,.48,.28),dark=mat(0x17243a,.35,.5),skin=mat(0xf0c7a2),gl
 function add(geo,m,x,y,z,parent=g){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 const torso=add(new THREE.CapsuleGeometry(.42,.58,5,10),armor,0,1.35,0);torso.scale.set(.9,1,.58);u.torso=torso;add(new THREE.SphereGeometry(.32,16,12),skin,0,2.18,0);add(new THREE.BoxGeometry(.38,.1,.07),glow,0,2.22,-.29);
 const arms=[],legs=[];for(const side of [-1,1]){const a=new THREE.Group();a.position.set(side*.48,1.72,0);g.add(a);add(new THREE.CapsuleGeometry(.14,.46,4,8),armor,0,-.28,0,a);add(new THREE.SphereGeometry(.16,10,8),dark,0,-.58,-.02,a);arms.push(a);const l=new THREE.Group();l.position.set(side*.22,.83,0);g.add(l);add(new THREE.CapsuleGeometry(.16,.42,4,8),dark,0,-.22,0,l);add(new THREE.BoxGeometry(.28,.14,.42),armor,0,-.48,-.08,l);legs.push(l)}
-u.arms=arms;u.legs=legs;const sh=new THREE.Mesh(new THREE.CircleGeometry(.65,24),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.35}));sh.rotation.x=-Math.PI/2;sh.position.y=.02;g.add(sh);u.shadow=sh;
+u.arms=arms;u.legs=legs;
+// Layered class armor: chest crest, shoulder plates, bracers, belt and greaves.
+const trim=mat(kind==='brawler'?0xffc078:kind==='scout'?0x9cf4ff:0xd6c4ff,.38,.42);
+const chest=add(new THREE.BoxGeometry(.52,.56,.14),armor,0,1.48,-.335);chest.scale.set(1,.92,1);
+add(new THREE.BoxGeometry(.34,.075,.035),trim,0,1.78,-.423);
+const crest=add(new THREE.CylinderGeometry(.105,.13,.055,6),glow,0,1.48,-.435);crest.rotation.x=Math.PI/2;
+add(new THREE.BoxGeometry(.78,.13,.16),dark,0,1.02,0);
+add(new THREE.BoxGeometry(.2,.16,.12),trim,0,1.02,-.095);
+for(let side=0;side<2;side++){
+ const sign=side===0?-1:1;
+ const pauldron=add(new THREE.SphereGeometry(kind==='guardian'?.29:.235,12,10),armor,sign*.55,1.78,0);
+ pauldron.scale.set(1,.62,1.12);
+ const cuff=add(new THREE.TorusGeometry(.145,.045,7,14),trim,0,-.52,0,arms[side]);cuff.rotation.x=Math.PI/2;
+ const greave=add(new THREE.BoxGeometry(.3,.28,.13),armor,0,-.39,-.115,legs[side]);
+ add(new THREE.BoxGeometry(.22,.045,.035),trim,0,-.34,-.19,legs[side]);
+}
+if(kind==='guardian'){
+ const mantle=add(new THREE.BoxGeometry(.72,.72,.12),dark,0,1.48,.36);mantle.rotation.x=-.12;
+ add(new THREE.ConeGeometry(.19,.42,6),trim,0,2.52,.04);
+}else if(kind==='scout'){
+ for(let side of [-1,1]){const fin=add(new THREE.ConeGeometry(.12,.58,5),glow,side*.37,1.55,.28);fin.rotation.z=side*.45;fin.rotation.x=-Math.PI/2;}
+}else{
+ for(let side of [-1,1]){const stud=add(new THREE.ConeGeometry(.09,.2,5),trim,side*.55,1.96,.02);stud.rotation.z=side*.55;}
+}
+const sh=new THREE.Mesh(new THREE.CircleGeometry(.65,24),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.35}));sh.rotation.x=-Math.PI/2;sh.position.y=.02;g.add(sh);u.shadow=sh;
 g.scale.setScalar(s.scale);g.position.set(bot?Math.cos(i*2.1)*6:0,0,bot?Math.sin(i*2.1)*6:3);scene.add(g);return g}
 function pulse(pos,color){const m=new THREE.Mesh(new THREE.TorusGeometry(.45,.06,7,24),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9}));m.rotation.x=Math.PI/2;m.position.copy(pos);m.position.y=1.2;scene.add(m);effects.push({m,t:.25})}
 function impactBurst(pos,color=0xffa45b){for(let i=0;i<8;i++){const m=new THREE.Mesh(new THREE.TetrahedronGeometry(.09+Math.random()*.07),new THREE.MeshBasicMaterial({color,transparent:true,opacity:1}));m.position.copy(pos);m.position.y+=1.25+Math.random()*.45;scene.add(m);effects.push({m,t:.32+Math.random()*.16,life:.48,v:new THREE.Vector3((Math.random()-.5)*5,1.5+Math.random()*4,(Math.random()-.5)*5),spin:(Math.random()-.5)*12})}}
