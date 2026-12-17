@@ -302,6 +302,36 @@ for(let i=0;i<26;i++){
   vein.position.set(Math.cos(a)*r,-4.8-(i%3)*.8,Math.sin(a)*r);vein.rotation.y=-a;vein.rotation.z=(i%2?.12:-.1);scene.add(vein);
 }
 
+/* BASIN GARDENS — soften waterfall landings with damp stone, moss, reeds and layered bank planting. */
+const basinMossMat=mat(0x536d50,.02,.98),basinStoneMat=mat(0x68746b,.04,.94),basinReedMat=mat(0x72805c,.02,.9);
+const basinFlowerMats=[mat(0xb9a878,.04,.8),mat(0xc5c0a1,.04,.82),mat(0x8d9d79,.04,.88)];
+for(let basin=0;basin<3;basin++){
+ const x=[-17,17,0][basin],z=[-2,-4,19][basin],phase=basin*1.7;
+ for(let i=0;i<18;i++){
+  const a=i/18*Math.PI*2+phase,rad=3.15+(i%4)*.24;
+  const moss=new THREE.Mesh(new THREE.DodecahedronGeometry(.34+(i%3)*.14,1),i%4===0?basinStoneMat:basinMossMat);
+  moss.position.set(x+Math.cos(a)*rad,-10.48+(i%3)*.045,z+Math.sin(a)*rad);moss.scale.set(1.7,.34,1.05);moss.rotation.y=a;moss.castShadow=true;moss.receiveShadow=true;scene.add(moss);
+ }
+ for(let cluster=0;cluster<7;cluster++){
+  const a=cluster/7*Math.PI*2+phase,rad=3.75+(cluster%3)*.28,px=x+Math.cos(a)*rad,pz=z+Math.sin(a)*rad;
+  for(let stem=0;stem<3;stem++){
+   const h=.55+(stem%2)*.34,reed=new THREE.Mesh(new THREE.CylinderGeometry(.018,.035,h,5),basinReedMat);
+   reed.position.set(px+(stem-1)*.12,-10.2+h/2,pz+(stem%2)*.1);reed.rotation.z=(stem-1)*.13;reed.castShadow=true;scene.add(reed);
+   const tip=new THREE.Mesh(new THREE.ConeGeometry(.055,.24,5),basinMossMat);tip.position.set(reed.position.x,-10.2+h+.1,reed.position.z);tip.rotation.z=reed.rotation.z;scene.add(tip);
+  }
+ }
+ for(let i=0;i<10;i++){
+  const a=i/10*Math.PI*2+phase+.18,rad=4.25+(i%3)*.18;
+  const pebble=new THREE.Mesh(new THREE.DodecahedronGeometry(.2+(i%3)*.07,1),i%3?basinStoneMat:rockLit);
+  pebble.position.set(x+Math.cos(a)*rad,-10.37,z+Math.sin(a)*rad);pebble.scale.set(1.8,.38,1.1);pebble.rotation.y=a;pebble.castShadow=true;scene.add(pebble);
+  if(i%2===0){const flower=new THREE.Mesh(new THREE.SphereGeometry(.09,7,5),basinFlowerMats[(i+basin)%3]);flower.position.set(x+Math.cos(a)*(rad+.28),-10.12,z+Math.sin(a)*(rad+.28));flower.scale.y=.48;scene.add(flower)}
+ }
+}
+for(let i=0;i<18;i++){
+ const a=i*2.399963,rad=21.7+(i%4)*.32;
+ const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(Math.cos(a)*rad,-2.8-(i%3)*.5,Math.sin(a)*rad),new THREE.Vector3(Math.cos(a)*(rad-.18),-4.1-(i%4)*.5,Math.sin(a)*(rad-.18)),new THREE.Vector3(Math.cos(a)*(rad-.42),-5.3-(i%5)*.38,Math.sin(a)*(rad-.42))]);
+ const root=new THREE.Mesh(new THREE.TubeGeometry(curve,18,.035+(i%3)*.012,5,false),wood);root.castShadow=true;scene.add(root);
+}
 /* SANCTUARY APPROACH — connect the combat dais, ceremonial stair and temple as one authored space. */
 const approachStone=[mat(0x9b9b8b,.1,.84),mat(0xb2ad9b,.08,.82),mat(0x858b81,.12,.88)];
 const forecourt=new THREE.Group();forecourt.position.set(0,-.58,-20.1);scene.add(forecourt);
