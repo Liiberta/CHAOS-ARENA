@@ -39,7 +39,7 @@ wss.on("connection", socket => {
       if (room.players.size >= MAX_PLAYERS) return send(socket, { type: "error", message: "Raum ist voll." });
       const fighterClass = ["brawler", "scout", "guardian"].includes(msg.fighterClass) ? msg.fighterClass : "brawler";
       player = { id: randomUUID(), socket, room, name: String(msg.name || "Spieler").replace(/[<>]/g, "").slice(0, 18), fighterClass,
-        x: ARENA.x / 2 + (Math.random() - .5) * 80, y: ARENA.y / 2 + (Math.random() - .5) * 80, vx: 0, vy: 0, input: { x: 0, y: 0 } };
+        x: ARENA.x / 2 + (Math.random() - .5) * 80, y: ARENA.y / 2 + (Math.random() - .5) * 80, vx: 0, vy: 0, input: { x: 0, y: 0 }, attackAt: 0, specialAt: 0 };
       room.players.set(player.id, player);
       send(socket, { type: "joined", id: player.id, room: code, maxPlayers: MAX_PLAYERS });
       broadcast(room, snapshot(room));
@@ -50,6 +50,25 @@ wss.on("connection", socket => {
       if (!Number.isFinite(x) || !Number.isFinite(y)) return;
       player.input.x = Math.max(-1, Math.min(1, x));
       player.input.y = Math.max(-1, Math.min(1, y));
+    } else if (msg.type === "attack" || msg.type === "special") {
+      const now = Date.now();
+      const special = msg.type === "special";
+      const cooldown = special ? 1800 : 420;
+      const last = special ? player.specialAt : player.attackAt;
+      if (now - last < cooldown) return;
+      if (special) player.specialAt = now; else player.attackAt = now;
+      const range = special ? 190 : 115;
+      const power = special ? 560 : 300;
+      for (const target of player.room.players.values()) {
+        if (target.id === player.id) continue;
+        const dx = target.x - player.x, dy = target.y - player.y;
+        const distance = Math.hypot(dx, dy) || 1;
+        if (distance > range) continue;
+        target.vx += dx / distance * power;
+        target.vy += dy / distance * power;
+        send(target.socket, { type: "hit", from: player.name, special });
+      }
+      broadcast(player.room, { type: "combat", attacker: player.id, action: msg.type });
     } else if (msg.type === "ping") send(socket, { type: "pong", at: Number(msg.at) || Date.now() });
   });
   socket.on("close", () => {
