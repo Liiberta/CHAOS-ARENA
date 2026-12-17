@@ -368,6 +368,39 @@ for(let i=0;i<24;i++){
  const root=new THREE.Mesh(new THREE.TubeGeometry(curve,14,.025+(i%3)*.009,5,false),wood);
  root.castShadow=true;scene.add(root);
 }
+/* PERIMETER BOULDER GARDENS — irregular stone groups anchor the island rim and visually merge the planted terraces with exposed geology. */
+const rimBoulderMat=mat(0x68716c,.06,.96),rimMossMat=mat(0x536d50,.02,.98),rimLichenMat=mat(0x9b9b7c,.12,.82);
+for(let group=0;group<18;group++){
+ const angle=group*2.399963,rad=18.65+(group%5)*.62,cx=Math.cos(angle)*rad,cz=Math.sin(angle)*rad;
+ const cluster=new THREE.Group();cluster.position.set(cx,-.22,cz);cluster.rotation.y=angle;scene.add(cluster);
+ for(let rock=0;rock<4;rock++){
+  const size=.48+(rock%3)*.2;
+  const stone=new THREE.Mesh(new THREE.DodecahedronGeometry(size,1),rock%4===0?rockMat:rimBoulderMat);
+  stone.position.set((rock-1.5)*.52,(rock%2)*.12,(rock%3-1)*.43);
+  stone.scale.set(1.25+(rock%2)*.25,.72+(rock%3)*.16,1.05);
+  stone.rotation.set(.12*rock,.37*rock,.09*(rock-1));stone.castShadow=true;stone.receiveShadow=true;cluster.add(stone);
+ }
+ // Moss cushions sit in the sheltered gaps between stones.
+ for(let patch=0;patch<3;patch++){
+  const moss=new THREE.Mesh(new THREE.DodecahedronGeometry(.28+(patch%2)*.1,1),patch===2?rimLichenMat:rimMossMat);
+  moss.position.set((patch-1)*.48,.06,.32);moss.scale.set(1.65,.3,1.1);cluster.add(moss);
+ }
+ // Fine fractured seams give the largest stones a weathered, layered surface.
+ const crackCurve=new THREE.CatmullRomCurve3([
+  new THREE.Vector3(-.34,.42,-.22),new THREE.Vector3(-.08,.48,-.04),new THREE.Vector3(.08,.38,.16),new THREE.Vector3(.31,.31,.25)
+ ]);
+ const crack=new THREE.Mesh(new THREE.TubeGeometry(crackCurve,12,.018,4,false),cliffShadowMat);
+ cluster.add(crack);
+}
+// Sparse fern fans occupy the shaded sides of the stone clusters.
+for(let i=0;i<22;i++){
+ const a=i*2.399963,r=19.2+(i%4)*.68,x=Math.cos(a)*r,z=Math.sin(a)*r;
+ const fern=new THREE.Group();fern.position.set(x,-.18,z);fern.rotation.y=a;scene.add(fern);
+ for(let frond=0;frond<5;frond++){
+  const h=.38+(frond%3)*.12,leaf=new THREE.Mesh(new THREE.ConeGeometry(.075,h,5),leafMats[frond%3]);
+  leaf.position.set((frond-2)*.12,h*.43,Math.sin(frond*1.4)*.11);leaf.rotation.z=(frond-2)*-.2;fern.add(leaf);
+ }
+}
 /* SANCTUARY APPROACH — connect the combat dais, ceremonial stair and temple as one authored space. */
 const approachStone=[mat(0x9b9b8b,.1,.84),mat(0xb2ad9b,.08,.82),mat(0x858b81,.12,.88)];
 const forecourt=new THREE.Group();forecourt.position.set(0,-.58,-20.1);scene.add(forecourt);
