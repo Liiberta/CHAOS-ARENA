@@ -140,7 +140,15 @@ for(let i=0;i<18;i++){const cloud=new THREE.Group(),a=i/18*Math.PI*2,r=34+(i%4)*
 const sanctuary=new THREE.Group();sanctuary.position.set(0,0,-25);scene.add(sanctuary);
 const plinth=new THREE.Mesh(new THREE.BoxGeometry(15,1.1,5.2),rockMat);plinth.position.set(0,.15,0);sanctuary.add(plinth);
 for(let tier=0;tier<4;tier++){const step=new THREE.Mesh(new THREE.BoxGeometry(14-tier*.9,.28,4.7-tier*.42),carved);step.position.set(0,.82+tier*.28,.2);sanctuary.add(step)}
-for(let side of [-1,1]){for(let col=0;col<4;col++){const x=side*(2.5+col*1.35);const base=new THREE.Mesh(new THREE.BoxGeometry(.92,.45,.95),bronze);base.position.set(x,1.55,-.15);sanctuary.add(base);const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.34,.48,6.1,12),stoneLight);shaft.position.set(x,4.65,-.15);shaft.castShadow=true;sanctuary.add(shaft);for(let k=0;k<5;k++){const groove=new THREE.Mesh(new THREE.TorusGeometry(.36,.035,6,16),bronze);groove.rotation.x=Math.PI/2;groove.position.set(x,2.2+k*.95,-.15);sanctuary.add(groove)}const capital=new THREE.Mesh(new THREE.BoxGeometry(1.2,.5,1.2),carved);capital.position.set(x,7.8,-.15);sanctuary.add(capital)}}
+for(let side of [-1,1]){for(let col=0;col<4;col++){const x=side*(2.5+col*1.35);const base=new THREE.Mesh(new THREE.BoxGeometry(.92,.45,.95),bronze);base.position.set(x,1.55,-.15);sanctuary.add(base);const baseFoot=new THREE.Mesh(new THREE.CylinderGeometry(.57,.61,.18,12),carved);baseFoot.position.set(x,1.38,-.15);sanctuary.add(baseFoot);
+const baseMoulding=new THREE.Mesh(new THREE.CylinderGeometry(.49,.54,.16,12),bronze);baseMoulding.position.set(x,1.52,-.15);sanctuary.add(baseMoulding);
+const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.34,.48,6.1,12),stoneLight);shaft.position.set(x,4.65,-.15);shaft.castShadow=true;sanctuary.add(shaft);
+const flutingMat=mat(0x78877d,.04,.94);
+for(let flute=0;flute<12;flute++){const a=flute*Math.PI/6;const groove=new THREE.Mesh(new THREE.CylinderGeometry(.027,.027,5.48,6),flutingMat);groove.position.set(x+Math.cos(a)*.335,4.65,-.15+Math.sin(a)*.335);sanctuary.add(groove)}
+for(let k=0;k<5;k++){const groove=new THREE.Mesh(new THREE.TorusGeometry(.36,.035,6,16),bronze);groove.rotation.x=Math.PI/2;groove.position.set(x,2.2+k*.95,-.15);sanctuary.add(groove)}
+const neckRing=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.13,12),bronze);neckRing.position.set(x,7.65,-.15);sanctuary.add(neckRing);
+const capital=new THREE.Mesh(new THREE.BoxGeometry(1.2,.5,1.2),carved);capital.position.set(x,7.8,-.15);sanctuary.add(capital);
+const capitalAbacus=new THREE.Mesh(new THREE.BoxGeometry(1.42,.16,1.42),bronze);capitalAbacus.position.set(x,8.1,-.15);sanctuary.add(capitalAbacus)}}
 for(let t=0;t<3;t++){const roof=new THREE.Mesh(new THREE.ConeGeometry(9-t*1.55,1.5,4),t===0?carved:stone);roof.position.set(0,8.5+t*1.25,-.2);roof.rotation.y=Math.PI/4;roof.scale.z=.72;sanctuary.add(roof)}
 const archCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(-6,8.1,-.15),new THREE.Vector3(-5,10.8,-.15),new THREE.Vector3(0,12,-.15),new THREE.Vector3(5,10.8,-.15),new THREE.Vector3(6,8.1,-.15)]);sanctuary.add(new THREE.Mesh(new THREE.TubeGeometry(archCurve,64,.28,10,false),carved));
 
