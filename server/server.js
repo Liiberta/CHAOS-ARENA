@@ -27,6 +27,19 @@ const httpServer = createServer((request, response) => {
   response.end("CHAOS ARENA multiplayer server is running.\n");
 });
 const wss = new WebSocketServer({ server: httpServer, maxPayload: 2048 });
+
+// Detect half-open connections and release abandoned room slots.
+const heartbeat = setInterval(() => {
+  for (const socket of wss.clients) {
+    if (socket.isAlive === false) {
+      socket.terminate();
+      continue;
+    }
+    socket.isAlive = false;
+    if (socket.readyState === WebSocket.OPEN) socket.ping();
+  }
+}, 30000);
+wss.on("close", () => clearInterval(heartbeat));
 const send = (socket, data) => {
   if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(data));
 };
@@ -72,6 +85,8 @@ function broadcast(room, payload) {
   for (const p of room.players.values()) if (p.socket.readyState === WebSocket.OPEN) p.socket.send(message);
 }
 wss.on("connection", socket => {
+  socket.isAlive = true;
+  socket.on("pong", () => { socket.isAlive = true; });
   let player = null;
   socket.on("message", raw => {
     let msg;
