@@ -150,6 +150,25 @@ const neckRing=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.13,12),bronze)
 const capital=new THREE.Mesh(new THREE.BoxGeometry(1.2,.5,1.2),carved);capital.position.set(x,7.8,-.15);sanctuary.add(capital);
 const capitalAbacus=new THREE.Mesh(new THREE.BoxGeometry(1.42,.16,1.42),bronze);capitalAbacus.position.set(x,8.1,-.15);sanctuary.add(capitalAbacus)}}
 for(let t=0;t<3;t++){const roof=new THREE.Mesh(new THREE.ConeGeometry(9-t*1.55,1.5,4),t===0?carved:stone);roof.position.set(0,8.5+t*1.25,-.2);roof.rotation.y=Math.PI/4;roof.scale.z=.72;sanctuary.add(roof)}
+/* Layered eaves, bronze fascia and corner finials finish the sanctuary roof silhouette. */
+for(let tier=0;tier<3;tier++){
+ const radius=9-tier*1.55,baseY=7.78+tier*1.25;
+ const eave=new THREE.Mesh(new THREE.BoxGeometry(radius*1.52,.2,radius*1.08),carved);
+ eave.position.set(0,baseY,-.2);eave.rotation.y=Math.PI/4;sanctuary.add(eave);
+ const fascia=new THREE.Mesh(new THREE.BoxGeometry(radius*1.46,.075,radius*1.02),bronze);
+ fascia.position.set(0,baseY-.13,-.2);fascia.rotation.y=Math.PI/4;sanctuary.add(fascia);
+ const upperLine=new THREE.Mesh(new THREE.BoxGeometry(radius*1.38,.055,radius*.96),stoneLight);
+ upperLine.position.set(0,baseY+.13,-.2);upperLine.rotation.y=Math.PI/4;sanctuary.add(upperLine);
+ for(let corner=0;corner<4;corner++){
+  const a=Math.PI/4+corner*Math.PI/2;
+  const x=Math.cos(a)*radius*.72,z=-.2+Math.sin(a)*radius*.72;
+  const socket=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,.24,8),bronze);socket.position.set(x,baseY+.12,z);sanctuary.add(socket);
+  const finial=new THREE.Mesh(new THREE.OctahedronGeometry(.22,0),portalEdgeMat);finial.position.set(x,baseY+.36,z);finial.rotation.y=a;sanctuary.add(finial);
+ }
+}
+const roofCrown=new THREE.Mesh(new THREE.CylinderGeometry(.42,.58,.34,10),bronze);roofCrown.position.set(0,12.12,-.2);sanctuary.add(roofCrown);
+const roofCrownGem=new THREE.Mesh(new THREE.OctahedronGeometry(.38,1),portalEdgeMat);roofCrownGem.position.set(0,12.48,-.2);sanctuary.add(roofCrownGem);
+
 const archCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(-6,8.1,-.15),new THREE.Vector3(-5,10.8,-.15),new THREE.Vector3(0,12,-.15),new THREE.Vector3(5,10.8,-.15),new THREE.Vector3(6,8.1,-.15)]);sanctuary.add(new THREE.Mesh(new THREE.TubeGeometry(archCurve,64,.28,10,false),carved));
 
 /* GRAND SANCTUARY PORTAL — a carved, monumental double door gives the temple a finished focal façade. */
