@@ -166,6 +166,7 @@ const portalEdgeMat=mat(0xc0ad82,.48,.48);
 const waterDeep=new THREE.MeshPhysicalMaterial({color:0x55a9bd,roughness:.13,metalness:.06,transparent:true,opacity:.8,clearcoat:1,clearcoatRoughness:.08,side:THREE.DoubleSide});
 const waterFoam=new THREE.MeshBasicMaterial({color:0xd9f4ed,transparent:true,opacity:.55,side:THREE.DoubleSide});
 const leafMats=[mat(0x3f674b,.01,.95),mat(0x62845a,.01,.94),mat(0x87966a,.01,.92),mat(0xb18a80,.01,.9)];
+window.__chaos3dPhase='Weltaufbau: Inselkörper und Felsunterseite';
 // A single broad floating landmass: layered soil, fractured basalt and tapering underside.
 function radialRock(radiusTop,radiusBottom,height,segments,material,y,seed=0){
  const verts=[],inds=[];for(let j=0;j<=4;j++){const t=j/4,rad=THREE.MathUtils.lerp(radiusTop,radiusBottom,t);for(let i=0;i<=segments;i++){const a=i/segments*Math.PI*2,noise=1+Math.sin(a*5+seed)*.055+Math.sin(a*11+seed*2)*.025;verts.push(Math.cos(a)*rad*noise,y-t*height,Math.sin(a)*rad*noise)}}
@@ -178,11 +179,13 @@ const rimRock=new THREE.Mesh(new THREE.TorusGeometry(23.45,.32,10,120),rockLit);
 // Exposed strata bands and broken hanging stone teeth create a readable island silhouette.
 for(let i=0;i<32;i++){const a=i*Math.PI*2/32,r=20.8+(i%3)*.65,h=2.2+(i%5)*.8;const slab=new THREE.Mesh(new THREE.DodecahedronGeometry(1,1),i%3?rockLit:rockMat);slab.position.set(Math.cos(a)*r,-2.5-h*.28,Math.sin(a)*r);slab.scale.set(2.2,h,1.8);slab.rotation.set(.15*Math.sin(a),a,.12*Math.cos(a));worldBase.add(slab)}
 for(let i=0;i<17;i++){const a=i*2.399,r=9+(i%4)*3;const shard=new THREE.Mesh(new THREE.ConeGeometry(.65+(i%3)*.3,3+(i%4)*1.5,6),rockMat);shard.position.set(Math.cos(a)*r,-7.2-(i%3),Math.sin(a)*r);shard.rotation.z=Math.PI+(i%4)*.12;worldBase.add(shard)}
+window.__chaos3dPhase='Weltaufbau: Gebirgskulisse und Wolken';
 // Far valley: layered mountain ridges, distant mesas, atmospheric cloud banks.
 for(let row=0;row<3;row++)for(let i=0;i<13;i++){const a=-Math.PI*.82+i/12*Math.PI*.64,x=(i-6)*7+(row-1)*2,z=-31-row*10,h=9+(i%5)*3+row*2;const peak=new THREE.Mesh(new THREE.ConeGeometry(4.5+(i%3),h,7),row===0?rockLit:rockMat);peak.position.set(x,h*.38,z);peak.rotation.y=i*.4;scene.add(peak);if(i%2===0){const cap=new THREE.Mesh(new THREE.ConeGeometry(2.1,2.4,7),mat(0xc7d1c7,.01,1));cap.position.set(x,h*.88,z);scene.add(cap)}}
 const cloudMat=new THREE.MeshStandardMaterial({color:0xf4f2e8,roughness:1,transparent:true,opacity:.48,depthWrite:false});
 const cloudBanks=[];
 for(let i=0;i<18;i++){const cloud=new THREE.Group(),a=i/18*Math.PI*2,r=34+(i%4)*5;cloud.position.set(Math.cos(a)*r,5+(i%5)*1.3,Math.sin(a)*r-13);for(let j=0;j<5;j++){const puff=new THREE.Mesh(new THREE.IcosahedronGeometry(1.7+(j%3)*.5,1),cloudMat);puff.position.set((j-2)*1.05,Math.sin(j*2)*.35,Math.cos(j*3)*.55);puff.scale.y=.48;cloud.add(puff)}scene.add(cloud);cloudBanks.push({mesh:cloud,baseX:cloud.position.x,baseY:cloud.position.y,speed:.12+(i%4)*.035,phase:i*1.31})}
+window.__chaos3dPhase='Weltaufbau: Hauptheiligtum und Säulen';
 // Grand sanctuary behind the stage, with a deep portico, carved tiers and a suspended relic.
 const sanctuary=new THREE.Group();sanctuary.position.set(0,0,-25);scene.add(sanctuary);
 const plinth=new THREE.Mesh(new THREE.BoxGeometry(15,1.1,5.2),rockMat);plinth.position.set(0,.15,0);sanctuary.add(plinth);
@@ -218,6 +221,7 @@ const roofCrownGem=new THREE.Mesh(new THREE.OctahedronGeometry(.38,1),portalEdge
 
 const archCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(-6,8.1,-.15),new THREE.Vector3(-5,10.8,-.15),new THREE.Vector3(0,12,-.15),new THREE.Vector3(5,10.8,-.15),new THREE.Vector3(6,8.1,-.15)]);sanctuary.add(new THREE.Mesh(new THREE.TubeGeometry(archCurve,64,.28,10,false),carved));
 
+window.__chaos3dPhase='Weltaufbau: Tempelportal und Türornamente';
 /* GRAND SANCTUARY PORTAL — a carved, monumental double door gives the temple a finished focal façade. */
 const portalDarkMat=mat(0x293a39,.22,.72),portalBronzeMat=mat(0x9b8051,.72,.34);
 const portal=new THREE.Group();portal.position.set(0,0,.52);sanctuary.add(portal);
@@ -269,6 +273,7 @@ const relicMat=new THREE.MeshStandardMaterial({color:0xb8c9b0,metalness:.42,roug
 const relic=new THREE.Mesh(new THREE.OctahedronGeometry(1.25,1),relicMat);relic.position.set(0,7.6,.5);sanctuary.add(relic);
 const relicRing=new THREE.Mesh(new THREE.TorusGeometry(1.85,.055,8,64),bronze);relicRing.position.copy(relic.position);relicRing.rotation.x=.8;sanctuary.add(relicRing);
 
+window.__chaos3dPhase='Weltaufbau: Vorplatz und Steinmosaik';
 /* SANCTUARY FORECOURT — a finished stone landing joins the ceremonial stair to the temple entrance. */
 const sanctuaryLanding=new THREE.Group();sanctuaryLanding.position.set(0,0,-21.55);scene.add(sanctuaryLanding);
 const landingBase=new THREE.Mesh(new THREE.BoxGeometry(11.8,.34,4.7),rockMat);landingBase.position.y=-.67;landingBase.receiveShadow=true;landingBase.castShadow=true;sanctuaryLanding.add(landingBase);
@@ -316,18 +321,22 @@ for(const x of [-4.85,4.85])for(const z of [-1.72,1.72]){
 }
 
 
+window.__chaos3dPhase='Weltaufbau: Treppen und Zugangswege';
 // Broad ceremonial stair and worn paving lead toward the sanctuary without crossing the combat floor.
 for(let i=0;i<13;i++){const z=-11-i*.78,w=4.8+i*.32;const slab=new THREE.Mesh(new THREE.BoxGeometry(w,.2,.68),i%3?stoneLight:carved);slab.position.set(0,-.78,z);slab.rotation.y=(i%2?-.018:.018);slab.receiveShadow=true;scene.add(slab);for(let side of [-1,1]){const edge=new THREE.Mesh(new THREE.BoxGeometry(.12,.28,.74),bronze);edge.position.set(side*(w/2),-.72,z);scene.add(edge)}}
 for(let side of [-1,1]){const stair=new THREE.Group();stair.position.set(side*8,-.52,-12);stair.rotation.y=side*.12;scene.add(stair);for(let i=0;i<9;i++){const st=new THREE.Mesh(new THREE.BoxGeometry(2.4,.22,.82),carved);st.position.set(0,i*.2,-i*.78);stair.add(st)}}
+window.__chaos3dPhase='Weltaufbau: Wasserfälle und Wassergeometrie';
 // Waterfalls pour from three natural shelves; transparent layered sheets and foam ribbons animate in the game loop.
 function waterfall(x,z,top,height,width){const g=new THREE.Group();g.position.set(x,top,z);scene.add(g);const sheetGeo=new THREE.PlaneGeometry(width,height,14,36),sheetBase=Float32Array.from(sheetGeo.attributes.position.array),sheet=new THREE.Mesh(sheetGeo,waterDeep);sheet.position.y=-height/2;g.add(sheet);for(let i=0;i<7;i++){const ribbon=new THREE.Mesh(new THREE.PlaneGeometry(.035+(i%3)*.025,height*.96),waterFoam);ribbon.position.set((i-3)*width/8,-height/2,.035);g.add(ribbon)}const lip=new THREE.Mesh(new THREE.TorusGeometry(width*.48,.12,8,40),waterFoam);lip.position.set(0,0,.06);g.add(lip);const streams=[];for(let i=0;i<11;i++){const bead=new THREE.Mesh(new THREE.SphereGeometry(.052+(i%3)*.018,7,6),waterFoam);bead.scale.set(.72,2.4+(i%3)*.55,.38);bead.position.set((Math.sin(i*2.41)*.39)*width,-((i*1.73)%height),.09+(i%3)*.018);g.add(bead);streams.push({mesh:bead,baseX:bead.position.x,phase:i*.73,speed:1.6+(i%4)*.42,scale:bead.scale.y})}waterfalls.push({group:g,phase:x*.17+z*.11,height,streams,sheetGeo,sheetBase});}
 waterfall(-17,-2,1.2,12,3.8);waterfall(17,-4,1.4,13,4.2);waterfall(0,19,1.1,11,3.1);
 // Sculpted terraces, boulders and moss shelves soften the cliff rim.
 for(let i=0;i<42;i++){const a=i/42*Math.PI*2,r=14.1+(i%5)*1.35;const b=new THREE.Mesh(new THREE.DodecahedronGeometry(.55+(i%4)*.22,1),i%3?rockLit:rockMat);b.position.set(Math.cos(a)*r,-.2+Math.sin(i)*.15,Math.sin(a)*r);b.scale.set(1.4,.8,1.1);b.castShadow=true;scene.add(b)}
+window.__chaos3dPhase='Weltaufbau: Bäume und Baumkronen';
 // Mature flowering trees: visible trunks, branching limbs and layered foliage crowns.
 const windCrowns=[],windBranches=[];
 function makeTree(x,z,scale=1,flowering=false){const tree=new THREE.Group();tree.position.set(x,0,z);tree.scale.setScalar(scale);scene.add(tree);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.34,3.4,9),wood);trunk.position.y=1.7;trunk.castShadow=true;tree.add(trunk);const branchGroup=new THREE.Group();branchGroup.position.y=2.55;tree.add(branchGroup);for(let k=0;k<6;k++){const a=k*2.399,branch=new THREE.Mesh(new THREE.CylinderGeometry(.055,.13,1.75,7),wood);branch.position.set(Math.cos(a)*.58,0,Math.sin(a)*.58);branch.rotation.z=Math.cos(a)*.55;branch.rotation.x=Math.sin(a)*.45;branchGroup.add(branch)}windBranches.push({group:branchGroup,phase:x*.23+z*.19,scale});const crownGroup=new THREE.Group();crownGroup.position.y=2.65;tree.add(crownGroup);for(let k=0;k<19;k++){const a=k*2.399,r=.35+(k%5)*.2,crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.58+(k%4)*.12,1),leafMats[flowering&&k%5===0?3:k%3]);crown.position.set(Math.cos(a)*r,.45+(k%5)*.28,Math.sin(a)*r);crown.castShadow=true;crownGroup.add(crown)}windCrowns.push({group:crownGroup,phase:x*.31+z*.17,scale:scale})}
 makeTree(-15,-8,1.3,true);makeTree(15,-9,1.38,true);makeTree(-18,8,1.05,false);makeTree(18,8,1.08,false);makeTree(-9,-20,.9,true);makeTree(10,-21,.95,true);
+window.__chaos3dPhase='Weltaufbau: Instanzierte Sträucher und Blumen';
 // Low shrubs, fern-like leaves and small flowers form a landscaped frame, leaving the central ring open.
 /* Shrub blades are instanced: hundreds of leaves render in three draw calls. */
 const shrubGeo=new THREE.ConeGeometry(.13,1,5),shrubDummy=new THREE.Object3D();
@@ -336,11 +345,13 @@ const shrubCounts=[0,0,0];
 for(let i=0;i<90;i++){const a=i*2.399,r=13.7+(i%8)*1.08,x=Math.cos(a)*r,z=Math.sin(a)*r;for(let j=0;j<6;j++){const batchIndex=j%3,index=shrubCounts[batchIndex]++;shrubDummy.position.set(x+Math.cos(j*1.05)*.2,-.72+.36+(0.75+(j%3)*.22)*.5,z+Math.sin(j*1.05)*.2);shrubDummy.scale.set(1,.75+(j%3)*.22,1);shrubDummy.rotation.set(0,0,(j-2.5)*.17);shrubDummy.updateMatrix();shrubBatches[batchIndex].setMatrixAt(index,shrubDummy.matrix)}}
 shrubBatches.forEach((batch)=>{batch.count=shrubCounts[shrubBatches.indexOf(batch)];batch.instanceMatrix.needsUpdate=true});
 for(let i=0;i<32;i++){const a=i*Math.PI/16,r=14.7+(i%3)*.7,flower=new THREE.Group();flower.position.set(Math.cos(a)*r,.02,Math.sin(a)*r);scene.add(flower);const stem=new THREE.Mesh(new THREE.CylinderGeometry(.018,.035,.42,5),mossMat);stem.position.y=.21;flower.add(stem);for(let j=0;j<5;j++){const p=new THREE.Mesh(new THREE.SphereGeometry(.095,8,6),new THREE.MeshStandardMaterial({color:j%2?0xe8c4bd:0xf0dfbd,roughness:.85}));const q=j*Math.PI*2/5;p.position.set(Math.cos(q)*.11,.45,Math.sin(q)*.11);p.scale.y=.55;flower.add(p)}}
+window.__chaos3dPhase='Weltaufbau: Laternen und Lichtobjekte';
 // Weathered lantern posts and cloth standards give scale and warm points of interest.
 const lanternFlickers=[];
 const lanternGlowMat=new THREE.MeshBasicMaterial({color:0xffc879,transparent:true,opacity:.13,depthWrite:false});
 for(let i=0;i<14;i++){const a=i*Math.PI*2/14,x=Math.cos(a)*13.4,z=Math.sin(a)*13.4;const post=new THREE.Mesh(new THREE.CylinderGeometry(.07,.12,1.5,8),bronze);post.position.set(x,.72,z);scene.add(post);const cage=new THREE.Mesh(new THREE.BoxGeometry(.42,.52,.42),carved);cage.position.set(x,1.58,z);scene.add(cage);const flame=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),new THREE.MeshBasicMaterial({color:0xffd99b}));flame.position.set(x,1.58,z);scene.add(flame);const halo=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),lanternGlowMat);halo.position.copy(flame.position);scene.add(halo);lanternFlickers.push({flame,halo,phase:i*1.37})}
-const sanctuaryFlags=[];for(let i=0;i<8;i++){const flag=new THREE.Group();flag.position.set(-5.4+i*1.55,6.4,-24.3);sanctuary.add(flag);const pole=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,2.2,7),bronze);pole.position.y=1.05;flag.add(pole);const flagGeo=new THREE.PlaneGeometry(.78,1.2,8,12);const cloth=new THREE.Mesh(flagGeo,new THREE.MeshStandardMaterial({color:i%2?0x667c69:0x9b7460,side:THREE.DoubleSide,roughness:.95}));cloth.position.set(.38,.75,0);flag.add(cloth);
+window.__chaos3dPhase='Weltaufbau: Banner und Stoffsimulation';
+const sanctuaryFlags=[];for(let i=0;i<8;i++){ const flag=new THREE.Group();flag.position.set(-5.4+i*1.55,6.4,-24.3);sanctuary.add(flag);const pole=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,2.2,7),bronze);pole.position.y=1.05;flag.add(pole);const flagGeo=new THREE.PlaneGeometry(.78,1.2,8,12);const cloth=new THREE.Mesh(flagGeo,new THREE.MeshStandardMaterial({color:i%2?0x667c69:0x9b7460,side:THREE.DoubleSide,roughness:.95}));cloth.position.set(.38,.75,0);flag.add(cloth);
  const bannerTop=new THREE.Mesh(new THREE.BoxGeometry(.92,.075,.09),portalBronzeMat);bannerTop.position.set(.38,1.36,.025);flag.add(bannerTop);
  const bannerHem=new THREE.Mesh(new THREE.BoxGeometry(.82,.065,.08),portalBronzeMat);bannerHem.position.set(.38,.15,.025);flag.add(bannerHem);
  for(const edge of [-.015,.775]){const seam=new THREE.Mesh(new THREE.BoxGeometry(.045,1.08,.055),portalEdgeMat);seam.position.set(edge,.75,.035);flag.add(seam)}
@@ -352,6 +363,7 @@ const sanctuaryFlags=[];for(let i=0;i<8;i++){const flag=new THREE.Group();flag.p
  const poleCap=new THREE.Mesh(new THREE.ConeGeometry(.12,.34,8),portalBronzeMat);poleCap.position.y=2.28;flag.add(poleCap);
  const bannerStripe=new THREE.Mesh(new THREE.BoxGeometry(.09,.91,.025),portalEdgeMat);bannerStripe.position.set(.38,.78,.057);flag.add(bannerStripe);
  sanctuaryFlags.push({cloth,phase:i*.83,base:Float32Array.from(flagGeo.attributes.position.array),bannerTassels})}
+window.__chaos3dPhase='Weltaufbau: Schwebende Blütenpartikel';
 // Drifting petals and soft pollen motes provide subtle movement, not distracting VFX.
 for(let i=0;i<65;i++){const p=new THREE.Mesh(new THREE.CircleGeometry(.035+(i%3)*.016,6),new THREE.MeshBasicMaterial({color:i%2?0xe9b9b9:0xf5dfc9,side:THREE.DoubleSide,transparent:true,opacity:.72}));p.position.set((Math.random()-.5)*34,2+Math.random()*11,-22+Math.random()*35);p.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);scene.add(p);petals.push({mesh:p,speed:.28+Math.random()*.42,phase:Math.random()*6})}
 
