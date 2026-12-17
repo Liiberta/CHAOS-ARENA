@@ -82,7 +82,7 @@ const inlayMat=mat(0x8c8065,.58,.38);
 for(let radius of [1.65,1.9,2.18]){const line=new THREE.Mesh(new THREE.TorusGeometry(radius,.025,6,96),inlayMat);line.rotation.x=Math.PI/2;line.position.y=.064;scene.add(line)}
 for(let i=0;i<12;i++){const a=i*Math.PI/6,mark=new THREE.Mesh(new THREE.BoxGeometry(i%3===0?.52:.25,.025,.055),inlayMat);mark.position.set(Math.cos(a)*2.02,.067,Math.sin(a)*2.02);mark.rotation.y=-a;scene.add(mark)}
 const centerSeal=new THREE.Mesh(new THREE.CircleGeometry(.62,48),mat(0x858879,.14,.72));centerSeal.rotation.x=-Math.PI/2;centerSeal.position.y=.061;scene.add(centerSeal);
-const sealRing=new THREE.Mesh(new THREE.TorusGeometry(.78,.045,8,64),carved);sealRing.rotation.x=Math.PI/2;sealRing.position.y=.07;scene.add(sealRing);
+const sealRing=new THREE.Mesh(new THREE.TorusGeometry(.78,.045,8,64),inlayMat);sealRing.rotation.x=Math.PI/2;sealRing.position.y=.07;scene.add(sealRing);
 
 // Weathered stone columns frame the arena without obstructing the original play area.
 for(let i=0;i<12;i++){const a=i*Math.PI/6,x=Math.cos(a)*12.8,z=Math.sin(a)*12.8;const base=new THREE.Mesh(new THREE.CylinderGeometry(.62,.78,.45,8),darkStone);base.position.set(x,.22,z);scene.add(base);const col=new THREE.Mesh(new THREE.CylinderGeometry(.34,.48,3.8,8),stone);col.position.set(x,2.25,z);col.castShadow=true;scene.add(col);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.58,.42,.42,8),stoneLight);cap.position.set(x,4.35,z);scene.add(cap)}
