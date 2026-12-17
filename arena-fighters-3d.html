@@ -57,12 +57,12 @@ input:focus{border-color:#d6bd8b!important;box-shadow:0 0 0 2px #d6bd8b33}
   window.__chaosLocalStartPending=selected;
   window.__chaosStartRequestedAt=Date.now();
   const info=document.getElementById('netInfo');
-  if(info){info.textContent='3D-Engine lädt – der lokale Kampf startet sofort danach.';info.style.color='#f1d7a8';}
+  if(info){info.textContent='3D-Engine lädt [Build 4d14f27] – der lokale Kampf startet sofort danach.';info.style.color='#f1d7a8';}
   clearTimeout(window.__chaosStartWatchdog);
   window.__chaosStartWatchdog=setTimeout(function(){
    if(typeof window.__chaosStartGame!=='function' && info && info.textContent.indexOf('3D-Engine lädt')===0){
     const phase=window.__chaos3dPhase|| (window.__chaos3dModuleStarted?'3D-Modul gestartet, Phase unbekannt':'3D-Modul wurde von Safari nicht gestartet');
-    info.textContent='3D-Diagnose: '+phase;
+    info.textContent='3D-Diagnose [Build 4d14f27]: '+phase;
     info.style.color='#ffb6a8';
    }
   },12000);
