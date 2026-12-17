@@ -139,15 +139,17 @@ wss.on("connection", socket => {
         const dx = target.x - player.x, dy = target.y - player.y;
         const distance = Math.hypot(dx, dy) || 1;
         if (distance > range) continue;
-        target.knockX += dx / distance * power * (target.guarding && target.energy > 0 ? statsFor(target).guardResist : 1);
-        target.knockY += dy / distance * power * (target.guarding && target.energy > 0 ? statsFor(target).guardResist : 1);
-        if (target.guarding && target.energy > 0) {
+        const blocked = target.guarding && target.energy > 0;
+        const knockbackScale = blocked ? statsFor(target).guardResist : 1;
+        target.knockX += dx / distance * power * knockbackScale;
+        target.knockY += dy / distance * power * knockbackScale;
+        if (blocked) {
           target.energy = Math.max(0, target.energy - 4);
           if (target.energy <= 0) target.guarding = false;
         }
         target.hp = Math.max(0, target.hp - damage);
         if (target.hp === 0) target.alive = false;
-        broadcast(player.room, { type: "hit", from: player.name, attackerId: player.id, targetId: target.id, special, damage, hp: target.hp, eliminated: !target.alive });
+        broadcast(player.room, { type: "hit", from: player.name, attackerId: player.id, targetId: target.id, special, damage, hp: target.hp, blocked, knockbackScale, eliminated: !target.alive });
       }
       broadcast(player.room, { type: "combat", attacker: player.id, action: msg.type });
     } else if (msg.type === "ping") send(socket, { type: "pong", at: Number(msg.at) || Date.now() });
