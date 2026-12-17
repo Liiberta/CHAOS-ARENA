@@ -80,8 +80,10 @@ wss.on("connection", socket => {
       if (player.room.phase !== "active" || !player.alive || !player.room.roundPlayers.has(player.id)) return;
       const x = Number(msg.x), y = Number(msg.y);
       if (!Number.isFinite(x) || !Number.isFinite(y)) return;
-      player.input.x = Math.max(-1, Math.min(1, x));
-      player.input.y = Math.max(-1, Math.min(1, y));
+      const length = Math.hypot(x, y) || 1;
+      const scale = Math.min(1, 1 / length);
+      player.input.x = x * scale;
+      player.input.y = y * scale;
     } else if (msg.type === "attack" || msg.type === "special") {
       if (player.room.phase !== "active" || !player.alive || !player.room.roundPlayers.has(player.id)) return;
       const now = Date.now();
@@ -140,6 +142,31 @@ setInterval(() => {
       const decay = Math.pow(0.10, 1 / TICK_RATE);
       p.knockX *= decay;
       p.knockY *= decay;
+    }
+    if (room.phase === "active") {
+      // Server-authoritative body separation prevents players from occupying the same space.
+      const activePlayers = [...room.roundPlayers].map(id => room.players.get(id)).filter(p => p?.alive);
+      for (let i = 0; i < activePlayers.length; i++) {
+        for (let j = i + 1; j < activePlayers.length; j++) {
+          const a = activePlayers[i], b = activePlayers[j];
+          let dx = b.x - a.x, dy = b.y - a.y;
+          let distance = Math.hypot(dx, dy);
+          const minimum = 36;
+          if (distance >= minimum) continue;
+          if (distance < 0.001) { dx = 1; dy = 0; distance = 1; }
+          const overlap = (minimum - distance) / 2;
+          const nx = dx / distance, ny = dy / distance;
+          a.x -= nx * overlap; a.y -= ny * overlap;
+          b.x += nx * overlap; b.y += ny * overlap;
+        }
+      }
+      for (const p of activePlayers) {
+        const dx = p.x - ARENA.x / 2, dy = p.y - ARENA.y / 2;
+        if (Math.hypot(dx, dy) > arenaRadius(room) || p.x < 0 || p.x > ARENA.x || p.y < 0 || p.y > ARENA.y) {
+          p.alive = false; p.hp = 0; p.input = { x: 0, y: 0 };
+          broadcast(room, { type: "fall", playerId: p.id, name: p.name });
+        }
+      }
     }
     if (room.phase === "active") {
       const contenders = [...room.roundPlayers].map(id => room.players.get(id)).filter(p => p?.alive);
