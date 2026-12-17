@@ -57,12 +57,12 @@ input:focus{border-color:#d6bd8b!important;box-shadow:0 0 0 2px #d6bd8b33}
   window.__chaosLocalStartPending=selected;
   window.__chaosStartRequestedAt=Date.now();
   const info=document.getElementById('netInfo');
-  if(info){info.textContent='3D-Engine lädt [Build 4d14f27] – der lokale Kampf startet sofort danach.';info.style.color='#f1d7a8';}
+  if(info){info.textContent='3D-Engine lädt – der lokale Kampf startet sofort danach.';info.style.color='#f1d7a8';}
   clearTimeout(window.__chaosStartWatchdog);
   window.__chaosStartWatchdog=setTimeout(function(){
    if(typeof window.__chaosStartGame!=='function' && info && info.textContent.indexOf('3D-Engine lädt')===0){
     const phase=window.__chaos3dPhase|| (window.__chaos3dModuleStarted?'3D-Modul gestartet, Phase unbekannt':'3D-Modul wurde von Safari nicht gestartet');
-    info.textContent='3D-Diagnose [Build 724604a]: '+phase;
+    info.textContent='3D-Diagnose: '+phase;
     info.style.color='#ffb6a8';
    }
   },12000);
@@ -123,6 +123,7 @@ const fillLight=new THREE.DirectionalLight(0xc9e4ff,1.05);fillLight.position.set
 const stone=mat(0x777d78,.12,.82),stoneLight=mat(0xa6a69a,.08,.76),darkStone=mat(0x454e4b,.18,.72);
 const waterMat=new THREE.MeshPhysicalMaterial({color:0x72c8df,metalness:.08,roughness:.16,transparent:true,opacity:.78,clearcoat:1});
 const leaves=[mat(0x496e55,.02,.9),mat(0x668d68,.02,.88),mat(0x8eaa7a,.01,.9),mat(0xc18a9a,.02,.85)];
+window.__chaos3dPhase='Arena-Basis: Materialien und Texturen werden erstellt';
 /* High-frequency hand-built material textures: stone, moss and weathered paving. */
 function makeSurfaceTexture(base,accent,seed,repeat=4){const size=1024,cv=document.createElement('canvas');cv.width=cv.height=size;const cx=cv.getContext('2d');cx.fillStyle=base;cx.fillRect(0,0,size,size);let n=seed;const rand=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296};for(let i=0;i<52000;i++){const v=rand(),alpha=.025+rand()*.16;cx.fillStyle=v>.5?'rgba(255,255,255,'+alpha+')':'rgba(0,0,0,'+alpha+')';const s=.7+rand()*4;cx.fillRect(rand()*size,rand()*size,s,s)}cx.strokeStyle=accent;cx.globalAlpha=.19;for(let i=0;i<110;i++){cx.lineWidth=.6+rand()*2;cx.beginPath();const x=rand()*size,y=rand()*size;cx.moveTo(x,y);cx.lineTo(x+(rand()-.5)*120,y+(rand()-.5)*120);cx.stroke()}const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(repeat,repeat);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;return t}
 const stoneTex=makeSurfaceTexture('#77766d','#d5c7a6',73,5),grassTex=makeSurfaceTexture('#526b4c','#b2c18a',91,8),cliffTex=makeSurfaceTexture('#454f4c','#a0a49a',27,5),pavingTex=makeSurfaceTexture('#a6a394','#e5d7b6',18,7);
@@ -152,6 +153,7 @@ const sealRing=new THREE.Mesh(new THREE.TorusGeometry(.78,.045,8,64),inlayMat);s
 
 // Weathered stone columns frame the arena without obstructing the original play area.
 for(let i=0;i<12;i++){const a=i*Math.PI/6,x=Math.cos(a)*12.8,z=Math.sin(a)*12.8;const base=new THREE.Mesh(new THREE.CylinderGeometry(.62,.78,.45,8),darkStone);base.position.set(x,.22,z);scene.add(base);const col=new THREE.Mesh(new THREE.CylinderGeometry(.34,.48,3.8,8),stone);col.position.set(x,2.25,z);col.castShadow=true;scene.add(col);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.58,.42,.42,8),stoneLight);cap.position.set(x,4.35,z);scene.add(cap)}
+window.__chaos3dPhase='Weltaufbau: schwebende Insel und Hauptheiligtum';
 /* COMPLETE ENVIRONMENT ART PASS — grounded fantasy sanctuary in a vast floating valley.
    The original circular combat platform and all fighter/gameplay code remain untouched. */
 const worldBase=new THREE.Group();scene.add(worldBase);
@@ -353,6 +355,7 @@ const sanctuaryFlags=[];for(let i=0;i<8;i++){const flag=new THREE.Group();flag.p
 // Drifting petals and soft pollen motes provide subtle movement, not distracting VFX.
 for(let i=0;i<65;i++){const p=new THREE.Mesh(new THREE.CircleGeometry(.035+(i%3)*.016,6),new THREE.MeshBasicMaterial({color:i%2?0xe9b9b9:0xf5dfc9,side:THREE.DoubleSide,transparent:true,opacity:.72}));p.position.set((Math.random()-.5)*34,2+Math.random()*11,-22+Math.random()*35);p.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);scene.add(p);petals.push({mesh:p,speed:.28+Math.random()*.42,phase:Math.random()*6})}
 
+window.__chaos3dPhase='Weltaufbau: Gebirge, Seitentempel und Landschaft';
 /* EXPANDED WORLD PASS — distant geography, side sanctuaries, cliff gardens and readable depth.
    All additions stay outside the circular combat footprint. */
 const distantRock=mat(0x68746f,.04,.96),farRock=mat(0x7d8983,.02,.98),warmStone=mat(0x9a927e,.12,.82);
@@ -423,6 +426,7 @@ const birds=[];
 for(let i=0;i<7;i++){const bird=new THREE.Group(),wingMat=new THREE.MeshStandardMaterial({color:0x465b5b,roughness:1,side:THREE.DoubleSide}),wings=[];for(let side of [-1,1]){const hinge=new THREE.Group();const wing=new THREE.Mesh(new THREE.BufferGeometry(),wingMat);const v=new Float32Array([0,0,0,side*.62,.08,-.12,side*.28,-.04,.22]);wing.geometry.setAttribute('position',new THREE.BufferAttribute(v,3));wing.geometry.computeVertexNormals();hinge.add(wing);bird.add(hinge);wings.push({hinge,side})}bird.position.set(-30+i*9,13+(i%3)*3,-43-(i%4)*8);scene.add(bird);birds.push({mesh:bird,wings,speed:.7+(i%3)*.22,phase:i*1.7,baseY:bird.position.y,baseZ:bird.position.z})}
 
 
+window.__chaos3dPhase='Weltaufbau: Wasserfälle, Höhlen und Felsunterseite';
 /* WATER, CAVES AND SUBTERRANEAN DETAIL — finish the island's vertical geography. */
 const poolMat=new THREE.MeshPhysicalMaterial({color:0x4c9eaa,roughness:.2,metalness:.08,transparent:true,opacity:.72,clearcoat:1,clearcoatRoughness:.08,side:THREE.DoubleSide});
 const poolRimMat=mat(0x69766c,.04,.94),caveDark=new THREE.MeshBasicMaterial({color:0x182b2a,side:THREE.DoubleSide});
@@ -514,6 +518,7 @@ for(let i=0;i<26;i++){
   vein.position.set(Math.cos(a)*r,-4.8-(i%3)*.8,Math.sin(a)*r);vein.rotation.y=-a;vein.rotation.z=(i%2?.12:-.1);scene.add(vein);
 }
 
+window.__chaos3dPhase='Weltaufbau: Becken, Pflanzen und Ufergärten';
 /* BASIN GARDENS — soften waterfall landings with damp stone, moss, reeds and layered bank planting. */
 const basinMossMat=mat(0x536d50,.02,.98),basinStoneMat=mat(0x68746b,.04,.94),basinReedMat=mat(0x72805c,.02,.9);
 const basinFlowerMats=[mat(0xb9a878,.04,.8),mat(0xc5c0a1,.04,.82),mat(0x8d9d79,.04,.88)];
@@ -560,6 +565,7 @@ for(let i=0;i<18;i++){
  const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(Math.cos(a)*rad,-2.8-(i%3)*.5,Math.sin(a)*rad),new THREE.Vector3(Math.cos(a)*(rad-.18),-4.1-(i%4)*.5,Math.sin(a)*(rad-.18)),new THREE.Vector3(Math.cos(a)*(rad-.42),-5.3-(i%5)*.38,Math.sin(a)*(rad-.42))]);
  const root=new THREE.Mesh(new THREE.TubeGeometry(curve,18,.035+(i%3)*.012,5,false),wood);root.castShadow=true;scene.add(root);
 }
+window.__chaos3dPhase='Weltaufbau: Inselrand und alpine Bepflanzung';
 /* ISLAND EDGE LANDSCAPING — layered alpine ground cover and weathered terrace seams around the outer rim. */
 const edgeSoilMat=mat(0x5d6655,.02,.98),edgeGrassMat=mat(0x718365,.02,.96),edgeLichenMat=mat(0x9a9b79,.08,.82);
 for(let i=0;i<96;i++){
@@ -598,6 +604,7 @@ for(let i=0;i<24;i++){
 }
 /* Cliff materials are created before the perimeter cracks and buttresses that use them. */
 
+window.__chaos3dPhase='Weltaufbau: Felsgärten und Steindetails';
 /* PERIMETER BOULDER GARDENS — irregular stone groups anchor the island rim and visually merge the planted terraces with exposed geology. */
 const rimBoulderMat=mat(0x68716c,.06,.96),rimMossMat=mat(0x536d50,.02,.98),rimLichenMat=mat(0x9b9b7c,.12,.82);
 for(let group=0;group<18;group++){
@@ -631,6 +638,7 @@ for(let i=0;i<22;i++){
   leaf.position.set((frond-2)*.12,h*.43,Math.sin(frond*1.4)*.11);leaf.rotation.z=(frond-2)*-.2;fern.add(leaf);
  }
 }
+window.__chaos3dPhase='Weltaufbau: Heiligtum und Innenhofdetails';
 /* SANCTUARY COURTYARD DRESSING — architectural micro-detail that ties the temple forecourt into the cliff garden. */
 const courtBronzeMat=mat(0x9b8051,.72,.34),courtStoneMat=mat(0x8d8a7b,.08,.92),courtDarkMat=mat(0x515b58,.12,.9);
 for(let side of [-1,1]){
@@ -666,6 +674,7 @@ for(let side of [-1,1]){
  flame.position.set(x,1.57,z);scene.add(flame);
  const glow=new THREE.PointLight(0xffb76b,.8,5);glow.position.set(x,1.65,z);scene.add(glow);
 }
+window.__chaos3dPhase='Weltaufbau: Zugangswege und Terrassen';
 /* SANCTUARY APPROACH — connect the combat dais, ceremonial stair and temple as one authored space. */
 const approachStone=[mat(0x9b9b8b,.1,.84),mat(0xb2ad9b,.08,.82),mat(0x858b81,.12,.88)];
 const forecourt=new THREE.Group();forecourt.position.set(0,-.58,-20.1);scene.add(forecourt);
@@ -791,6 +800,7 @@ for(const side of [-1,1]){
   plate.position.set(side*(19.5+k*.58),-.34+k*.22,-17.1);plate.rotation.y=side*.035;scene.add(plate);
  }
 }
+window.__chaos3dPhase='Weltaufbau: Felswände und geologische Schichten';
 /* GEOLOGICAL CLIFF PASS — layered exposed strata, fractured shelves and hanging root systems. */
 const cliffBands=[];
 for(let side of [-1,1]){
@@ -870,6 +880,7 @@ for(let side of [-1,1])for(let i=0;i<5;i++){
  vein.position.set(Math.cos(angle)*r,-4.2-(i%2)*1.35,Math.sin(angle)*r);
  vein.rotation.set(.18,angle,.12*(i%2?1:-1));scene.add(vein);
 }
+window.__chaos3dPhase='Welt fertig; Kämpfer und Arena werden initialisiert';
 const arenaRoot=new THREE.Group();scene.add(arenaRoot);
 const classes={brawler:{speed:7,power:20,color:0xff743b,scale:1.05},scout:{speed:9,power:14,color:0x35dfff,scale:.92},guardian:{speed:6.3,power:16,color:0xa78bfa,scale:1.13}};
 // Network snapshots arrive at 20 Hz; render fighters toward buffered targets for smooth motion.
@@ -1016,7 +1027,8 @@ if(Math.hypot(f.position.x,f.position.z)>10.9){u.hp-=dt*45;if(u.hp<=0){u.alive=f
 f.position.x=THREE.MathUtils.clamp(f.position.x,-11.8,11.8);f.position.z=THREE.MathUtils.clamp(f.position.z,-11.8,11.8);
 const walking=move&&move.lengthSq()>.01;poseFighter(f,dt,walking);f.rotation.y=Math.atan2(u.face.x,u.face.z);u.shadow.scale.setScalar(1+f.position.y*.08)}
 function start(){if(running)return;online=false;running=true;document.querySelector('#intro').style.display='none';player=fighter(chosen);bots=['brawler','scout','guardian'].map((k,i)=>fighter(k,true,i));energy=100;round++}
-document.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{chosen=b.dataset.class;document.querySelectorAll('.pick').forEach(x=>x.classList.toggle('active',x===b))});window.__chaosStartGame=function(kind){chosen=kind||window.__chaosSelectedClass()||chosen;start()};window.__chaos3dPhase='Spielcode vollständig geladen';if(window.__chaosLocalStartPending){const pending=window.__chaosLocalStartPending;window.__chaosLocalStartPending=null;window.__chaosStartGame(pending);}
+document.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{chosen=b.dataset.class;document.querySelectorAll('.pick').forEach(x=>x.classList.toggle('active',x===b))});window.__chaos3dPhase='Kampfsystem bereit; Animation wird vorbereitet';
+window.__chaosStartGame=function(kind){chosen=kind||window.__chaosSelectedClass()||chosen;start()};window.__chaos3dPhase='Spielcode vollständig geladen';if(window.__chaosLocalStartPending){const pending=window.__chaosLocalStartPending;window.__chaosLocalStartPending=null;window.__chaosStartGame(pending);}
 function sendNet(data){if(net&&net.readyState===WebSocket.OPEN)net.send(JSON.stringify(data))}
 function netStatus(t){document.querySelector('#netInfo').textContent=t}
 function connectOnline(){if(net&&net.readyState===WebSocket.OPEN){net.close();return}const name=document.querySelector('#playerName').value.trim()||'Spieler';netRoom=(document.querySelector('#roomCode').value.trim()||'CHAOS').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,12);netStatus('Verbinde mit Online-Server …');net=new WebSocket(NET_URL);net.onopen=()=>{sendNet({type:'join',room:netRoom,name,fighterClass:chosen});netStatus('Verbunden · Raum '+netRoom)};net.onerror=()=>netStatus('Verbindung fehlgeschlagen. Bitte später erneut versuchen.');net.onclose=()=>{online=false;netPhase='offline';netStatus('Verbindung getrennt');document.querySelector('#ready').style.display='none';document.querySelector('#startOnline').style.display='none'};net.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.type==='joined'){netId=m.id;document.querySelector('#ready').style.display='block';netStatus('Raum '+m.room+' · Warte auf Mitspieler')}else if(m.type==='state'){netPhase=m.phase;netHost=m.hostId===netId;netPlayers.clear();for(const p of m.players){netPlayers.set(p.id,p);if(p.id===netId){if(!player){player=fighter(p.class,false);player.position.set((p.x-450)*.04,0,(p.y-300)*.04)}player.userData.kind=p.class;player.userData.hp=p.hp;player.userData.alive=p.alive;player.userData.guarding=!!p.guarding;player.visible=p.alive;player.userData.netTargetX=(p.x-450)*.04;player.userData.netTargetZ=(p.y-300)*.04;energy=p.energy;player.userData.face.set(p.facingX,0,-p.facingY)}else{let r=netRemotes.get(p.id);if(!r){r=fighter(p.class,true);netRemotes.set(p.id,r)}r.visible=p.alive;r.userData.hp=p.hp;setFighterLabel(r,p.name||p.class.toUpperCase());r.userData.guarding=!!p.guarding;r.userData.netTargetX=(p.x-450)*.04;r.userData.netTargetZ=(p.y-300)*.04;r.userData.face.set(p.facingX,0,-p.facingY);r.rotation.y=Math.atan2(p.facingX,-p.facingY)}}for(const [id,r] of netRemotes){if(!netPlayers.has(id)){scene.remove(r);netRemotes.delete(id)}}document.querySelector('#stats').innerHTML='RUNDE '+m.round+'<br>SPIELER: '+m.players.length+'<br>PHASE: '+m.phase.toUpperCase();document.querySelector('#startOnline').style.display=netHost&&m.phase==='waiting'?'block':'none';document.querySelector('#ready').textContent=netReady?'BEREIT ✓':'BEREIT';netStatus(m.players.map(p=>(p.host?'★ ':'')+p.name+(p.ready?' ✓':'')).join(' · ')+' · '+m.phase);if(m.phase==='active'&&!running){online=true;running=true;document.querySelector('#intro').style.display='none';bots=[]}if(m.phase!=='active'&&running&&online){running=false;document.querySelector('#intro').style.display='grid';netStatus('Runde beendet · bereit für die nächste Runde')}}else if(m.type==='roundStart'){online=true;running=true;bots=[];if(!player)player=fighter(chosen,false);document.querySelector('#intro').style.display='none'}else if(m.type==='roundEnd'){running=false;document.querySelector('#intro').style.display='grid';netStatus('Runde beendet · bereit machen')}else if(m.type==='jump'){const r=m.playerId===netId?player:netRemotes.get(m.playerId);if(r&&r!==player&&r.userData.alive&&r.position.y<.03){r.userData.vel.y=8.5;pulse(r.position,0x9feaff)}}else if(m.type==='combat'){const r=netRemotes.get(m.attacker);if(r){r.userData.anim=.27;if(m.action==='special')specialWave(r);else slashArc(r)}if(m.attacker===netId&&player){player.userData.anim=.27;if(m.action==='special')specialWave(player);else slashArc(player)}}else if(m.type==='hit'){const r=m.targetId===netId?player:netRemotes.get(m.targetId);if(r){r.userData.flash=.2;r.userData.hitReact=m.blocked?.12:.24;r.userData.hp=m.hp;floatingDamage(r.position,m.damage,m.blocked);pulse(r.position,m.blocked?0x75eaff:0xff7048);impactBurst(r.position,m.blocked?0x75eaff:0xff7048);const attacker=m.attackerId===netId?player:netRemotes.get(m.attackerId);if(attacker)directionalImpact(r.position,attacker.position,m.blocked?0x8beaff:0xffd49a)}}else if(m.type==='fall'){const r=m.playerId===netId?player:netRemotes.get(m.playerId);if(r)r.visible=false}else if(m.type==='error')netStatus(m.message);else if(m.type==='pong'&&netPingAt)netPing=Math.round(performance.now()-netPingAt)}}
