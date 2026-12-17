@@ -415,6 +415,8 @@ for(let i=0;i<24;i++){
  const root=new THREE.Mesh(new THREE.TubeGeometry(curve,14,.025+(i%3)*.009,5,false),wood);
  root.castShadow=true;scene.add(root);
 }
+/* Cliff materials are created before the perimeter cracks and buttresses that use them. */
+const cliffButtressMat=mat(0x515b57,.12,.92),cliffShadowMat=mat(0x303b39,.08,.98),cliffWaterMat=mat(0x718f89,.18,.34);
 /* PERIMETER BOULDER GARDENS — irregular stone groups anchor the island rim and visually merge the planted terraces with exposed geology. */
 const rimBoulderMat=mat(0x68716c,.06,.96),rimMossMat=mat(0x536d50,.02,.98),rimLichenMat=mat(0x9b9b7c,.12,.82);
 for(let group=0;group<18;group++){
@@ -643,7 +645,6 @@ for(let side of [-1,1]){
  }
 }
 /* ERODED CLIFF BUTTRESSES — continuous geological transition from the island rim into its hanging underside. */
-const cliffButtressMat=mat(0x515b57,.12,.92),cliffShadowMat=mat(0x303b39,.08,.98),cliffWaterMat=mat(0x718f89,.18,.34);
 for(let i=0;i<20;i++){
  const angle=i*Math.PI*2/20+(i%2)*.07,rad=22.15+(i%3)*.22;
  const x=Math.cos(angle)*rad,z=Math.sin(angle)*rad;
