@@ -28,7 +28,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const mount=document.querySelector('#game');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x071526);scene.fog=new THREE.FogExp2(0x071526,.018);
-const camera=new THREE.PerspectiveCamera( sixty=62, innerWidth/innerHeight,.1,180);
+const camera=new THREE.PerspectiveCamera(62, innerWidth/innerHeight,.1,180);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;mount.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0x9bdcff,0x18202d,2.1));
 const sun=new THREE.DirectionalLight(0xffe4c2,3.2);sun.position.set(-12,22,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
@@ -80,7 +80,7 @@ function finish(){if(score>=5&&Math.hypot(player.position.x,player.position.z)<2
 let dragging=false,lastX=0,lastY=0;renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointerup',()=>dragging=false);renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;camYaw-=(e.clientX-lastX)*.006;camPitch=Math.max(.12,Math.min(.75,camPitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY});
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.code==='Space'){keys.space=true;e.preventDefault()}});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.code==='Space')keys.space=false});
 document.querySelectorAll('#mobile button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
-document.querySelector('#play').addEventListener('click',()=>{started=true;document.querySelector('#start').classList.add('hidden');renderer.domElement.requestPointerLock?.()});
+document.querySelector('#play').addEventListener('click',()=>{started=true;elapsed=0;document.querySelector('#start').classList.add('hidden');renderer.domElement.requestPointerLock?.()});
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement===renderer.domElement){document.addEventListener('mousemove',lockMove)}else document.removeEventListener('mousemove',lockMove)});
 function lockMove(e){camYaw-=e.movementX*.0025;camPitch=Math.max(.12,Math.min(.75,camPitch+e.movementY*.0015))}
 const clock=new THREE.Clock();
