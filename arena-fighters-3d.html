@@ -72,7 +72,7 @@ input:focus{border-color:#d6bd8b!important;box-shadow:0 0 0 2px #d6bd8b33}
 </script>
 <script type="module">
 window.__chaos3dModuleStarted=true;
-window.__chaos3dBuild='diag-18dec26-b';
+window.__chaos3dBuild='diag-18dec26-c';
 window.__chaos3dPhase='Three.js wird von unpkg geladen';
 let THREE;
 const timedImport=(url,label)=>Promise.race([
@@ -280,13 +280,19 @@ await new Promise(resolve=>requestAnimationFrame(resolve));
 const sanctuaryLanding=new THREE.Group();sanctuaryLanding.position.set(0,0,-21.55);scene.add(sanctuaryLanding);
 const landingBase=new THREE.Mesh(new THREE.BoxGeometry(11.8,.34,4.7),rockMat);landingBase.position.y=-.67;landingBase.receiveShadow=true;landingBase.castShadow=true;sanctuaryLanding.add(landingBase);
 const landingTop=new THREE.Mesh(new THREE.BoxGeometry(11.35,.12,4.38),carved);landingTop.position.y=-.43;landingTop.receiveShadow=true;sanctuaryLanding.add(landingTop);
-window.__chaos3dPhase='Vorplatz: Steinplatten werden gesetzt';
+window.__chaos3dPhase='Vorplatz: Warte auf ersten Steinplatten-Bauabschnitt';
 await new Promise(resolve=>requestAnimationFrame(resolve));
-for(let row=0;row<3;row++)for(let col=0;col<7;col++){
- const tile=new THREE.Mesh(new THREE.BoxGeometry(1.48,.055,1.34),((row+col)%3===0)?stoneLight:warmStone);
- tile.position.set((col-3)*1.58,-.335,(row-1)*1.43);tile.receiveShadow=true;sanctuaryLanding.add(tile);
- const joint=new THREE.Mesh(new THREE.BoxGeometry(.035,.018,1.25),bronze);
- joint.position.set((col-3)*1.58+.76,-.302,(row-1)*1.43);sanctuaryLanding.add(joint);
+const landingTileGeometry=new THREE.BoxGeometry(1.48,.055,1.34);
+const landingJointGeometry=new THREE.BoxGeometry(.035,.018,1.25);
+for(let row=0;row<3;row++){
+ window.__chaos3dPhase='Vorplatz: Steinplatten Reihe '+(row+1)+'/3';
+ for(let col=0;col<7;col++){
+  const tile=new THREE.Mesh(landingTileGeometry,((row+col)%3===0)?stoneLight:warmStone);
+  tile.position.set((col-3)*1.58,-.335,(row-1)*1.43);tile.receiveShadow=true;sanctuaryLanding.add(tile);
+  const joint=new THREE.Mesh(landingJointGeometry,bronze);
+  joint.position.set((col-3)*1.58+.76,-.302,(row-1)*1.43);sanctuaryLanding.add(joint);
+ }
+ await new Promise(resolve=>requestAnimationFrame(resolve));
 }
 window.__chaos3dPhase='Vorplatz: Balustraden und Geländer';
 await new Promise(resolve=>requestAnimationFrame(resolve));
