@@ -332,6 +332,42 @@ for(let i=0;i<18;i++){
  const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(Math.cos(a)*rad,-2.8-(i%3)*.5,Math.sin(a)*rad),new THREE.Vector3(Math.cos(a)*(rad-.18),-4.1-(i%4)*.5,Math.sin(a)*(rad-.18)),new THREE.Vector3(Math.cos(a)*(rad-.42),-5.3-(i%5)*.38,Math.sin(a)*(rad-.42))]);
  const root=new THREE.Mesh(new THREE.TubeGeometry(curve,18,.035+(i%3)*.012,5,false),wood);root.castShadow=true;scene.add(root);
 }
+/* ISLAND EDGE LANDSCAPING — layered alpine ground cover and weathered terrace seams around the outer rim. */
+const edgeSoilMat=mat(0x5d6655,.02,.98),edgeGrassMat=mat(0x718365,.02,.96),edgeLichenMat=mat(0x9a9b79,.08,.82);
+for(let i=0;i<96;i++){
+ const a=i*2.399963,rad=17.8+(i%11)*.48,x=Math.cos(a)*rad,z=Math.sin(a)*rad;
+ const patch=new THREE.Mesh(new THREE.DodecahedronGeometry(.42+(i%4)*.13,1),i%5===0?edgeLichenMat:edgeSoilMat);
+ patch.position.set(x,-.34+(i%3)*.035,z);patch.scale.set(1.7,.16,1.12);patch.rotation.y=a;patch.receiveShadow=true;scene.add(patch);
+ if(i%2===0){
+  const blades=new THREE.Group();blades.position.set(x,-.22,z);blades.rotation.y=a;
+  for(let k=0;k<4;k++){
+   const h=.28+(k%3)*.12,blade=new THREE.Mesh(new THREE.ConeGeometry(.055,h,5),edgeGrassMat);
+   blade.position.set((k-1.5)*.11,h*.42,Math.sin(k*2)*.08);blade.rotation.z=(k-1.5)*-.16;blades.add(blade);
+  }
+  scene.add(blades);
+ }
+}
+// Broken flagstones make the perimeter paths feel embedded in the island's natural ground.
+for(let side of [-1,1])for(let i=0;i<13;i++){
+ const z=-14+i*2.25,x=side*(18.1+(i%3)*.42);
+ const slab=new THREE.Mesh(new THREE.BoxGeometry(1.2+(i%3)*.28,.13,.78+(i%2)*.24),i%4===0?edgeSoilMat:stoneLight);
+ slab.position.set(x,-.48,z);slab.rotation.y=side*(.12+(i%4)*.07);slab.rotation.z=(i%2?-.035:.025);slab.castShadow=true;slab.receiveShadow=true;scene.add(slab);
+ if(i%3===0){
+  const marker=new THREE.Mesh(new THREE.BoxGeometry(.12,.035,.28),bronze);
+  marker.position.set(x,-.395,z);marker.rotation.y=slab.rotation.y;scene.add(marker);
+ }
+}
+// Weathered roots spread from the cliff rim into the planted topsoil.
+for(let i=0;i<24;i++){
+ const a=i*2.399963,r=19.2+(i%4)*.42;
+ const curve=new THREE.CatmullRomCurve3([
+  new THREE.Vector3(Math.cos(a)*r,-.15,Math.sin(a)*r),
+  new THREE.Vector3(Math.cos(a)*(r-.55),-.22,Math.sin(a)*(r-.55)),
+  new THREE.Vector3(Math.cos(a)*(r-.95),-.52,Math.sin(a)*(r-.95))
+ ]);
+ const root=new THREE.Mesh(new THREE.TubeGeometry(curve,14,.025+(i%3)*.009,5,false),wood);
+ root.castShadow=true;scene.add(root);
+}
 /* SANCTUARY APPROACH — connect the combat dais, ceremonial stair and temple as one authored space. */
 const approachStone=[mat(0x9b9b8b,.1,.84),mat(0xb2ad9b,.08,.82),mat(0x858b81,.12,.88)];
 const forecourt=new THREE.Group();forecourt.position.set(0,-.58,-20.1);scene.add(forecourt);
