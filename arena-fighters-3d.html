@@ -94,12 +94,21 @@ try{
 }
 const loadInfo=document.getElementById('netInfo');
 if(loadInfo&&window.__chaosLocalStartPending){loadInfo.textContent='3D-Grafik geladen – die Arena wird aufgebaut …';loadInfo.style.color='#f1d7a8';}
-window.__chaos3dPhase='Three.js geladen; 3D-Szene wird initialisiert';
-window.__chaos3dPhase='Three.js geladen; Renderer und Szene werden erstellt';
-const mount=document.querySelector('#game'),scene=new THREE.Scene();scene.background=new THREE.Color(0x080e1b);scene.fog=new THREE.Fog(0x080e1b,28,58);
+window.__chaos3dPhase='Three.js geladen; Szene wird angelegt';
+const mount=document.querySelector('#game');
+if(!mount)throw new Error('Das Spielfeld-Element #game fehlt');
+const scene=new THREE.Scene();
+window.__chaos3dPhase='Szene angelegt; Kamera wird erstellt';
+scene.background=new THREE.Color(0x080e1b);scene.fog=new THREE.Fog(0x080e1b,28,58);
 const isMobile=matchMedia('(max-width: 700px), (pointer: coarse)').matches;
 /* Keep the image crisp on high-density phone screens; reduce draw-call count, not image resolution. */
-const camera=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,.1,100),renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',precision:'highp'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;mount.appendChild(renderer.domElement);
+const camera=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,.1,100);
+window.__chaos3dPhase='Kamera erstellt; WebGL-Renderer wird gestartet';
+let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',precision:'highp'});}catch(rendererError){const message='WebGL-Renderer konnte nicht erstellt werden: '+(rendererError&&rendererError.message||rendererError);window.__chaos3dPhase=message;const info=document.getElementById('netInfo');if(info){info.textContent='3D-Startfehler: '+message;info.style.color='#ffb6a8';}throw rendererError;}
+window.__chaos3dPhase='WebGL-Renderer erstellt; Grafikfläche wird eingerichtet';
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;mount.appendChild(renderer.domElement);
+window.__chaos3dPhase='Grafikfläche eingerichtet; Welt wird aufgebaut';
 scene.add(new THREE.HemisphereLight(0x9bcaff,0x182033,2));const sun=new THREE.DirectionalLight(0xffffff,3);sun.position.set(-8,16,9);sun.castShadow=true;sun.shadow.mapSize.set(isMobile?1024:2048,isMobile?1024:2048);sun.shadow.camera.near=1;sun.shadow.camera.far=70;sun.shadow.bias=-0.00018;scene.add(sun);const cyan=new THREE.PointLight(0x12cfff,25,30);cyan.position.set(8,5,-8);scene.add(cyan);
 const mat=(c,m=.2,r=.45)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
 // Initialize shared cliff materials immediately with the other core materials.
