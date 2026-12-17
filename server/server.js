@@ -154,7 +154,10 @@ wss.on("connection", socket => {
 setInterval(() => {
   for (const room of rooms.values()) {
     room.tick++;
-    if (room.phase === "intermission" && Date.now() >= room.intermissionAt) { room.round++; room.phase = "waiting"; room.winnerId = null; }
+    if (room.phase === "intermission" && Date.now() >= room.intermissionAt) {
+      room.round++; room.phase = "waiting"; room.winnerId = null;
+      for (const p of room.players.values()) p.ready = false;
+    }
     for (const p of room.players.values()) {
       if (room.phase !== "active" || !p.alive) { p.vx = 0; p.vy = 0; continue; }
       p.vx = p.input.x * 230 + p.knockX;
