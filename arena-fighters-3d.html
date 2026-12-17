@@ -457,6 +457,37 @@ const thresholdArch=new THREE.Mesh(new THREE.TubeGeometry(thresholdCurve,56,.24,
 const keystone=new THREE.Mesh(new THREE.OctahedronGeometry(.48,1),carved);keystone.position.set(0,5.94,-22.45);scene.add(keystone);
 const courtSigil=new THREE.Mesh(new THREE.TorusGeometry(1.15,.035,7,64),bronze);courtSigil.rotation.x=Math.PI/2;courtSigil.position.set(0,-.28,0);forecourt.add(courtSigil);
 for(let i=0;i<8;i++){const a=i*Math.PI/4,mark=new THREE.Mesh(new THREE.BoxGeometry(.34,.035,.055),carved);mark.position.set(Math.cos(a)*1.55,-.27,Math.sin(a)*1.55);mark.rotation.y=-a;forecourt.add(mark)}
+/* FORECOURT STONEWORK — readable paving borders, drainage cuts and a flush sanctuary compass inlay. */
+const courtInlayMat=new THREE.MeshStandardMaterial({color:0xb08b50,metalness:.68,roughness:.38});
+const courtJointMat=new THREE.MeshStandardMaterial({color:0x48534e,metalness:.12,roughness:.94});
+for(const side of [-1,1]){
+ const edgeBand=new THREE.Mesh(new THREE.BoxGeometry(.12,.035,4.92),courtInlayMat);
+ edgeBand.position.set(side*6.52,.145,0);forecourt.add(edgeBand);
+ const drain=new THREE.Mesh(new THREE.BoxGeometry(.16,.045,4.55),courtJointMat);
+ drain.position.set(side*6.72,.145,0);forecourt.add(drain);
+ for(let k=0;k<9;k++){
+  const grate=new THREE.Mesh(new THREE.BoxGeometry(.11,.025,.055),courtInlayMat);
+  grate.position.set(side*6.72,.174,-2.05+k*.51);forecourt.add(grate);
+ }
+ for(let end of [-1,1]){
+  const corner=new THREE.Mesh(new THREE.BoxGeometry(.46,.09,.46),approachStone[(side+end+4)%approachStone.length]);
+  corner.position.set(side*6.35,.17,end*2.18);corner.rotation.y=Math.PI/4;corner.castShadow=true;forecourt.add(corner);
+  const stud=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),courtInlayMat);
+  stud.position.set(side*6.35,.24,end*2.18);forecourt.add(stud);
+ }
+}
+// Flush compass medallion sits within the paving joints, leaving the approach fully walkable.
+const compassRing=new THREE.Mesh(new THREE.TorusGeometry(1.02,.035,8,72),courtInlayMat);
+compassRing.rotation.x=Math.PI/2;compassRing.position.set(0,.151,0);forecourt.add(compassRing);
+const compassInner=new THREE.Mesh(new THREE.TorusGeometry(.72,.018,6,64),courtInlayMat);
+compassInner.rotation.x=Math.PI/2;compassInner.position.set(0,.153,0);forecourt.add(compassInner);
+for(let n=0;n<8;n++){
+ const a=n*Math.PI/4;
+ const tick=new THREE.Mesh(new THREE.BoxGeometry(n%2===0?.34:.2,.025,.045),courtInlayMat);
+ tick.position.set(Math.cos(a)*.87,.17,Math.sin(a)*.87);tick.rotation.y=-a;forecourt.add(tick);
+}
+const compassCore=new THREE.Mesh(new THREE.OctahedronGeometry(.2,0),courtInlayMat);
+compassCore.position.set(0,.24,0);compassCore.rotation.y=Math.PI/4;forecourt.add(compassCore);
 /* SIDE PROCESSIONAL WALKS — physically connect the forecourt to both cliff chapels. */
 const pathStone=[mat(0x858b82,.12,.9),mat(0xa6a18f,.1,.86),mat(0x737d77,.08,.94)];
 for(const side of [-1,1]){
