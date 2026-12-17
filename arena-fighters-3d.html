@@ -837,7 +837,28 @@ function add(geo,m,x,y,z,parent=g){const o=new THREE.Mesh(geo,m);o.position.set(
 const torso=add(new THREE.CapsuleGeometry(.42,.58,5,10),armor,0,1.35,0);torso.scale.set(.9,1,.58);u.torso=torso;add(new THREE.SphereGeometry(.32,16,12),skin,0,2.18,0);add(new THREE.BoxGeometry(.38,.1,.07),glow,0,2.22,-.29);
 const arms=[],legs=[];for(const side of [-1,1]){const a=new THREE.Group();a.position.set(side*.48,1.72,0);g.add(a);add(new THREE.CapsuleGeometry(.14,.46,4,8),armor,0,-.28,0,a);add(new THREE.SphereGeometry(.16,10,8),dark,0,-.58,-.02,a);arms.push(a);const l=new THREE.Group();l.position.set(side*.22,.83,0);g.add(l);add(new THREE.CapsuleGeometry(.16,.42,4,8),dark,0,-.22,0,l);add(new THREE.BoxGeometry(.28,.14,.42),armor,0,-.48,-.08,l);legs.push(l)}
 u.arms=arms;u.legs=legs;
-// Layered class armor: chest crest, shoulder plates, bracers, belt and greaves.
+// Signature class equipment, parented to the animated arms.
+const weapon=new THREE.Group();weapon.position.set(0,-.55,-.08);arms[1].add(weapon);u.weapon=weapon;
+if(kind==='brawler'){
+ const fist=add(new THREE.BoxGeometry(.34,.3,.32),trim,0,-.05,-.2,weapon);
+ fist.rotation.x=-.12;
+ for(let k=0;k<3;k++)add(new THREE.SphereGeometry(.065,8,7),glow,-.105+k*.105,.075,-.36,weapon);
+ add(new THREE.BoxGeometry(.38,.09,.2),dark,0,-.23,-.16,weapon);
+}else if(kind==='scout'){
+ const grip=add(new THREE.CylinderGeometry(.035,.045,.36,8),dark,0,-.19,-.12,weapon);
+ const blade=add(new THREE.ConeGeometry(.095,.58,5),glow,0,.24,-.12,weapon);blade.rotation.x=-Math.PI/2;
+ const guard=add(new THREE.BoxGeometry(.28,.055,.08),trim,0,-.02,-.12,weapon);
+ const off=new THREE.Group();off.position.set(0,-.08,.04);arms[0].add(off);
+ add(new THREE.CylinderGeometry(.028,.04,.3,7),dark,0,-.12,-.1,off);
+ const dagger=add(new THREE.ConeGeometry(.07,.38,5),glow,0,.1,-.1,off);dagger.rotation.x=-Math.PI/2;
+}else{
+ add(new THREE.CylinderGeometry(.045,.055,.58,8),dark,0,-.18,-.1,weapon);
+ const hammer=add(new THREE.BoxGeometry(.48,.25,.23),trim,0,.18,-.1,weapon);
+ add(new THREE.BoxGeometry(.31,.31,.25),armor,0,.18,-.1,weapon);
+ const shield=add(new THREE.CylinderGeometry(.31,.31,.1,8),armor,-.12,-.5,-.22,arms[0]);shield.rotation.x=Math.PI/2;shield.scale.set(.9,1.15,1);
+ const sigil=add(new THREE.CylinderGeometry(.105,.105,.115,6),glow,-.12,-.5,-.29,arms[0]);sigil.rotation.x=Math.PI/2;
+}
+ // Layered class armor: chest crest, shoulder plates, bracers, belt and greaves.
 const trim=mat(kind==='brawler'?0xffc078:kind==='scout'?0x9cf4ff:0xd6c4ff,.38,.42);
 // Distinct forged helmets and readable faceplates for each fighter class.
 const helm=add(new THREE.SphereGeometry(.355,18,12,0,Math.PI*2,0,Math.PI*.57),armor,0,2.2,0);
