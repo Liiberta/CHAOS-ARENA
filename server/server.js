@@ -134,7 +134,7 @@ wss.on("connection", socket => {
       const cooldown = special ? stats.specialCooldown : stats.attackCooldown;
       const last = special ? player.specialAt : player.attackAt;
       if (now - last < cooldown) return;
-      if (special && player.energy < stats.specialCost) return send(socket, { type: "error", message: `Zu wenig Energie für ${stats.specialCost} Energie: Spezialfähigkeit nicht bereit.` });
+      if (special && player.energy < stats.specialCost) return send(socket, { type: "error", message: `Spezialfähigkeit benötigt ${stats.specialCost} Energie.` });
       if (special) { player.specialAt = now; player.energy = Math.max(0, player.energy - stats.specialCost); } else player.attackAt = now;
       const range = special ? stats.specialRange : stats.attackRange;
       const power = special ? stats.specialPower : stats.attackPower;
