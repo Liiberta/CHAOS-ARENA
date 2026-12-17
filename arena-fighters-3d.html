@@ -68,6 +68,8 @@ const isMobile=matchMedia('(max-width: 700px), (pointer: coarse)').matches;
 const camera=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,.1,100),renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',precision:'highp'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;mount.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0x9bcaff,0x182033,2));const sun=new THREE.DirectionalLight(0xffffff,3);sun.position.set(-8,16,9);sun.castShadow=true;sun.shadow.mapSize.set(isMobile?1024:2048,isMobile?1024:2048);sun.shadow.camera.near=1;sun.shadow.camera.far=70;sun.shadow.bias=-0.00018;scene.add(sun);const cyan=new THREE.PointLight(0x12cfff,25,30);cyan.position.set(8,5,-8);scene.add(cyan);
 const mat=(c,m=.2,r=.45)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
+// Initialize shared cliff materials immediately with the other core materials.
+const cliffButtressMat=mat(0x515b57,.12,.92),cliffShadowMat=mat(0x303b39,.08,.98),cliffWaterMat=mat(0x718f89,.18,.34);
 
 scene.background=null;scene.fog=new THREE.Fog(0xb9d7e8,42,92);
 const skyDome=new THREE.Mesh(new THREE.SphereGeometry(88,32,20),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,vertexShader:'varying vec3 vDir; void main(){vDir=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'varying vec3 vDir; void main(){float h=normalize(vDir).y;vec3 horizon=vec3(0.82,0.87,0.84);vec3 zenith=vec3(0.24,0.43,0.58);vec3 col=mix(horizon,zenith,smoothstep(-0.12,0.82,h));float haze=1.0-smoothstep(-0.05,0.3,h);col=mix(col,vec3(0.94,0.87,0.72),haze*0.22);gl_FragColor=vec4(col,1.0);}'}));skyDome.renderOrder=-1000;scene.add(skyDome);
@@ -416,7 +418,7 @@ for(let i=0;i<24;i++){
  root.castShadow=true;scene.add(root);
 }
 /* Cliff materials are created before the perimeter cracks and buttresses that use them. */
-const cliffButtressMat=mat(0x515b57,.12,.92),cliffShadowMat=mat(0x303b39,.08,.98),cliffWaterMat=mat(0x718f89,.18,.34);
+
 /* PERIMETER BOULDER GARDENS — irregular stone groups anchor the island rim and visually merge the planted terraces with exposed geology. */
 const rimBoulderMat=mat(0x68716c,.06,.96),rimMossMat=mat(0x536d50,.02,.98),rimLichenMat=mat(0x9b9b7c,.12,.82);
 for(let group=0;group<18;group++){
