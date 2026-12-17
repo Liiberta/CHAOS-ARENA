@@ -397,6 +397,44 @@ for(let side of [-1,1]){
   }
  }
 }
+/* ERODED CLIFF BUTTRESSES — continuous geological transition from the island rim into its hanging underside. */
+const cliffButtressMat=mat(0x515b57,.12,.92),cliffShadowMat=mat(0x303b39,.08,.98),cliffWaterMat=mat(0x718f89,.18,.34);
+for(let i=0;i<20;i++){
+ const angle=i*Math.PI*2/20+(i%2)*.07,rad=22.15+(i%3)*.22;
+ const x=Math.cos(angle)*rad,z=Math.sin(angle)*rad;
+ const buttress=new THREE.Group();buttress.position.set(x,-3.15-(i%4)*.24,z);buttress.rotation.y=-angle;scene.add(buttress);
+ const foot=new THREE.Mesh(new THREE.DodecahedronGeometry(1.05+(i%3)*.16,1),cliffButtressMat);
+ foot.scale.set(1.2,1.9,.72);foot.position.y=-1.05;foot.castShadow=true;foot.receiveShadow=true;buttress.add(foot);
+ for(let tier=0;tier<3;tier++){
+  const rib=new THREE.Mesh(new THREE.BoxGeometry(.52+(tier%2)*.16,1.15,.82),tier===1?rockLit:cliffShadowMat);
+  rib.position.set((tier-1)*.34,-1.45-tier*.72,.28);rib.rotation.z=(tier-1)*-.13;
+  rib.castShadow=true;rib.receiveShadow=true;buttress.add(rib);
+ }
+ const cap=new THREE.Mesh(new THREE.DodecahedronGeometry(.66,1),warmStone);
+ cap.position.set(0,.02,.08);cap.scale.set(1.4,.42,.9);cap.castShadow=true;buttress.add(cap);
+}
+// Weather-cut channels descend between the buttresses; their dark beds and thin mineral lips catch natural light.
+for(let i=0;i<12;i++){
+ const angle=i*Math.PI*2/12+.16,rad=22.42;
+ const points=[];
+ for(let j=0;j<5;j++){
+  const t=j/4,a=angle+.045*Math.sin(t*4+i);
+  points.push(new THREE.Vector3(Math.cos(a)*(rad-.08*t),-2.65-t*5.25,Math.sin(a)*(rad-.08*t)));
+ }
+ const channel=new THREE.CatmullRomCurve3(points);
+ const bed=new THREE.Mesh(new THREE.TubeGeometry(channel,32,.095,6,false),cliffShadowMat);
+ bed.castShadow=true;bed.receiveShadow=true;scene.add(bed);
+ const lip=new THREE.Mesh(new THREE.TubeGeometry(channel,32,.028,5,false),i%3===0?cliffWaterMat:rockLit);
+ lip.position.y=.045;scene.add(lip);
+}
+// Small fractured talus fans gather below the exposed strata instead of leaving a hard geometric cutoff.
+for(let i=0;i<42;i++){
+ const angle=i*2.399963,rad=21.9+(i%7)*.42,y=-7.4-(i%5)*.48;
+ const shard=new THREE.Mesh(new THREE.DodecahedronGeometry(.22+(i%4)*.095,0),i%4===0?rockMat:cliffButtressMat);
+ shard.position.set(Math.cos(angle)*rad,y,Math.sin(angle)*rad);
+ shard.scale.set(1.45,.62,.9);shard.rotation.set(i*.17,angle,i*.11);
+ shard.castShadow=true;shard.receiveShadow=true;scene.add(shard);
+}
 // A few mineral seams catch the daylight without turning the cliffs into neon scenery.
 const mineralMat=mat(0x9bafa2,.42,.48);
 for(let side of [-1,1])for(let i=0;i<5;i++){
