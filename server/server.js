@@ -113,7 +113,7 @@ wss.on("connection", socket => {
       if (room.players.size >= MAX_PLAYERS) return send(socket, { type: "error", message: "Raum ist voll." });
       const fighterClass = ["brawler", "scout", "guardian"].includes(msg.fighterClass) ? msg.fighterClass : "brawler";
       player = { id: randomUUID(), socket, room, name: String(msg.name || "Spieler").replace(/[<>]/g, "").slice(0, 18), fighterClass,
-        x: ARENA.x / 2 + (Math.random() - .5) * 80, y: ARENA.y / 2 + (Math.random() - .5) * 80, vx: 0, vy: 0, input: { x: 0, y: 0 }, facingX: 1, facingY: 0, attackAt: 0, specialAt: 0, dashAt: 0, hp: 100, alive: room.phase !== "active", energy: 100, guarding: false, score: 0, knockX: 0, knockY: 0 };
+        x: ARENA.x / 2 + (Math.random() - .5) * 80, y: ARENA.y / 2 + (Math.random() - .5) * 80, vx: 0, vy: 0, input: { x: 0, y: 0 }, facingX: 1, facingY: 0, attackAt: 0, specialAt: 0, dashAt: 0, jumpAt: 0, hp: 100, alive: room.phase !== "active", energy: 100, guarding: false, score: 0, knockX: 0, knockY: 0 };
       player.ready = false;
       room.players.set(player.id, player);
       if (!room.hostId) room.hostId = player.id;
@@ -150,6 +150,12 @@ wss.on("connection", socket => {
       player.input.x = x * scale;
       player.input.y = y * scale;
       if (length > 0.1) { player.facingX = x / length; player.facingY = y / length; }
+    } else if (msg.type === "jump") {
+      if (player.room.phase !== "active" || !player.alive || !player.room.roundPlayers.has(player.id)) return;
+      const now = Date.now();
+      if (now - player.jumpAt < 650) return;
+      player.jumpAt = now;
+      broadcast(player.room, { type: "jump", playerId: player.id });
     } else if (msg.type === "dash") {
       if (player.room.phase !== "active" || !player.alive || !player.room.roundPlayers.has(player.id)) return;
       const now = Date.now();
