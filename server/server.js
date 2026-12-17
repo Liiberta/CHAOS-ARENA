@@ -9,9 +9,9 @@ const TICK_RATE = 20;
 const MAX_PLAYERS = 4;
 const ARENA = { x: 900, y: 600, radius: 250 };
 const CLASS_STATS = {
-  brawler: { speed: 230, attackCooldown: 720, attackRange: 115, attackPower: 700, attackDamage: 22, specialCooldown: 7000, specialRange: 210, specialPower: 1050, specialDamage: 34, dashCooldown: 2200 },
-  scout: { speed: 285, attackCooldown: 420, attackRange: 105, attackPower: 470, attackDamage: 15, specialCooldown: 5000, specialRange: 145, specialPower: 780, specialDamage: 24, dashCooldown: 1550 },
-  guardian: { speed: 205, attackCooldown: 550, attackRange: 112, attackPower: 510, attackDamage: 18, specialCooldown: 6000, specialRange: 175, specialPower: 900, specialDamage: 29, dashCooldown: 2200 }
+  brawler: { speed: 230, attackCooldown: 720, attackRange: 115, attackPower: 700, attackDamage: 22, specialCooldown: 7000, specialRange: 210, specialPower: 1050, specialDamage: 34, dashCooldown: 2200, guardDrain: 34, guardResist: 0.28, guardSpeed: 300 },
+  scout: { speed: 285, attackCooldown: 420, attackRange: 105, attackPower: 470, attackDamage: 15, specialCooldown: 5000, specialRange: 145, specialPower: 780, specialDamage: 24, dashCooldown: 1550, guardDrain: 34, guardResist: 0.28, guardSpeed: 300 },
+  guardian: { speed: 205, attackCooldown: 550, attackRange: 112, attackPower: 510, attackDamage: 18, specialCooldown: 6000, specialRange: 175, specialPower: 900, specialDamage: 29, dashCooldown: 2200, guardDrain: 22, guardResist: 0.14, guardSpeed: 360 }
 };
 const statsFor = player => CLASS_STATS[player.fighterClass] || CLASS_STATS.brawler;
 const rooms = new Map();
@@ -32,7 +32,7 @@ function arenaRadius(room, now = Date.now()) {
 }
 function snapshot(room) {
   return { type: "state", room: room.code, tick: room.tick, phase: room.phase, round: room.round, remainingMs: room.phase === "active" ? Math.max(0, room.endsAt - Date.now()) : 0, radius: arenaRadius(room), winnerId: room.winnerId, hostId: room.hostId, players: [...room.players.values()].map(p => ({
-    id: p.id, name: p.name, ready: !!p.ready, host: p.id === room.hostId, x: p.x, y: p.y, vx: p.vx, vy: p.vy, class: p.fighterClass, hp: p.hp, alive: p.alive, score: p.score || 0
+    id: p.id, name: p.name, ready: !!p.ready, host: p.id === room.hostId, x: p.x, y: p.y, vx: p.vx, vy: p.vy, class: p.fighterClass, hp: p.hp, alive: p.alive, energy: p.energy, guarding: p.guarding, score: p.score || 0
   })) };
 }
 function startRound(room) {
@@ -42,7 +42,7 @@ function startRound(room) {
   room.winnerId = null;
   room.roundPlayers = new Set(room.players.keys());
   for (const p of room.players.values()) {
-    p.hp = 100; p.alive = true; p.knockX = 0; p.knockY = 0;
+    p.hp = 100; p.alive = true; p.energy = 100; p.guarding = false; p.knockX = 0; p.knockY = 0;
     p.x = ARENA.x / 2 + (Math.random() - .5) * 180;
     p.y = ARENA.y / 2 + (Math.random() - .5) * 120;
     p.input = { x: 0, y: 0 };
@@ -73,7 +73,7 @@ wss.on("connection", socket => {
       if (room.players.size >= MAX_PLAYERS) return send(socket, { type: "error", message: "Raum ist voll." });
       const fighterClass = ["brawler", "scout", "guardian"].includes(msg.fighterClass) ? msg.fighterClass : "brawler";
       player = { id: randomUUID(), socket, room, name: String(msg.name || "Spieler").replace(/[<>]/g, "").slice(0, 18), fighterClass,
-        x: ARENA.x / 2 + (Math.random() - .5) * 80, y: ARENA.y / 2 + (Math.random() - .5) * 80, vx: 0, vy: 0, input: { x: 0, y: 0 }, attackAt: 0, specialAt: 0, dashAt: 0, hp: 100, alive: room.phase !== "active", score: 0, knockX: 0, knockY: 0 };
+        x: ARENA.x / 2 + (Math.random() - .5) * 80, y: ARENA.y / 2 + (Math.random() - .5) * 80, vx: 0, vy: 0, input: { x: 0, y: 0 }, attackAt: 0, specialAt: 0, dashAt: 0, hp: 100, alive: room.phase !== "active", energy: 100, guarding: false, score: 0, knockX: 0, knockY: 0 };
       player.ready = false;
       room.players.set(player.id, player);
       if (!room.hostId) room.hostId = player.id;
@@ -98,6 +98,9 @@ wss.on("connection", socket => {
       if (room.players.size < 2) return send(socket, { type: "error", message: "Mindestens zwei Spieler werden für eine Online-Runde benötigt." });
       if ([...room.players.values()].some(p => !p.ready)) return send(socket, { type: "error", message: "Alle Spieler müssen bereit sein." });
       startRound(room);
+    } else if (msg.type === "guard") {
+      if (player.room.phase !== "active" || !player.alive || !player.room.roundPlayers.has(player.id)) return;
+      player.guarding = msg.enabled === true && player.energy > 0;
     } else if (msg.type === "input") {
       if (player.room.phase !== "active" || !player.alive || !player.room.roundPlayers.has(player.id)) return;
       const x = Number(msg.x), y = Number(msg.y);
@@ -136,8 +139,12 @@ wss.on("connection", socket => {
         const dx = target.x - player.x, dy = target.y - player.y;
         const distance = Math.hypot(dx, dy) || 1;
         if (distance > range) continue;
-        target.knockX += dx / distance * power;
-        target.knockY += dy / distance * power;
+        target.knockX += dx / distance * power * (target.guarding && target.energy > 0 ? statsFor(target).guardResist : 1);
+        target.knockY += dy / distance * power * (target.guarding && target.energy > 0 ? statsFor(target).guardResist : 1);
+        if (target.guarding && target.energy > 0) {
+          target.energy = Math.max(0, target.energy - 4);
+          if (target.energy <= 0) target.guarding = false;
+        }
         target.hp = Math.max(0, target.hp - damage);
         if (target.hp === 0) target.alive = false;
         broadcast(player.room, { type: "hit", from: player.name, attackerId: player.id, targetId: target.id, special, damage, hp: target.hp, eliminated: !target.alive });
@@ -172,8 +179,15 @@ setInterval(() => {
       for (const p of room.players.values()) p.ready = false;
     }
     for (const p of room.players.values()) {
-      if (room.phase !== "active" || !p.alive) { p.vx = 0; p.vy = 0; continue; }
-      const movementSpeed = statsFor(p).speed;
+      if (room.phase !== "active" || !p.alive) { p.vx = 0; p.vy = 0; p.guarding = false; continue; }
+      const stats = statsFor(p);
+      if (p.guarding && p.energy > 0) {
+        p.energy = Math.max(0, p.energy - stats.guardDrain / TICK_RATE);
+        if (p.energy <= 0) p.guarding = false;
+      } else {
+        p.energy = Math.min(100, p.energy + 23 / TICK_RATE);
+      }
+      const movementSpeed = p.guarding ? stats.guardSpeed : stats.speed;
       p.vx = p.input.x * movementSpeed + p.knockX;
       p.vy = p.input.y * movementSpeed + p.knockY;
       p.x += p.vx / TICK_RATE;
