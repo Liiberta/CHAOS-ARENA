@@ -62,6 +62,7 @@ input:focus{border-color:#d6bd8b!important;box-shadow:0 0 0 2px #d6bd8b33}
 })();
 </script>
 <script type="module">
+window.__chaos3dModuleStarted=true;
 let THREE;
 try{
  THREE=await import('https://unpkg.com/three@0.160.0/build/three.module.js');
@@ -1003,6 +1004,13 @@ camera.position.set(0,11,17);camera.lookAt(0,1,0);animate();addEventListener('re
 </script><script>
 (function(){
  const info=document.getElementById('netInfo');
+ window.setTimeout(function(){
+  if(window.__chaosLocalStartPending && typeof window.__chaosStartGame!=='function' && info && info.textContent.indexOf('3D-Startfehler:')!==0){
+   const phase=window.__chaos3dModuleStarted?'Die 3D-Engine wurde gestartet, wartet aber auf eine Grafikbibliothek oder Initialisierung.':'Das 3D-Modul wurde vom Browser nicht gestartet.';
+   info.textContent='3D-Diagnose: '+phase+' Bitte diese Meldung genau weitergeben.';
+   info.style.color='#ffb6a8';
+  }
+ },12000);
  function showFailure(message){if(info){info.textContent='3D-Startfehler: '+message+' — Seite bitte neu laden.';info.style.color='#ffb6a8';}}
  window.addEventListener('error',function(e){showFailure(e.message||'Grafik konnte nicht initialisiert werden');});
  window.addEventListener('unhandledrejection',function(e){showFailure(e.reason&&e.reason.message?e.reason.message:'3D-Modul konnte nicht geladen werden');});
