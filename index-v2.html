@@ -1,145 +1,101 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CHAOS ARENA – WATER VS FIRE</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080d1b">
+<title>CHAOS ARENA — WATER VS FIRE</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#080d20;color:white;font-family:Arial;text-align:center}
-h1{color:#ffd34e;text-shadow:0 0 15px orange}
-button{border:0;border-radius:12px;padding:13px;margin:5px;font-weight:bold;font-size:16px;cursor:pointer}
-#menu{padding:20px}
-#game{display:none}
-canvas{width:96%;max-width:700px;background:linear-gradient(#172b50,#101326);border:3px solid #536a9c;border-radius:15px;touch-action:none}
-.water{background:#087edb;color:white}
-.fire{background:#e94720;color:white}
-.gold{color:#ffd34e}
-.controls{margin:10px auto;max-width:500px}
-.controls button{min-width:65px;min-height:55px}
+:root{color-scheme:dark;--cyan:#39d9ff;--orange:#ff713d;--gold:#ffd36b}
+*{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:#080d1b;color:#f4f7ff;font-family:Inter,system-ui,Arial,sans-serif}
+body{min-height:100svh;display:flex;justify-content:center;align-items:center;padding:12px;overflow-x:hidden;background:radial-gradient(ellipse at 18% 15%,#123b55 0,transparent 36%),radial-gradient(ellipse at 85% 85%,#51251f 0,transparent 34%),#080d1b}
+button{font:700 15px inherit;color:white;border:1px solid #ffffff25;border-radius:12px;padding:12px 16px;background:#1a2944;cursor:pointer;touch-action:manipulation;transition:transform .12s,border-color .12s,filter .12s}
+button:active{transform:scale(.96)}button:focus-visible{outline:2px solid white;outline-offset:3px}
+#app{width:min(100%,960px);margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px}
+.brand{font-weight:1000;letter-spacing:2px;font-size:clamp(18px,4vw,27px)}.brand span{color:var(--gold)}
+.pill{background:#121d32;border:1px solid #ffffff20;border-radius:999px;padding:8px 12px;font-size:13px;color:#d9e7ff;white-space:nowrap}
+.panel{background:linear-gradient(145deg,#15233bF2,#0e1729F5);border:1px solid #ffffff20;border-radius:20px;box-shadow:0 22px 70px #0008;padding:clamp(16px,4vw,30px)}
+h1,h2,h3,p{margin-top:0}h1{font-size:clamp(27px,6vw,48px);line-height:1.04;margin-bottom:8px}h1 .waterText{color:var(--cyan)}h1 .fireText{color:var(--orange)}
+.sub{color:#aabbd4;line-height:1.5}.heroGrid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;align-items:center}
+.preview{min-height:210px;border-radius:16px;background:radial-gradient(circle at 30% 65%,#0a9acb55,transparent 34%),radial-gradient(circle at 75% 40%,#ff4e2855,transparent 32%),linear-gradient(135deg,#0b1830,#1b2036);display:grid;place-items:center;position:relative;overflow:hidden;border:1px solid #ffffff18}
+.orb{font-size:clamp(50px,10vw,90px);filter:drop-shadow(0 0 18px currentColor);animation:float 3s ease-in-out infinite}.versus{font-weight:1000;color:var(--gold);font-size:24px;margin:0 12px}@keyframes float{50%{transform:translateY(-9px)}}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.primary{background:linear-gradient(110deg,#087eaa,#1761bd);border:0}.fireBtn{background:linear-gradient(110deg,#a72c1d,#ef7130);border:0}.waterBtn{background:linear-gradient(110deg,#087ba9,#176bc5);border:0}.quiet{background:#ffffff0b}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.stat{background:#ffffff09;border:1px solid #ffffff12;border-radius:12px;padding:10px;text-align:center}.stat b{display:block;color:var(--gold);font-size:20px}.stat small{color:#9eafc9}
+.section{margin-top:16px}.section h3{font-size:13px;letter-spacing:1.5px;color:#9eafc9;text-transform:uppercase;margin-bottom:9px}
+.hidden{display:none!important}
+#gamePanel{padding:12px}.hud{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:0 2px 9px;flex-wrap:wrap}.healthWrap{flex:1;min-width:120px}.healthLabel{display:flex;justify-content:space-between;font-size:12px;color:#c9d6e9;margin-bottom:5px}.bar{height:11px;background:#050914;border-radius:99px;overflow:hidden;border:1px solid #ffffff22}.fill{height:100%;width:100%;transition:width .15s;background:linear-gradient(90deg,#16b96e,#7fffae)}.enemyFill{background:linear-gradient(90deg,#e34336,#ff9c4a)}
+canvas{display:block;width:100%;aspect-ratio:16/9;max-height:58svh;background:#0b1528;border-radius:13px;border:1px solid #ffffff20;touch-action:none}
+.gameBottom{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}.hint{font-size:12px;color:#93a6c4}
+.controls{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-top:10px}.controls button{min-height:54px;padding:8px 5px}.attack{background:linear-gradient(135deg,#6a3b9f,#a34ca8);border:0}.special{background:linear-gradient(135deg,#a46a0c,#d69b24);border:0}.dodge{background:#263b5b}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#101b30;border:1px solid #ffffff30;border-radius:12px;padding:10px 16px;box-shadow:0 8px 30px #0009;z-index:10;max-width:90%;text-align:center}
+.overlay{position:fixed;inset:0;background:#030711c9;display:grid;place-items:center;padding:18px;z-index:5}.modal{width:min(100%,430px);text-align:center}.modal h2{font-size:30px}.shopItem{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;background:#ffffff09;border:1px solid #ffffff15;border-radius:12px;margin:8px 0;text-align:left}.shopItem small{display:block;color:#9eafc9}.tag{color:var(--gold);font-weight:800}
+footer{text-align:center;color:#71829d;font-size:11px;margin:12px}
+@media(max-width:620px){body{padding:8px;align-items:flex-start}.heroGrid{grid-template-columns:1fr}.preview{min-height:125px}.preview .orb{font-size:58px}.stats{margin:10px 0}.controls{grid-template-columns:repeat(4,1fr)}.controls button{font-size:12px;min-height:58px}#gamePanel{padding:8px}canvas{max-height:50svh}.brand{letter-spacing:1px}}
 </style>
 </head>
 <body>
-<div id="menu">
-<h1>⚔️ CHAOS ARENA ⚔️</h1>
-<h2>WATER VS FIRE</h2>
-<p>Wähle deinen Kämpfer!</p>
-<button class="water" onclick="start('water')">💧 WASSER</button>
-<button class="fire" onclick="start('fire')">🔥 FEUER</button>
-<p class="gold">Gold: <span id="gold">0</span> | Level: <span id="level">1</span></p>
-<button onclick="shop()">🛒 SHOP – 30 GOLD</button>
-<p id="shopinfo"></p>
+<div id="app">
+<header><div class="brand">CHAOS <span>ARENA</span></div><div class="pill">WATER <span style="color:var(--cyan)">●</span> VS FIRE <span style="color:var(--orange)">●</span></div></header>
+<main id="menu" class="panel">
+<div class="heroGrid"><div><p class="tag">ELEMENTAL CHAMPIONSHIP</p><h1>Wähle deine<br><span class="waterText">Seite.</span></h1><p class="sub">Zwei Elemente. Eine Arena. Kämpfe dich durch immer stärkere Rivalen, sammle Gold und baue deinen Champion aus.</p>
+<div class="row"><button class="waterBtn" onclick="choose('water')">💧 WASSER SPIELEN</button><button class="fireBtn" onclick="choose('fire')">🔥 FEUER SPIELEN</button></div></div>
+<div class="preview"><span class="orb" style="color:#38d9ff">💧</span><span class="versus">VS</span><span class="orb" style="color:#ff713d;animation-delay:.4s">🔥</span></div></div>
+<div class="stats"><div class="stat"><b id="goldStat">0</b><small>GOLD</small></div><div class="stat"><b id="levelStat">1</b><small>LEVEL</small></div><div class="stat"><b id="winsStat">0</b><small>SIEGE</small></div></div>
+<div class="section"><h3>Dein nächstes Ziel</h3><p class="sub" id="goalText">Besiege deinen ersten Rivalen und verdiene Gold.</p><div class="row"><button class="quiet" onclick="openShop()">🛒 Champion-Shop</button><button class="quiet" onclick="showHelp()">⌨️ Steuerung & Hilfe</button><button class="quiet" onclick="resetAsk()">↻ Fortschritt zurücksetzen</button></div></div>
+</main>
+<section id="gamePanel" class="panel hidden">
+<div class="hud"><div class="healthWrap"><div class="healthLabel"><b id="playerLabel">DU</b><span id="playerHpText">100 / 100</span></div><div class="bar"><div id="playerBar" class="fill"></div></div></div><div class="pill" id="roundLabel">RUNDE 1</div><div class="healthWrap"><div class="healthLabel"><b id="enemyLabel">RIVALE</b><span id="enemyHpText">100 / 100</span></div><div class="bar"><div id="enemyBar" class="fill enemyFill"></div></div></div></div>
+<canvas id="arena" width="960" height="540" aria-label="Kampfarena"></canvas>
+<div class="gameBottom"><span class="pill" id="abilityText">SPEZIAL bereit</span><span class="hint">Tastatur: A/D oder ←/→ · Leertaste Angriff · Shift Ausweichen · E Spezial</span><button class="quiet" onclick="pauseGame()">Ⅱ Pause</button></div>
+<div class="controls"><button class="dodge" onpointerdown="holdMove(-1)" onpointerup="releaseMove()" onpointerleave="releaseMove()">◀ LINKS</button><button class="attack" onclick="attack()">⚔ ANGRIFF</button><button class="special" onclick="special()">✦ SPEZIAL</button><button class="dodge" onpointerdown="holdMove(1)" onpointerup="releaseMove()" onpointerleave="releaseMove()">RECHTS ▶</button></div>
+<div class="row" style="margin-top:8px"><button class="quiet" onclick="dodge()">↯ AUSWEICHEN</button><button class="quiet" onclick="backToMenu()">🏠 MENÜ</button></div>
+</section>
+<footer>CHAOS ARENA · Ein Fan-Spiel-Prototyp · Fortschritt wird lokal auf diesem Gerät gespeichert</footer>
 </div>
-<div id="game">
-<h2 id="heroName"></h2>
-<p>❤️ Leben: <span id="hp">100</span> | Gegner: <span id="ehp">100</span></p>
-<canvas id="arena" width="700" height="390"></canvas>
-<div class="controls">
-<button onclick="move(-1)">⬅️</button>
-<button onclick="attack()">⚔️ ANGRIFF</button>
-<button onclick="move(1)">➡️</button>
-<button onclick="special()">💥 SPEZIAL</button>
-<button onclick="back()">🏠 MENÜ</button>
-</div>
-</div>
+<div id="modal" class="overlay hidden"><div class="panel modal" id="modalContent"></div></div><div id="toast" class="hidden"></div>
 <script>
-const c=document.getElementById('arena');
-const ctx=c.getContext('2d');
-let hero='water',x=130,y=285,enemyX=550;
-let hp=100,ehp=100,busy=false;
-let gold=Number(localStorage.gold||0);
-let level=Number(localStorage.level||1);
-let specialReady=true;
-
-function update(){
- document.getElementById('gold').textContent=gold;
- document.getElementById('level').textContent=level;
-}
-function start(type){
- hero=type;x=130;enemyX=550;hp=100;ehp=100;
- busy=false;specialReady=true;
- document.getElementById('menu').style.display='none';
- document.getElementById('game').style.display='block';
- document.getElementById('heroName').textContent=
- hero==='water'?'💧 WASSER-KÄMPFER':'🔥 FEUER-KÄMPFER';
- draw();stats();
-}
-function draw(){
- ctx.clearRect(0,0,700,390);
- ctx.fillStyle='#25395c';ctx.fillRect(0,320,700,70);
- ctx.fillStyle='#405d82';
- for(let i=0;i<700;i+=70)ctx.fillRect(i,320,35,5);
- ctx.font='55px Arial';
- ctx.fillText(hero==='water'?'💧':'🔥',x-25,y);
- ctx.fillText(hero==='water'?'🔥':'💧',enemyX-25,y);
- ctx.fillStyle='white';ctx.font='16px Arial';
- ctx.fillText('DU',x-15,y+35);
- ctx.fillText('GEGNER',enemyX-35,y+35);
- ctx.fillStyle='#222';
- ctx.fillRect(35,25,180,15);
- ctx.fillRect(485,25,180,15);
- ctx.fillStyle='#21df79';
- ctx.fillRect(35,25,180*hp/100,15);
- ctx.fillStyle='#ff493e';
- ctx.fillRect(485,25,180*ehp/100,15);
-}
-function stats(){
- document.getElementById('hp').textContent=hp;
- document.getElementById('ehp').textContent=ehp;
-}
-function move(d){
- if(busy)return;
- x=Math.max(40,Math.min(660,x+d*30));
- draw();
-}
-function attack(){
- if(busy)return;
- if(Math.abs(x-enemyX)>100){
- alert('Du bist zu weit weg!');
- return;
- }
- ehp=Math.max(0,ehp-15);
- stats();draw();check();
-}
-function special(){
- if(busy||!specialReady)return;
- specialReady=false;
- ehp=Math.max(0,ehp-30);
- stats();draw();check();
- setTimeout(()=>specialReady=true,3000);
-}
-function check(){
- if(ehp<=0){
- busy=true;
- gold+=20;level++;
- localStorage.gold=gold;
- localStorage.level=level;
- update();
- setTimeout(()=>{
- alert('SIEG! 🏆 Du bekommst 20 Gold!');
- back();
- },100);
- }
-}
-function shop(){
- if(gold>=30){
- gold-=30;
- localStorage.gold=gold;
- update();
- document.getElementById('shopinfo').textContent=
- '✨ Neuer Skin gekauft!';
- }else{
- document.getElementById('shopinfo').textContent=
- 'Du brauchst noch '+(30-gold)+' Gold!';
- }
-}
-function back(){
- document.getElementById('game').style.display='none';
- document.getElementById('menu').style.display='block';
- update();
-}
-update();
+(()=> {
+const $=id=>document.getElementById(id);
+const saved=(()=>{try{return JSON.parse(localStorage.getItem('chaosArenaSave')||'{}')}catch(e){return {}}})();
+const data={gold:Math.max(0,saved.gold||0),level:Math.max(1,saved.level||1),wins:Math.max(0,saved.wins||0),skin:saved.skin||'default',owned:saved.owned||['default'],element:saved.element||'water'};
+const skins=[{id:'default',name:'Ursprung',price:0,desc:'Der klassische Champion'},{id:'storm',name:'Sturmgeist',price:80,desc:'Ein elektrischer Look'},{id:'magma',name:'Magma-Kern',price:120,desc:'Glühende Kampfenergie'},{id:'royal',name:'Königskrone',price:200,desc:'Für echte Arenasieger'}];
+let running=false,paused=false,raf=0,last=0,keys={},particles=[],floating=[],round=1;
+let p={x:230,y:0,vx:0,vy:0,hp:100,max:100,face:1,attack:0,invuln:0,energy:100,stun:0};
+let e={x:730,y:0,vx:0,vy:0,hp:100,max:100,face:-1,attack:0,invuln:0,stun:0,think:0};
+let arena=$('arena'),ctx=arena.getContext('2d'),moveDir=0,toastTimer;
+const floor=444;
+function save(){try{localStorage.setItem('chaosArenaSave',JSON.stringify(data))}catch(e){}updateMenu()}
+function updateMenu(){$('goldStat').textContent=data.gold;$('levelStat').textContent=data.level;$('winsStat').textContent=data.wins;$('goalText').textContent='Nächstes Ziel: '+(data.wins<3?'3 Siege erreichen.':data.wins<10?'10 Siege erreichen.':'Werde zur Legende der Arena!')}
+function notify(t){$('toast').textContent=t;$('toast').classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),1900)}
+function choose(type){data.element=type;save();round=1;startFight()}
+function startFight(){ $('menu').classList.add('hidden');$('gamePanel').classList.remove('hidden');running=true;paused=false;particles=[];floating=[];p={x:235,y:floor,vx:0,vy:0,hp:100,max:100,face:1,attack:0,invuln:0,energy:100,stun:0};let enemyMax=90+Math.min(110,(data.level-1)*9+(round-1)*12);e={x:725,y:floor,vx:0,vy:0,hp:enemyMax,max:enemyMax,face:-1,attack:0,invuln:0,stun:0,think:.5};$('playerLabel').textContent=data.element==='water'?'WASSER-CHAMPION':'FEUER-CHAMPION';$('enemyLabel').textContent=data.element==='water'?'FEUER-RIVALE':'WASSER-RIVALE';$('roundLabel').textContent='RUNDE '+round;updateHud();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+function updateHud(){$('playerHpText').textContent=Math.ceil(p.hp)+' / '+p.max;$('enemyHpText').textContent=Math.ceil(e.hp)+' / '+e.max;$('playerBar').style.width=(100*p.hp/p.max)+'%';$('enemyBar').style.width=(100*e.hp/e.max)+'%';$('abilityText').textContent='SPEZIAL '+(p.energy>=100?'BEREIT':Math.floor(p.energy)+'%')}
+function loop(t){if(!running)return;let dt=Math.min(.033,(t-last)/1000||.016);last=t;if(!paused){step(dt);draw();}raf=requestAnimationFrame(loop)}
+function step(dt){const gravity=1450;let dir=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0);if(moveDir)dir=moveDir;if(!p.stun){p.vx=dir*270;if(dir)p.face=dir;}p.x+=p.vx*dt;p.x=Math.max(65,Math.min(895,p.x));p.y+=p.vy*dt;p.vy+=gravity*dt;if(p.y>floor){p.y=floor;p.vy=0}p.attack=Math.max(0,p.attack-dt);p.invuln=Math.max(0,p.invuln-dt);p.stun=Math.max(0,p.stun-dt);p.energy=Math.min(100,p.energy+dt*5);
+e.face=p.x<e.x?-1:1;e.think-=dt;if(e.think<=0&&!e.stun){let distance=Math.abs(p.x-e.x);if(distance>100){e.vx=Math.sign(p.x-e.x)*(105+Math.min(60,data.level*3));}else{e.vx=0;if(Math.random()<.78)enemyAttack()}e.think=.35+Math.random()*.4}e.x+=e.vx*dt;e.x=Math.max(65,Math.min(895,e.x));e.attack=Math.max(0,e.attack-dt);e.invuln=Math.max(0,e.invuln-dt);e.stun=Math.max(0,e.stun-dt);
+if(e.attack>.13&&e.attack<.22&&Math.abs(p.x-e.x)<112&&p.invuln<=0){damagePlayer(8+Math.min(10,data.level),e.face)}particles=particles.filter(a=>{a.x+=a.vx*dt;a.y+=a.vy*dt;a.vy+=240*dt;a.life-=dt;return a.life>0});floating=floating.filter(a=>{a.y-=35*dt;a.life-=dt;return a.life>0});updateHud();if(p.hp<=0)endFight(false);if(e.hp<=0)endFight(true)}
+function enemyAttack(){if(Math.abs(p.x-e.x)<125&&e.attack<=0){e.attack=.35;}}
+function damagePlayer(n,dir){if(p.invuln>0)return;p.hp=Math.max(0,p.hp-n);p.invuln=.65;p.stun=.16;p.vx=dir*240;burst(p.x,p.y-55,'#ff765f',10);floatText(p.x,p.y-90,'-'+n,'#ff8b79');}
+function damageEnemy(n){if(e.invuln>0)return;e.hp=Math.max(0,e.hp-n);e.invuln=.16;e.stun=.13;e.vx=p.face*190;burst(e.x,e.y-55,data.element==='water'?'#43dfff':'#ff793d',13);floatText(e.x,e.y-90,'-'+n,'#ffe08a');p.energy=Math.min(100,p.energy+13)}
+function attack(){if(!running||paused||p.attack>0||p.stun>0)return;p.attack=.32;let dist=Math.abs(p.x-e.x);if(dist<130&&Math.abs(p.y-e.y)<80&&p.face===(e.x>p.x?1:-1))damageEnemy(13+Math.floor(data.level/4));else notify('Zu weit weg – rücke näher heran!')}
+function special(){if(!running||paused||p.energy<100){notify('Spezial benötigt 100% Energie.');return}p.energy=0;p.attack=.5;let range=Math.abs(p.x-e.x);if(range<245){damageEnemy(34+Math.floor(data.level/3));burst(e.x,e.y-45,data.element==='water'?'#75eaff':'#ffb34e',28);floatText(e.x,e.y-130,'ELEMENTARKRAFT!','#ffe28c')}else notify('Spezial verfehlt – Gegner ist zu weit weg.');updateHud()}
+function dodge(){if(!running||paused)return;p.invuln=.42;p.vx=p.face*440;p.x=Math.max(65,Math.min(895,p.x+p.face*115));burst(p.x,p.y-25,'#d7e9ff',7)}
+function holdMove(d){moveDir=d}function releaseMove(){moveDir=0}
+function endFight(win){if(!running)return;running=false;cancelAnimationFrame(raf);if(win){let reward=20+round*8+Math.floor(data.level/2);data.gold+=reward;data.wins++;data.level=1+Math.floor(data.wins/3);save();showModal('SIEG! 🏆','Du hast die Runde gewonnen!<p class="tag">+'+reward+' GOLD</p><p class="sub">Dein nächster Rivale wird stärker. Bleib in Bewegung und nutze dein Ausweichen.</p>',round<3?'NÄCHSTE RUNDE':'ZURÜCK ZUR ARENA',()=>{if(round<3){round++;startFight()}else backToMenu()});}else{showModal('KNAPP VERLOREN','Dein Rivale war diesmal stärker. Jeder Kampf bringt Erfahrung – passe dein Timing an.', 'NOCH EINMAL',()=>startFight());}}
+function draw(){let w=arena.width,h=arena.height;ctx.clearRect(0,0,w,h);let g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#142746');g.addColorStop(1,'#101427');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);for(let i=0;i<8;i++){ctx.fillStyle=i%2?'#ffffff08':'#61dfff0a';ctx.beginPath();ctx.arc(80+i*120,100+(i%3)*45,24+i%3*8,0,Math.PI*2);ctx.fill()}ctx.fillStyle='#253a5a';ctx.fillRect(0,floor+8,w,h-floor);ctx.fillStyle='#486383';ctx.fillRect(0,floor+8,w,5);for(let i=0;i<w;i+=80){ctx.fillStyle='#ffffff12';ctx.fillRect(i,floor+22,38,5)}drawFighter(e,false);drawFighter(p,true);for(const a of particles){ctx.globalAlpha=Math.max(0,a.life*2);ctx.fillStyle=a.color;ctx.beginPath();ctx.arc(a.x,a.y,a.size,0,7);ctx.fill()}ctx.globalAlpha=1;for(const a of floating){ctx.globalAlpha=Math.min(1,a.life*2);ctx.fillStyle=a.color;ctx.font='bold 22px system-ui';ctx.textAlign='center';ctx.fillText(a.text,a.x,a.y)}ctx.globalAlpha=1;ctx.textAlign='left';}
+function drawFighter(o,player){ctx.save();ctx.translate(o.x,o.y);if(o.face<0)ctx.scale(-1,1);if(o.invuln>0&&Math.floor(o.invuln*18)%2)ctx.globalAlpha=.35;let main=player?(data.element==='water'?'#25bde8':'#f05a2d'):(data.element==='water'?'#f05a2d':'#25bde8');let glow=player?(data.element==='water'?'#8cf2ff':'#ffc078'):(data.element==='water'?'#ffc078':'#8cf2ff');ctx.shadowColor=glow;ctx.shadowBlur=18;ctx.fillStyle=main;ctx.beginPath();ctx.roundRect(-22,-86,44,58,15);ctx.fill();ctx.beginPath();ctx.arc(0,-103,19,0,7);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#101a2d';ctx.fillRect(5,-109,12,5);ctx.strokeStyle=glow;ctx.lineWidth=9;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-12,-34);ctx.lineTo(-18,-5);ctx.moveTo(12,-34);ctx.lineTo(20,-5);ctx.stroke();ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-17,-75);ctx.lineTo(-34,-52);ctx.moveTo(17,-75);ctx.lineTo(30+(o.attack>0?32:0),-57);ctx.stroke();ctx.restore();ctx.globalAlpha=1}
+function burst(x,y,color,n){for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,s=45+Math.random()*230;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,size:2+Math.random()*4,life:.35+Math.random()*.45,color})}}
+function floatText(x,y,text,color){floating.push({x,y,text,color,life:1})}
+function pauseGame(){if(!running)return;paused=!paused;showModal(paused?'PAUSE':'WEITER',paused?'Atme kurz durch. Dein Kampf wartet.':'Zurück in die Arena.','WEITER',()=>{paused=false;hideModal()});}
+function showModal(title,body,button,action){$('modalContent').innerHTML='<h2>'+title+'</h2><div class="sub">'+body+'</div><button class="primary" id="modalAction" style="width:100%;margin-top:12px">'+button+'</button>'; $('modal').classList.remove('hidden');$('modalAction').onclick=()=>{hideModal();action&&action()}}
+function hideModal(){$('modal').classList.add('hidden')}
+function backToMenu(){running=false;paused=false;cancelAnimationFrame(raf);hideModal();$('gamePanel').classList.add('hidden');$('menu').classList.remove('hidden');save()}
+function openShop(){let html='<h2>Champion-Shop</h2><p class="sub">Gold: <b class="tag">'+data.gold+'</b> · Kosmetische Looks – kein Kampfvorteil.</p>';for(const s of skins){let own=data.owned.includes(s.id);html+='<div class="shopItem"><div><b>'+s.name+'</b><small>'+s.desc+'</small></div><button data-skin="'+s.id+'">'+(data.skin===s.id?'AUSGERÜSTET':own?'AUSRÜSTEN':s.price+' GOLD')+'</button></div>'}html+='<button class="quiet" id="closeShop" style="width:100%;margin-top:8px">SCHLIESSEN</button>';$('modalContent').innerHTML=html;$('modal').classList.remove('hidden');$('modalContent').querySelectorAll('[data-skin]').forEach(b=>b.onclick=()=>{let s=skins.find(x=>x.id===b.dataset.skin);if(data.owned.includes(s.id)){data.skin=s.id;save();openShop()}else if(data.gold>=s.price){data.gold-=s.price;data.owned.push(s.id);data.skin=s.id;save();notify('Skin freigeschaltet!');openShop()}else notify('Dir fehlen '+(s.price-data.gold)+' Gold.')});$('closeShop').onclick=hideModal}
+function showHelp(){showModal('STEUERUNG','<b>Bewegen:</b> A/D oder Pfeiltasten bzw. Bildschirmtasten.<br><b>Angriff:</b> Leertaste oder Angriffstaste.<br><b>Ausweichen:</b> Shift oder Ausweichen-Taste – macht dich kurz unverwundbar.<br><b>Spezial:</b> E oder Spezialtaste – lädt sich durch Treffer und Zeit auf.','LOS GEHT’S',hideModal)}
+function resetAsk(){showModal('FORTSCHRITT LÖSCHEN?','Gold, Siege, Level und freigeschaltete Skins werden auf diesem Gerät zurückgesetzt.','ZURÜCKSETZEN',()=>{localStorage.removeItem('chaosArenaSave');location.reload()})}
+window.choose=choose;window.openShop=openShop;window.showHelp=showHelp;window.resetAsk=resetAsk;window.attack=attack;window.special=special;window.dodge=dodge;window.holdMove=holdMove;window.releaseMove=releaseMove;window.pauseGame=pauseGame;window.backToMenu=backToMenu;
+window.addEventListener('keydown',ev=>{let k=ev.key.toLowerCase();if([' ','arrowleft','arrowright','arrowup','arrowdown'].includes(k))ev.preventDefault();keys[k]=true;if(k===' '||k==='j')attack();if(k==='e'||k==='k')special();if(k==='shift')dodge();if(k==='escape'&&running)pauseGame()});window.addEventListener('keyup',ev=>{keys[ev.key.toLowerCase()]=false});window.addEventListener('blur',()=>{keys={};moveDir=0});updateMenu();
+})();
 </script>
-</body>
-</html>
-
+</body></html>
