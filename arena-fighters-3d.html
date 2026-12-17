@@ -401,6 +401,41 @@ for(let i=0;i<22;i++){
   leaf.position.set((frond-2)*.12,h*.43,Math.sin(frond*1.4)*.11);leaf.rotation.z=(frond-2)*-.2;fern.add(leaf);
  }
 }
+/* SANCTUARY COURTYARD DRESSING — architectural micro-detail that ties the temple forecourt into the cliff garden. */
+const courtBronzeMat=mat(0x9b8051,.72,.34),courtStoneMat=mat(0x8d8a7b,.08,.92),courtDarkMat=mat(0x515b58,.12,.9);
+for(let side of [-1,1]){
+ // Low balustrades and carved square posts frame the approach without narrowing the combat platform.
+ for(let i=0;i<7;i++){
+  const z=-18+i*1.35,x=side*(5.2+(i%2)*.12);
+  const post=new THREE.Mesh(new THREE.BoxGeometry(.38,.9,.38),courtStoneMat);
+  post.position.set(x,-.1,z);post.castShadow=true;post.receiveShadow=true;scene.add(post);
+  const cap=new THREE.Mesh(new THREE.BoxGeometry(.54,.13,.54),courtBronzeMat);
+  cap.position.set(x,.42,z);cap.castShadow=true;scene.add(cap);
+  if(i<6){
+   const rail=new THREE.Mesh(new THREE.BoxGeometry(.2,.2,1.28),courtStoneMat);
+   rail.position.set(side*5.2,.12,z+.67);rail.castShadow=true;scene.add(rail);
+  }
+ }
+ // Recessed wall panels with restrained bronze inlays on the sanctuary's flanking wings.
+ for(let i=0;i<3;i++){
+  const panel=new THREE.Mesh(new THREE.BoxGeometry(.12,1.65,1.12),courtDarkMat);
+  panel.position.set(side*(10.7+i*.22),.6,-23+i*2.35);panel.rotation.y=side*.08;scene.add(panel);
+  const inset=new THREE.Mesh(new THREE.BoxGeometry(.045,1.18,.72),courtBronzeMat);
+  inset.position.set(side*(10.61+i*.22),.62,-23+i*2.35);inset.rotation.y=side*.08;scene.add(inset);
+  const sill=new THREE.Mesh(new THREE.BoxGeometry(.48,.16,1.35),courtStoneMat);
+  sill.position.set(side*(10.65+i*.22),-.28,-23+i*2.35);sill.castShadow=true;scene.add(sill);
+ }
+}
+// Paired weathered braziers add warm focal points at the sanctuary threshold.
+for(let side of [-1,1]){
+ const x=side*4.25,z=-20.8;
+ const plinth=new THREE.Mesh(new THREE.BoxGeometry(.72,.58,.72),courtStoneMat);plinth.position.set(x,.08,z);plinth.castShadow=true;scene.add(plinth);
+ const stem=new THREE.Mesh(new THREE.CylinderGeometry(.16,.23,.72,8),courtBronzeMat);stem.position.set(x,.72,z);stem.castShadow=true;scene.add(stem);
+ const bowl=new THREE.Mesh(new THREE.CylinderGeometry(.38,.22,.24,10),courtBronzeMat);bowl.position.set(x,1.2,z);scene.add(bowl);
+ const flame=new THREE.Mesh(new THREE.ConeGeometry(.17,.58,7),new THREE.MeshBasicMaterial({color:0xffc77c,transparent:true,opacity:.84}));
+ flame.position.set(x,1.57,z);scene.add(flame);
+ const glow=new THREE.PointLight(0xffb76b,.8,5);glow.position.set(x,1.65,z);scene.add(glow);
+}
 /* SANCTUARY APPROACH — connect the combat dais, ceremonial stair and temple as one authored space. */
 const approachStone=[mat(0x9b9b8b,.1,.84),mat(0xb2ad9b,.08,.82),mat(0x858b81,.12,.88)];
 const forecourt=new THREE.Group();forecourt.position.set(0,-.58,-20.1);scene.add(forecourt);
