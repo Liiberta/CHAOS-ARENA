@@ -1,15 +1,14 @@
-
 <!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CHAOS ARENA – WATER VS FIRE</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#080d20;color:white;font-family:Arial;text-align:center}
 h1{color:#ffd34e;text-shadow:0 0 15px orange}
-button{border:0;border-radius:12px;padding:13px 18px;margin:5px;font-weight:bold;font-size:16px;cursor:pointer}
+button{border:0;border-radius:12px;padding:13px;margin:5px;font-weight:bold;font-size:16px;cursor:pointer}
 #menu{padding:20px}
 #game{display:none}
 canvas{width:96%;max-width:700px;background:linear-gradient(#172b50,#101326);border:3px solid #536a9c;border-radius:15px;touch-action:none}
@@ -18,7 +17,6 @@ canvas{width:96%;max-width:700px;background:linear-gradient(#172b50,#101326);bor
 .gold{color:#ffd34e}
 .controls{margin:10px auto;max-width:500px}
 .controls button{min-width:65px;min-height:55px}
-#stats{padding:10px}
 </style>
 </head>
 <body>
@@ -29,12 +27,12 @@ canvas{width:96%;max-width:700px;background:linear-gradient(#172b50,#101326);bor
 <button class="water" onclick="start('water')">💧 WASSER</button>
 <button class="fire" onclick="start('fire')">🔥 FEUER</button>
 <p class="gold">Gold: <span id="gold">0</span> | Level: <span id="level">1</span></p>
-<button onclick="shop()">🛒 SHOP</button>
+<button onclick="shop()">🛒 SHOP – 30 GOLD</button>
 <p id="shopinfo"></p>
 </div>
 <div id="game">
-<h2 id="heroName">CHAOS ARENA</h2>
-<div id="stats">❤️ Leben: <span id="hp">100</span> | Gegner: <span id="ehp">100</span></div>
+<h2 id="heroName"></h2>
+<p>❤️ Leben: <span id="hp">100</span> | Gegner: <span id="ehp">100</span></p>
 <canvas id="arena" width="700" height="390"></canvas>
 <div class="controls">
 <button onclick="move(-1)">⬅️</button>
@@ -43,50 +41,105 @@ canvas{width:96%;max-width:700px;background:linear-gradient(#172b50,#101326);bor
 <button onclick="special()">💥 SPEZIAL</button>
 <button onclick="back()">🏠 MENÜ</button>
 </div>
-<p>Bewege dich und besiege deinen Gegner!</p>
 </div>
 <script>
-const c=document.getElementById('arena'),ctx=c.getContext('2d');
-let hero='water',x=130,y=285,enemyX=550,hp=100,ehp=100,gold=Number(localStorage.gold||0),level=Number(localStorage.level||1),busy=false;
-function update(){document.getElementById('gold').textContent=gold;document.getElementById('level').textContent=level}
+const c=document.getElementById('arena');
+const ctx=c.getContext('2d');
+let hero='water',x=130,y=285,enemyX=550;
+let hp=100,ehp=100,busy=false;
+let gold=Number(localStorage.gold||0);
+let level=Number(localStorage.level||1);
+let specialReady=true;
+
+function update(){
+ document.getElementById('gold').textContent=gold;
+ document.getElementById('level').textContent=level;
+}
 function start(type){
- hero=type;x=130;enemyX=550;hp=100;ehp=100;busy=false;
+ hero=type;x=130;enemyX=550;hp=100;ehp=100;
+ busy=false;specialReady=true;
  document.getElementById('menu').style.display='none';
  document.getElementById('game').style.display='block';
- document.getElementById('heroName').textContent=hero==='water'?'💧 WASSER-KÄMPFER':'🔥 FEUER-KÄMPFER';
+ document.getElementById('heroName').textContent=
+ hero==='water'?'💧 WASSER-KÄMPFER':'🔥 FEUER-KÄMPFER';
  draw();stats();
 }
 function draw(){
  ctx.clearRect(0,0,700,390);
  ctx.fillStyle='#25395c';ctx.fillRect(0,320,700,70);
- ctx.fillStyle='#405d82';for(let i=0;i<700;i+=70)ctx.fillRect(i,320,35,5);
- ctx.font='55px Arial';ctx.fillText(hero==='water'?'💧':'🔥',x-25,y);
+ ctx.fillStyle='#405d82';
+ for(let i=0;i<700;i+=70)ctx.fillRect(i,320,35,5);
+ ctx.font='55px Arial';
+ ctx.fillText(hero==='water'?'💧':'🔥',x-25,y);
  ctx.fillText(hero==='water'?'🔥':'💧',enemyX-25,y);
- ctx.fillStyle='white';ctx.font='16px Arial';ctx.fillText('DU',x-15,y+35);ctx.fillText('GEGNER',enemyX-35,y+35);
- ctx.fillStyle='#222';ctx.fillRect(35,25,180,15);ctx.fillRect(485,25,180,15);
- ctx.fillStyle='#21df79';ctx.fillRect(35,25,180*hp/100,15);
- ctx.fillStyle='#ff493e';ctx.fillRect(485,25,180*ehp/100,15);
+ ctx.fillStyle='white';ctx.font='16px Arial';
+ ctx.fillText('DU',x-15,y+35);
+ ctx.fillText('GEGNER',enemyX-35,y+35);
+ ctx.fillStyle='#222';
+ ctx.fillRect(35,25,180,15);
+ ctx.fillRect(485,25,180,15);
+ ctx.fillStyle='#21df79';
+ ctx.fillRect(35,25,180*hp/100,15);
+ ctx.fillStyle='#ff493e';
+ ctx.fillRect(485,25,180*ehp/100,15);
 }
-function stats(){document.getElementById('hp').textContent=hp;document.getElementById('ehp').textContent=ehp}
-function move(d){if(busy)return;x=Math.max(40,Math.min(660,x+d*30));draw()}
+function stats(){
+ document.getElementById('hp').textContent=hp;
+ document.getElementById('ehp').textContent=ehp;
+}
+function move(d){
+ if(busy)return;
+ x=Math.max(40,Math.min(660,x+d*30));
+ draw();
+}
 function attack(){
  if(busy)return;
- if(Math.abs(x-enemyX)>100){alert('Du bist zu weit weg!');return}
- ehp=Math.max(0,ehp-15);stats();draw();check();
+ if(Math.abs(x-enemyX)>100){
+ alert('Du bist zu weit weg!');
+ return;
+ }
+ ehp=Math.max(0,ehp-15);
+ stats();draw();check();
 }
 function special(){
- if(busy)return;
- ehp=Math.max(0,ehp-30);stats();draw();check();
+ if(busy||!specialReady)return;
+ specialReady=false;
+ ehp=Math.max(0,ehp-30);
+ stats();draw();check();
+ setTimeout(()=>specialReady=true,3000);
 }
 function check(){
- if(ehp<=0){busy=true;gold+=20;level++;localStorage.gold=gold;localStorage.level=level;update();setTimeout(()=>{alert('SIEG! +20 Gold 🏆');back()},100)}
+ if(ehp<=0){
+ busy=true;
+ gold+=20;level++;
+ localStorage.gold=gold;
+ localStorage.level=level;
+ update();
+ setTimeout(()=>{
+ alert('SIEG! 🏆 Du bekommst 20 Gold!');
+ back();
+ },100);
+ }
 }
 function shop(){
- if(gold>=30){gold-=30;localStorage.gold=gold;update();document.getElementById('shopinfo').textContent='✨ Neuer Skin gekauft!';}
- else document.getElementById('shopinfo').textContent='Du brauchst 30 Gold für einen Skin.';
+ if(gold>=30){
+ gold-=30;
+ localStorage.gold=gold;
+ update();
+ document.getElementById('shopinfo').textContent=
+ '✨ Neuer Skin gekauft!';
+ }else{
+ document.getElementById('shopinfo').textContent=
+ 'Du brauchst noch '+(30-gold)+' Gold!';
+ }
 }
-function back(){document.getElementById('game').style.display='none';document.getElementById('menu').style.display='block';update()}
+function back(){
+ document.getElementById('game').style.display='none';
+ document.getElementById('menu').style.display='block';
+ update();
+}
 update();
 </script>
 </body>
 </html>
+
