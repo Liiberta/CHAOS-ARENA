@@ -1,0 +1,78 @@
+// CHAOS ARENA multiplayer relay — Node.js 20+
+// Run: npm install && npm start
+// This server is intentionally separate from GitHub Pages (which cannot host WebSockets).
+import { WebSocketServer, WebSocket } from "ws";
+import { randomUUID } from "node:crypto";
+
+const PORT = Number(process.env.PORT || 8080);
+const TICK_RATE = 20;
+const MAX_PLAYERS = 4;
+const ARENA = { x: 900, y: 600, radius: 250 };
+const rooms = new Map();
+
+const wss = new WebSocketServer({ port: PORT, maxPayload: 2048 });
+const send = (socket, data) => {
+  if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(data));
+};
+function roomFor(code) {
+  if (!rooms.has(code)) rooms.set(code, { code, players: new Map(), tick: 0 });
+  return rooms.get(code);
+}
+function snapshot(room) {
+  return { type: "state", room: room.code, tick: room.tick, players: [...room.players.values()].map(p => ({
+    id: p.id, name: p.name, x: p.x, y: p.y, vx: p.vx, vy: p.vy, class: p.fighterClass
+  })) };
+}
+function broadcast(room, payload) {
+  const message = JSON.stringify(payload);
+  for (const p of room.players.values()) if (p.socket.readyState === WebSocket.OPEN) p.socket.send(message);
+}
+wss.on("connection", socket => {
+  let player = null;
+  socket.on("message", raw => {
+    let msg;
+    try { msg = JSON.parse(raw.toString()); } catch { return send(socket, { type: "error", message: "Ungültige Nachricht." }); }
+    if (!player) {
+      if (msg.type !== "join") return send(socket, { type: "error", message: "Zuerst einem Raum beitreten." });
+      const code = String(msg.room || "LOBBY").toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 12) || "LOBBY";
+      const room = roomFor(code);
+      if (room.players.size >= MAX_PLAYERS) return send(socket, { type: "error", message: "Raum ist voll." });
+      const fighterClass = ["brawler", "scout", "guardian"].includes(msg.fighterClass) ? msg.fighterClass : "brawler";
+      player = { id: randomUUID(), socket, room, name: String(msg.name || "Spieler").replace(/[<>]/g, "").slice(0, 18), fighterClass,
+        x: ARENA.x / 2 + (Math.random() - .5) * 80, y: ARENA.y / 2 + (Math.random() - .5) * 80, vx: 0, vy: 0, input: { x: 0, y: 0 } };
+      room.players.set(player.id, player);
+      send(socket, { type: "joined", id: player.id, room: code, maxPlayers: MAX_PLAYERS });
+      broadcast(room, snapshot(room));
+      return;
+    }
+    if (msg.type === "input") {
+      const x = Number(msg.x), y = Number(msg.y);
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+      player.input.x = Math.max(-1, Math.min(1, x));
+      player.input.y = Math.max(-1, Math.min(1, y));
+    } else if (msg.type === "ping") send(socket, { type: "pong", at: Number(msg.at) || Date.now() });
+  });
+  socket.on("close", () => {
+    if (!player) return;
+    const room = player.room;
+    room.players.delete(player.id);
+    broadcast(room, { type: "left", id: player.id });
+    if (room.players.size === 0) rooms.delete(room.code);
+  });
+  socket.on("error", () => socket.close());
+});
+
+setInterval(() => {
+  for (const room of rooms.values()) {
+    room.tick++;
+    for (const p of room.players.values()) {
+      p.vx = p.input.x * 230;
+      p.vy = p.input.y * 230;
+      p.x = Math.max(20, Math.min(ARENA.x - 20, p.x + p.vx / TICK_RATE));
+      p.y = Math.max(20, Math.min(ARENA.y - 20, p.y + p.vy / TICK_RATE));
+    }
+    broadcast(room, snapshot(room));
+  }
+}, 1000 / TICK_RATE);
+
+wss.on("listening", () => console.log(`CHAOS ARENA multiplayer listening on :${PORT}`));
