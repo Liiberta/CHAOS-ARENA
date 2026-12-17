@@ -62,3 +62,27 @@ GitHub Pages kann den Web-Client ausliefern, ist aber selbst kein Echtzeit-Multi
 - Keine künstlichen Druckmechaniken oder manipulativen Belohnungsschleifen.
 - Originalität vor Ähnlichkeit mit existierenden Spielen.
 - Jede Online-Funktion muss real getestet werden; eine lokale Demo ist kein Online-Multiplayer.
+
+## Wettbewerbs-Kern: echtes Online-Party-Spiel
+
+CHAOS ARENA ist ein **kompetitives Mehrspieler-Spiel**. Die Spieler treten in Echtzeit direkt gegeneinander an – solo oder in Teams. Kooperation kann innerhalb eines Teams oder kurzzeitig taktisch sinnvoll sein, aber jede Runde hat klare Gewinner und Verlierer. Reine Koop-Aufgaben sind Ergänzungen, nicht der Hauptkern.
+
+Die Referenz „Party Animals“ beschreibt nur die gewünschte soziale Energie: leicht zugängliche Steuerung, unmittelbare Begegnungen, physischer Slapstick, überraschende Wendungen und gemeinsam erlebtes Chaos. **CHAOS ARENA übernimmt weder Figuren, Look, Karten, Animationen noch konkrete Spielregeln eines anderen Spiels.** Es entwickelt eine eigene Identität aus Elementarkräften, veränderlicher Arena und der 5D-Spielwelt.
+
+### Leitprinzipien für den Wettbewerb
+
+- **Direkte Konkurrenz:** Spieler können sich gegenseitig aus dem Gleichgewicht bringen, Wege abschneiden, Ziele streitig machen und gegnerische Pläne durch Arena-Mechaniken vereiteln.
+- **Arena als taktischer Faktor:** Wasser, Feuer, Wind, bewegliche Inseln und Welt-Risse verändern Chancen für alle – nicht bloß die Optik.
+- **Klare Rundenziele:** Jede Partie hat eine verständliche Aufgabe, ein Zeitlimit und eine eindeutige Auswertung.
+- **Abwechslungsreiche Siege:** Nicht jeder Modus gewinnt durch K.-o. Denkbar sind Punkte sammeln, Zonen halten, Elementkerne erobern, Relikte sichern oder als Letztes im wandelnden Arenafeld bestehen.
+- **Fairness und Lesbarkeit:** Fähigkeiten sollen kontern können; Zufallsereignisse müssen angekündigt werden und dürfen Können nicht bedeutungslos machen.
+- **Schneller Einstieg, hohe Meisterschaft:** Einfach zu lernen, aber mit Raum für Timing, Bewegung, Täuschung und Teamstrategie.
+
+### Erste kompetitive Modus-Prototypen
+
+1. **Kernraub:** Jeder Spieler oder jedes Team versucht, Elementkerne zu stehlen und zur eigenen Basis zu bringen; Gegner können Träger stoppen und Routen verändern.
+2. **Letzte Insel:** Sichere Plattformen verschwinden oder wandern. Wer fällt, scheidet für die Runde aus; die Arena kündigt Veränderungen fair an.
+3. **Reaktor-Rivalen:** Teams kämpfen um Kontrolle über mehrere Reaktoren. Wasser und Feuer verändern, welche Reaktoren aktiv und erreichbar sind.
+4. **Chaos-Sprint:** Alle konkurrieren in einer wechselnden Hindernis-Arena um Checkpoints und das Ziel; direkte Störungen sind möglich, aber nicht der einzige Erfolgsweg.
+
+Diese Modi sind Entwürfe, keine bereits implementierten oder getesteten Funktionen. Der nächste spielbare Online-Meilenstein bleibt klein: zunächst wenige Testspieler in einer synchronisierten Runde mit einem klaren kompetitiven Ziel.
