@@ -910,6 +910,17 @@ if(kind==='guardian'){
 const sh=new THREE.Mesh(new THREE.CircleGeometry(.65,24),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.35}));sh.rotation.x=-Math.PI/2;sh.position.y=.02;g.add(sh);u.shadow=sh;
 g.scale.setScalar(s.scale);g.position.set(bot?Math.cos(i*2.1)*6:0,0,bot?Math.sin(i*2.1)*6:3);scene.add(g);return g}
 function pulse(pos,color){const m=new THREE.Mesh(new THREE.TorusGeometry(.45,.06,7,24),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9}));m.rotation.x=Math.PI/2;m.position.copy(pos);m.position.y=1.2;scene.add(m);effects.push({m,t:.25})}
+function slashArc(f){
+ if(!f||!f.userData)return;
+ const u=f.userData,color=classes[u.kind].color,angle=Math.atan2(u.face.x,u.face.z);
+ const make=(radius,tube,arc,offset,scale,life)=>{
+  const m=new THREE.Mesh(new THREE.TorusGeometry(radius,tube,8,36,arc),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.92,depthWrite:false}));
+  m.position.copy(f.position);m.position.y+=1.22+offset;m.rotation.set(Math.PI/2,angle-.59,0);m.scale.set(scale,.82*scale,scale);scene.add(m);effects.push({m,t:life,life});
+ };
+ if(u.kind==='brawler'){make(1.12,.105,Math.PI*1.28,0,.92,.3);make(.88,.045,Math.PI*1.12,.12,.92,.24)}
+ else if(u.kind==='scout'){make(.94,.028,Math.PI*1.05,.05,.82,.17);make(1.12,.022,Math.PI*.92,.18,.9,.2)}
+ else{make(1.18,.075,Math.PI*1.38,0,1.02,.32);make(.76,.06,Math.PI*1.18,.1,1.02,.29)}
+}
 function specialWave(f){
  if(!f)return;
  const kind=f.userData.kind,color=classes[kind].color,x=f.position.x,z=f.position.z;
