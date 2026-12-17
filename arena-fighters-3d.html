@@ -248,6 +248,26 @@ for(const side of [-1,1]){
 }
 const landingMedallion=new THREE.Mesh(new THREE.TorusGeometry(.78,.065,10,56),portalBronzeMat);landingMedallion.rotation.x=Math.PI/2;landingMedallion.position.set(0,-.26,.05);sanctuaryLanding.add(landingMedallion);
 const landingCenter=new THREE.Mesh(new THREE.CircleGeometry(.55,48),portalEdgeMat);landingCenter.rotation.x=-Math.PI/2;landingCenter.position.set(0,-.255,.05);sanctuaryLanding.add(landingCenter);
+/* Intricate floor inlay turns the forecourt into a ceremonial stone mosaic. */
+for(const x of [-5.12,5.12]){
+ const border=new THREE.Mesh(new THREE.BoxGeometry(.075,.035,3.98),portalBronzeMat);border.position.set(x,-.285,0);sanctuaryLanding.add(border);
+ const inner=new THREE.Mesh(new THREE.BoxGeometry(.035,.025,3.72),portalEdgeMat);inner.position.set(x+(x<0?.12:-.12),-.282,0);sanctuaryLanding.add(inner);
+}
+for(const z of [-1.98,1.98]){
+ const border=new THREE.Mesh(new THREE.BoxGeometry(10.3,.035,.075),portalBronzeMat);border.position.set(0,-.285,z);sanctuaryLanding.add(border);
+}
+for(const z of [-1.28,-.42,.44,1.3]){
+ const diamond=new THREE.Mesh(new THREE.OctahedronGeometry(.22,0),portalEdgeMat);
+ diamond.position.set(0,-.265,z);diamond.rotation.y=Math.PI/4;diamond.scale.set(1,.16,1);sanctuaryLanding.add(diamond);
+ const left=new THREE.Mesh(new THREE.OctahedronGeometry(.12,0),portalBronzeMat);
+ left.position.set(-4.72,-.265,z);left.scale.set(1,.16,1);sanctuaryLanding.add(left);
+ const right=left.clone();right.position.x=4.72;sanctuaryLanding.add(right);
+}
+for(const x of [-4.85,4.85])for(const z of [-1.72,1.72]){
+ const rosette=new THREE.Mesh(new THREE.TorusGeometry(.24,.045,8,32),portalBronzeMat);rosette.rotation.x=Math.PI/2;rosette.position.set(x,-.26,z);sanctuaryLanding.add(rosette);
+ const heart=new THREE.Mesh(new THREE.OctahedronGeometry(.12,1),portalEdgeMat);heart.position.set(x,-.23,z);sanctuaryLanding.add(heart);
+}
+
 
 // Broad ceremonial stair and worn paving lead toward the sanctuary without crossing the combat floor.
 for(let i=0;i<13;i++){const z=-11-i*.78,w=4.8+i*.32;const slab=new THREE.Mesh(new THREE.BoxGeometry(w,.2,.68),i%3?stoneLight:carved);slab.position.set(0,-.78,z);slab.rotation.y=(i%2?-.018:.018);slab.receiveShadow=true;scene.add(slab);for(let side of [-1,1]){const edge=new THREE.Mesh(new THREE.BoxGeometry(.12,.28,.74),bronze);edge.position.set(side*(w/2),-.72,z);scene.add(edge)}}
