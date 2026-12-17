@@ -23,6 +23,51 @@ const floor=new THREE.Mesh(new THREE.CylinderGeometry(10.85,10.85,.1,64),mat(0x3
 const grid=new THREE.GridHelper(21,21,0x37c8e6,0x34536b);grid.position.y=.02;scene.add(grid);
 const rim=new THREE.Mesh(new THREE.TorusGeometry(10.55,.14,10,96),new THREE.MeshStandardMaterial({color:0x35dfff,emissive:0x087d9a,emissiveIntensity:2}));rim.rotation.x=Math.PI/2;rim.position.y=.04;scene.add(rim);
 for(let i=0;i<8;i++){const a=i*Math.PI/4,x=Math.cos(a)*9.4,z=Math.sin(a)*9.4,p=new THREE.Mesh(new THREE.CylinderGeometry(.25,.42,2.1,8),mat(0x38536b,.5));p.position.set(x,1,z);p.castShadow=true;scene.add(p);const o=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),new THREE.MeshBasicMaterial({color:0x65eaff}));o.position.set(x,2.12,z);scene.add(o)}
+/* NEON METROPOLIS ARENA: layered architecture, crowd decks, holograms and animated light */
+const arenaRoot=new THREE.Group();scene.add(arenaRoot);
+const emissive=(color,intensity=1)=>new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:intensity,metalness:.35,roughness:.3});
+const darkMetal=mat(0x101d30,.78,.28),glass=new THREE.MeshPhysicalMaterial({color:0x173b58,metalness:.55,roughness:.12,transparent:true,opacity:.58,clearcoat:1});
+function box(parent,x,y,z,sx,sy,sz,material,bevel=false){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function tube(parent,points,r,material){const curve=new THREE.CatmullRomCurve3(points);const m=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(32,points.length*8),r,6,false),material);parent.add(m);return m}
+function labelTexture(title,sub,color){const cv=document.createElement('canvas');cv.width=1024;cv.height=256;const x=cv.getContext('2d');x.fillStyle='#061322';x.fillRect(0,0,1024,256);x.strokeStyle=color;x.lineWidth=8;x.strokeRect(12,12,1000,232);x.fillStyle=color;x.font='900 100px system-ui';x.textAlign='center';x.fillText(title,512,125);x.fillStyle='#d9f7ff';x.font='700  thirtypx system-ui'.replace(' thirty','30');x.fillText(sub,512,190);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide})}
+const signMats=[labelTexture('CHAOS // 01','COMBAT DISTRICT  •  LIVE', '#43eaff'),labelTexture('NO MERCY','ENTER THE ARENA', '#ff5c9b'),labelTexture('SECTOR ZERO','CHAMPIONS ONLY', '#a88aff'),labelTexture('FIGHT // EVOLVE','NEXT ROUND LOADING', '#b6ff62')];
+/* Stadium terraces and illuminated architecture */
+for(let tier=0;tier<3;tier++){
+ const radius=12.4+tier*1.35, y=.1+tier*.72;
+ const deck=new THREE.Mesh(new THREE.CylinderGeometry(radius+1.05,radius,.52,96,1,true,0,Math.PI*2),darkMetal);deck.position.y=y;arenaRoot.add(deck);
+ const stripe=new THREE.Mesh(new THREE.TorusGeometry(radius+.48,.055,6,128),emissive(tier===1?0x226b99:0x173d5c,.9));stripe.rotation.x=Math.PI/2;stripe.position.y=y+.27;arenaRoot.add(stripe);
+ for(let j=0;j<48;j++){const a=j*Math.PI*2/48;const seat=box(arenaRoot,Math.cos(a)*(radius+.35),y+.38,Math.sin(a)*(radius+.35),.52,.23,.38,mat(j%4===0?0x1e718c:0x26374d,.3,.5));seat.rotation.y=-a;}
+}
+/* Outer mega-structure: ribs, support pylons and suspended bridges */
+for(let i=0;i<16;i++){
+ const a=i*Math.PI/8,x=Math.cos(a),z=Math.sin(a),tower=new THREE.Group();tower.position.set(x*17,0,z*17);tower.rotation.y=-a;tower.scale.set(1,1,1);arenaRoot.add(tower);
+ box(tower,0,3.8,0,1.15,7.6,1.15,darkMetal);
+ box(tower,0,7.7,0,1.5,.22,1.5,emissive(i%2?0x1b9fbd:0x7656d9,1.8));
+ box(tower,0,2.2,.6,1.22,.16,.12,emissive(0x32dfff,1.6));
+ const fin=box(tower,0,8.5,0,.18,2.2,.18,glass);fin.rotation.z=.14;
+}
+for(let ring=0;ring<2;ring++){const pts=[];for(let i=0;i<=96;i++){const a=i/96*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(a)*(19+ring*1.5),6+ring*2,Math.sin(a)*(19+ring*1.5)))}tube(arenaRoot,pts,.11,emissive(ring?0x9b68ff:0x29d9ff,1.8));}
+/* Four monumental entrance gates with holographic signage */
+for(let i=0;i<4;i++){
+ const a=i*Math.PI/2,gate=new THREE.Group();gate.position.set(Math.sin(a)*13,0,Math.cos(a)*13);gate.rotation.y=a;arenaRoot.add(gate);
+ box(gate,0,1.4,-1.25,3.8,2.8,.48,darkMetal);box(gate,0,2.85,-1.25,4.2,.16,.72,emissive([0x38ddff,0xff5d9d,0x9b7aff,0xb7ff5d][i],1.9));
+ const portal=new THREE.Mesh(new THREE.PlaneGeometry(2.5,2.3),new THREE.MeshBasicMaterial({color:[0x1bc8e8,0xff4b90,0x8c65ff,0xa7f45c][i],transparent:true,opacity:.12,side:THREE.DoubleSide}));portal.position.set(0,1.4,-.98);gate.add(portal);
+ const board=new THREE.Mesh(new THREE.PlaneGeometry(3.7,.92),signMats[i]);board.position.set(0,4.15,-1.15);gate.add(board);
+}
+/* Floating holo panels around the arena */
+const holoPanels=[];
+for(let i=0;i<8;i++){const a=i*Math.PI/4,g=new THREE.Group();g.position.set(Math.cos(a)*14.4,4.2,Math.sin(a)*14.4);g.lookAt(0,3.8,0);arenaRoot.add(g);const panel=new THREE.Mesh(new THREE.PlaneGeometry(2.8,1.25),signMats[i%4]);g.add(panel);const frame=new THREE.Mesh(new THREE.BoxGeometry(2.95,1.4,.08),emissive(i%2?0x2bdfff:0x9b70ff,1.2));frame.position.z=-.07;g.add(frame);holoPanels.push(g)}
+/* Floor inlays: tactical lanes, concentric circuits and luminous pads */
+for(let r=3;r<=9;r+=2){const ring=new THREE.Mesh(new THREE.TorusGeometry(r,.018,4,96),emissive(r%4?0x286080:0x258aa8,.75));ring.rotation.x=Math.PI/2;ring.position.y=.075;arenaRoot.add(ring)}
+for(let i=0;i<24;i++){const a=i*Math.PI/12;const x=Math.cos(a)*8.8,z=Math.sin(a)*8.8;const pad=box(arenaRoot,x,.09,z,.7,.035,.16,emissive(i%3===0?0x6e5bff:0x2bdfff,1.4));pad.rotation.y=-a}
+for(let i=0;i<12;i++){const a=i*Math.PI/6;const x=Math.cos(a)*5.8,z=Math.sin(a)*5.8;const post=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,1.4,8),emissive(0x3deaff,1.7));post.position.set(x,.7,z);arenaRoot.add(post)}
+/* Distant cyber-city skyline, sky halo and atmospheric searchlights */
+const skyline=new THREE.Group();scene.add(skyline);
+for(let i=0;i<52;i++){const a=i/52*Math.PI*2,r=31+(i%5)*2.2,h=5+(i*17%13);const b=new THREE.Group();b.position.set(Math.cos(a)*r,0,Math.sin(a)*r);b.lookAt(0,0,0);skyline.add(b);box(b,0,h/2,0,1.8,h,1.8,mat(i%3===0?0x1a3551:0x14263d,.65,.35));for(let y=2;y<h;y+=1.35){box(b,0,y,.93,1.1,.07,.035,emissive(i%4===0?0x9a6dff:0x1a9fbd,.8))}}
+const skyHalo=new THREE.Mesh(new THREE.TorusGeometry(34,.22,8,128),emissive(0x215b91,.75));skyHalo.rotation.x=Math.PI/2;skyHalo.position.y=13;scene.add(skyHalo);
+const spotlights=[];for(let i=0;i<4;i++){const l=new THREE.SpotLight(i%2?0x9b73ff:0x39e5ff,85,42,.22,.55,1.2);l.position.set(Math.cos(i*Math.PI/2)*15,13,Math.sin(i*Math.PI/2)*15);l.target.position.set(0,0,0);scene.add(l,l.target);spotlights.push(l)}
+const animatedHolo=holoPanels;
+
 const classes={brawler:{speed:7,power:20,color:0xff743b,scale:1.05},scout:{speed:9,power:14,color:0x35dfff,scale:.92},guardian:{speed:6.3,power:16,color:0xa78bfa,scale:1.13}};
 let cameraYaw=0;let player,bots=[],running=false,chosen='brawler',energy=100,wins=0,round=1;const keys={},stick={x:0,z:0},clock=new THREE.Clock(),effects=[];
 let net=null,netId=null,netRoom='',netHost=false,netReady=false,netPhase='offline',netPlayers=new Map(),netInputAt=0,netPingAt=0,netPing=0,netGuard=false,online=false;const NET_URL='wss://chaos-arena-multiplayer.onrender.com';
