@@ -15,13 +15,35 @@ const send = (socket, data) => {
   if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(data));
 };
 function roomFor(code) {
-  if (!rooms.has(code)) rooms.set(code, { code, players: new Map(), tick: 0 });
+  if (!rooms.has(code)) rooms.set(code, { code, players: new Map(), tick: 0, phase: "waiting", round: 1, endsAt: 0, intermissionAt: 0, winnerId: null, roundPlayers: new Set() });
   return rooms.get(code);
 }
 function snapshot(room) {
-  return { type: "state", room: room.code, tick: room.tick, players: [...room.players.values()].map(p => ({
-    id: p.id, name: p.name, x: p.x, y: p.y, vx: p.vx, vy: p.vy, class: p.fighterClass, hp: p.hp, alive: p.alive
+  return { type: "state", room: room.code, tick: room.tick, phase: room.phase, round: room.round, remainingMs: room.phase === "active" ? Math.max(0, room.endsAt - Date.now()) : 0, winnerId: room.winnerId, players: [...room.players.values()].map(p => ({
+    id: p.id, name: p.name, x: p.x, y: p.y, vx: p.vx, vy: p.vy, class: p.fighterClass, hp: p.hp, alive: p.alive, score: p.score || 0
   })) };
+}
+function startRound(room) {
+  room.phase = "active";
+  room.endsAt = Date.now() + 60000;
+  room.intermissionAt = 0;
+  room.winnerId = null;
+  room.roundPlayers = new Set(room.players.keys());
+  for (const p of room.players.values()) {
+    p.hp = 100; p.alive = true; p.knockX = 0; p.knockY = 0;
+    p.x = ARENA.x / 2 + (Math.random() - .5) * 180;
+    p.y = ARENA.y / 2 + (Math.random() - .5) * 120;
+    p.input = { x: 0, y: 0 };
+  }
+  broadcast(room, { type: "roundStart", round: room.round, durationMs: 60000 });
+}
+function finishRound(room, winner) {
+  if (room.phase !== "active") return;
+  room.phase = "intermission";
+  room.winnerId = winner?.id || null;
+  if (winner) winner.score = (winner.score || 0) + 1;
+  room.intermissionAt = Date.now() + 6000;
+  broadcast(room, { type: "roundEnd", round: room.round, winnerId: room.winnerId, winnerName: winner?.name || null });
 }
 function broadcast(room, payload) {
   const message = JSON.stringify(payload);
@@ -39,20 +61,23 @@ wss.on("connection", socket => {
       if (room.players.size >= MAX_PLAYERS) return send(socket, { type: "error", message: "Raum ist voll." });
       const fighterClass = ["brawler", "scout", "guardian"].includes(msg.fighterClass) ? msg.fighterClass : "brawler";
       player = { id: randomUUID(), socket, room, name: String(msg.name || "Spieler").replace(/[<>]/g, "").slice(0, 18), fighterClass,
-        x: ARENA.x / 2 + (Math.random() - .5) * 80, y: ARENA.y / 2 + (Math.random() - .5) * 80, vx: 0, vy: 0, input: { x: 0, y: 0 }, attackAt: 0, specialAt: 0, hp: 100, alive: true, knockX: 0, knockY: 0 };
+        x: ARENA.x / 2 + (Math.random() - .5) * 80, y: ARENA.y / 2 + (Math.random() - .5) * 80, vx: 0, vy: 0, input: { x: 0, y: 0 }, attackAt: 0, specialAt: 0, hp: 100, alive: true, score: 0, knockX: 0, knockY: 0 };
       room.players.set(player.id, player);
       send(socket, { type: "joined", id: player.id, room: code, maxPlayers: MAX_PLAYERS });
       broadcast(room, snapshot(room));
       return;
     }
-    if (msg.type === "input") {
-      if (!player.alive) return;
+    if (msg.type === "roundStart") {
+      if (player.room.phase === "waiting" && player.room.players.size >= 2) startRound(player.room);
+      else if (player.room.players.size < 2) send(socket, { type: "error", message: "Mindestens zwei Spieler werden für eine Online-Runde benötigt." });
+    } else if (msg.type === "input") {
+      if (player.room.phase !== "active" || !player.alive) return;
       const x = Number(msg.x), y = Number(msg.y);
       if (!Number.isFinite(x) || !Number.isFinite(y)) return;
       player.input.x = Math.max(-1, Math.min(1, x));
       player.input.y = Math.max(-1, Math.min(1, y));
     } else if (msg.type === "attack" || msg.type === "special") {
-      if (!player.alive) return;
+      if (player.room.phase !== "active" || !player.alive) return;
       const now = Date.now();
       const special = msg.type === "special";
       const cooldown = special ? 1800 : 420;
@@ -80,7 +105,12 @@ wss.on("connection", socket => {
     if (!player) return;
     const room = player.room;
     room.players.delete(player.id);
+    room.roundPlayers.delete(player.id);
     broadcast(room, { type: "left", id: player.id });
+    if (room.phase === "active") {
+      const remaining = [...room.roundPlayers].map(id => room.players.get(id)).filter(p => p?.alive);
+      if (remaining.length <= 1 && room.roundPlayers.size >= 1) finishRound(room, remaining[0] || null);
+    }
     if (room.players.size === 0) rooms.delete(room.code);
   });
   socket.on("error", () => socket.close());
@@ -89,8 +119,9 @@ wss.on("connection", socket => {
 setInterval(() => {
   for (const room of rooms.values()) {
     room.tick++;
+    if (room.phase === "intermission" && Date.now() >= room.intermissionAt) { room.round++; room.phase = "waiting"; room.winnerId = null; }
     for (const p of room.players.values()) {
-      if (!p.alive) { p.vx = 0; p.vy = 0; continue; }
+      if (room.phase !== "active" || !p.alive) { p.vx = 0; p.vy = 0; continue; }
       p.vx = p.input.x * 230 + p.knockX;
       p.vy = p.input.y * 230 + p.knockY;
       p.x = Math.max(20, Math.min(ARENA.x - 20, p.x + p.vx / TICK_RATE));
@@ -98,6 +129,14 @@ setInterval(() => {
       const decay = Math.pow(0.10, 1 / TICK_RATE);
       p.knockX *= decay;
       p.knockY *= decay;
+    }
+    if (room.phase === "active") {
+      const contenders = [...room.roundPlayers].map(id => room.players.get(id)).filter(p => p?.alive);
+      if (contenders.length <= 1 && room.roundPlayers.size >= 2) finishRound(room, contenders[0] || null);
+      else if (Date.now() >= room.endsAt) {
+        const winner = contenders.sort((a, b) => b.hp - a.hp)[0] || null;
+        finishRound(room, winner);
+      }
     }
     broadcast(room, snapshot(room));
   }
