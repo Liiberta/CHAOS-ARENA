@@ -194,6 +194,29 @@ for(const side of [-1,1]){
 const portalLintel=new THREE.Mesh(new THREE.BoxGeometry(4.35,.42,.68),carved);portalLintel.position.set(0,6.58,.18);portal.add(portalLintel);
 const portalCrest=new THREE.Mesh(new THREE.OctahedronGeometry(.52,1),portalEdgeMat);portalCrest.position.set(0,6.98,.38);portalCrest.rotation.z=Math.PI/4;portal.add(portalCrest);
 const portalSeal=new THREE.Mesh(new THREE.TorusGeometry(.38,.045,8,48),portalBronzeMat);portalSeal.position.set(0,4.15,.44);portal.add(portalSeal);
+/* Door leaves receive fine bronze rails, corner rivets and carved diamond rosettes. */
+for(const y of [2.12,6.12]){
+ const rail=new THREE.Mesh(new THREE.BoxGeometry(3.12,.095,.09),portalEdgeMat);rail.position.set(0,y,.39);portal.add(rail);
+ for(const side of [-1,1]){
+  const end=new THREE.Mesh(new THREE.SphereGeometry(.085,12,8),portalBronzeMat);end.position.set(side*1.48,y,.45);portal.add(end);
+ }
+}
+for(const side of [-1,1]){
+ for(const y of [2.85,4.07,5.29]){
+  for(const xoff of [-.49,.49]){
+   const rivet=new THREE.Mesh(new THREE.SphereGeometry(.045,10,8),portalEdgeMat);rivet.position.set(side*.82+xoff,y+.34,.425);portal.add(rivet);
+  }
+  const diamond=new THREE.Mesh(new THREE.OctahedronGeometry(.19,0),portalBronzeMat);
+  diamond.position.set(side*.82,y,.425);diamond.rotation.z=Math.PI/4;diamond.scale.set(.72,1.15,.38);portal.add(diamond);
+ }
+}
+const sealCore=new THREE.Mesh(new THREE.OctahedronGeometry(.2,1),portalEdgeMat);sealCore.position.set(0,4.15,.5);portal.add(sealCore);
+for(let spoke=0;spoke<12;spoke++){
+ const angle=spoke*Math.PI/6;
+ const ray=new THREE.Mesh(new THREE.BoxGeometry(.035,.22,.035),portalEdgeMat);
+ ray.position.set(Math.cos(angle)*.29,4.15+Math.sin(angle)*.29,.48);ray.rotation.z=angle-Math.PI/2;portal.add(ray);
+}
+
 
 const relicMat=new THREE.MeshStandardMaterial({color:0xb8c9b0,metalness:.42,roughness:.2,emissive:0x314d43,emissiveIntensity:.3});
 const relic=new THREE.Mesh(new THREE.OctahedronGeometry(1.25,1),relicMat);relic.position.set(0,7.6,.5);sanctuary.add(relic);
