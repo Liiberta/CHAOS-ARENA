@@ -269,6 +269,27 @@ for(let i=0;i<26;i++){
   vein.position.set(Math.cos(a)*r,-4.8-(i%3)*.8,Math.sin(a)*r);vein.rotation.y=-a;vein.rotation.z=(i%2?.12:-.1);scene.add(vein);
 }
 
+/* SANCTUARY APPROACH — connect the combat dais, ceremonial stair and temple as one authored space. */
+const approachStone=[mat(0x9b9b8b,.1,.84),mat(0xb2ad9b,.08,.82),mat(0x858b81,.12,.88)];
+const forecourt=new THREE.Group();forecourt.position.set(0,-.58,-20.1);scene.add(forecourt);
+const courtBase=new THREE.Mesh(new THREE.BoxGeometry(13.8,.34,5.2),darkStone);courtBase.position.y=-.12;courtBase.receiveShadow=true;forecourt.add(courtBase);
+for(let row=0;row<4;row++)for(let col=0;col<11;col++){const tile=new THREE.Mesh(new THREE.BoxGeometry(1.18,.075,1.18),approachStone[(row*3+col)%approachStone.length]);tile.position.set((col-5)*1.22,.09,(row-1.5)*1.25);tile.rotation.y=((row+col)%2?.012:-.012);tile.receiveShadow=true;forecourt.add(tile)}
+for(const side of [-1,1]){
+ const border=new THREE.Mesh(new THREE.BoxGeometry(.22,.38,5.6),carved);border.position.set(side*6.92,.02,0);forecourt.add(border);
+ const channel=new THREE.Mesh(new THREE.BoxGeometry(.07,.025,4.7),bronze);channel.position.set(side*6.78,.22,0);forecourt.add(channel);
+ const wall=new THREE.Mesh(new THREE.BoxGeometry(1.15,.82,7.8),rockLit);wall.position.set(side*8.15,-.04,-.45);wall.castShadow=true;wall.receiveShadow=true;scene.add(wall);
+ for(let i=0;i<3;i++){const bed=new THREE.Mesh(new THREE.BoxGeometry(1.45,.32,1.85),darkStone);bed.position.set(side*(7.25+(i%2)*.35),.02,-17.5-i*2.35);scene.add(bed);const soilBed=new THREE.Mesh(new THREE.BoxGeometry(1.22,.12,1.62),mossDark);soilBed.position.set(bed.position.x,.23,bed.position.z);scene.add(soilBed);for(let j=0;j<4;j++){const plant=new THREE.Mesh(new THREE.IcosahedronGeometry(.34+(j%2)*.13,1),leafMats[(i+j)%leafMats.length]);plant.position.set(bed.position.x+(j%2?.32:-.32),.58+(j%3)*.12,bed.position.z+(j<2?-.38:.38));plant.scale.set(.85,1.45,.8);plant.castShadow=true;scene.add(plant)}}
+ const plinthLamp=new THREE.Mesh(new THREE.BoxGeometry(.72,.72,.72),carved);plinthLamp.position.set(side*5.95,.36,-22.2);scene.add(plinthLamp);
+ const lampBody=new THREE.Mesh(new THREE.BoxGeometry(.48,.78,.48),bronze);lampBody.position.set(side*5.95,1.08,-22.2);scene.add(lampBody);
+ const lampGlass=new THREE.Mesh(new THREE.BoxGeometry(.34,.42,.34),new THREE.MeshStandardMaterial({color:0xe6d4a0,emissive:0x9b7440,emissiveIntensity:.42,roughness:.3}));lampGlass.position.set(side*5.95,1.12,-22.2);scene.add(lampGlass);
+ const capLamp=new THREE.Mesh(new THREE.ConeGeometry(.42,.34,4),carved);capLamp.position.set(side*5.95,1.63,-22.2);capLamp.rotation.y=Math.PI/4;scene.add(capLamp);
+}
+for(const side of [-1,1]){const pillar=new THREE.Mesh(new THREE.BoxGeometry(.62,5.1,.72),stoneLight);pillar.position.set(side*5.25,2.1,-22.45);pillar.castShadow=true;scene.add(pillar);const foot=new THREE.Mesh(new THREE.BoxGeometry(.96,.42,1.02),carved);foot.position.set(side*5.25,-.2,-22.45);scene.add(foot);const capital=new THREE.Mesh(new THREE.BoxGeometry(.98,.48,1.02),carved);capital.position.set(side*5.25,4.72,-22.45);scene.add(capital)}
+const thresholdCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(-5.65,4.55,-22.45),new THREE.Vector3(-5.4,5.55,-22.45),new THREE.Vector3(-3.7,6.05,-22.45),new THREE.Vector3(0,6.2,-22.45),new THREE.Vector3(3.7,6.05,-22.45),new THREE.Vector3(5.4,5.55,-22.45),new THREE.Vector3(5.65,4.55,-22.45)]);
+const thresholdArch=new THREE.Mesh(new THREE.TubeGeometry(thresholdCurve,56,.24,10,false),bronze);thresholdArch.castShadow=true;scene.add(thresholdArch);
+const keystone=new THREE.Mesh(new THREE.OctahedronGeometry(.48,1),carved);keystone.position.set(0,5.94,-22.45);scene.add(keystone);
+const courtSigil=new THREE.Mesh(new THREE.TorusGeometry(1.15,.035,7,64),bronze);courtSigil.rotation.x=Math.PI/2;courtSigil.position.set(0,-.28,0);forecourt.add(courtSigil);
+for(let i=0;i<8;i++){const a=i*Math.PI/4,mark=new THREE.Mesh(new THREE.BoxGeometry(.34,.035,.055),carved);mark.position.set(Math.cos(a)*1.55,-.27,Math.sin(a)*1.55);mark.rotation.y=-a;forecourt.add(mark)}
 const arenaRoot=new THREE.Group();scene.add(arenaRoot);
 const classes={brawler:{speed:7,power:20,color:0xff743b,scale:1.05},scout:{speed:9,power:14,color:0x35dfff,scale:.92},guardian:{speed:6.3,power:16,color:0xa78bfa,scale:1.13}};
 let cameraYaw=0;let player,bots=[],running=false,chosen='brawler',energy=100,wins=0,round=1;const keys={},stick={x:0,z:0},clock=new THREE.Clock(),effects=[];
