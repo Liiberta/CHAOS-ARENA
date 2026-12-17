@@ -9,9 +9,9 @@ const TICK_RATE = 20;
 const MAX_PLAYERS = 4;
 const ARENA = { x: 900, y: 600, radius: 250 };
 const CLASS_STATS = {
-  brawler: { speed: 230, attackCooldown: 720, attackRange: 115, attackPower: 700, attackDamage: 22, specialCooldown: 7000, specialRange: 210, specialPower: 1050, specialDamage: 34, dashCooldown: 2200, guardDrain: 34, guardResist: 0.28, guardSpeed: 300 },
-  scout: { speed: 285, attackCooldown: 420, attackRange: 105, attackPower: 470, attackDamage: 15, specialCooldown: 5000, specialRange: 145, specialPower: 780, specialDamage: 24, dashCooldown: 1550, guardDrain: 34, guardResist: 0.28, guardSpeed: 300 },
-  guardian: { speed: 205, attackCooldown: 550, attackRange: 112, attackPower: 510, attackDamage: 18, specialCooldown: 6000, specialRange: 175, specialPower: 900, specialDamage: 29, dashCooldown: 2200, guardDrain: 22, guardResist: 0.14, guardSpeed: 360 }
+  brawler: { speed: 230, attackCooldown: 720, attackRange: 115, attackPower: 700, attackDamage: 22, specialCooldown: 7000, specialRange: 210, specialPower: 1050, specialDamage: 34, dashCooldown: 2200, dashCost: 28, specialCost: 42, guardDrain: 34, guardResist: 0.28, guardSpeed: 300 },
+  scout: { speed: 285, attackCooldown: 420, attackRange: 105, attackPower: 470, attackDamage: 15, specialCooldown: 5000, specialRange: 145, specialPower: 780, specialDamage: 24, dashCooldown: 1550, dashCost: 18, specialCost: 30, guardDrain: 34, guardResist: 0.28, guardSpeed: 300 },
+  guardian: { speed: 205, attackCooldown: 550, attackRange: 112, attackPower: 510, attackDamage: 18, specialCooldown: 6000, specialRange: 175, specialPower: 900, specialDamage: 29, dashCooldown: 2200, dashCost: 28, specialCost: 36, guardDrain: 22, guardResist: 0.14, guardSpeed: 360 }
 };
 const statsFor = player => CLASS_STATS[player.fighterClass] || CLASS_STATS.brawler;
 const rooms = new Map();
@@ -113,13 +113,16 @@ wss.on("connection", socket => {
     } else if (msg.type === "dash") {
       if (player.room.phase !== "active" || !player.alive || !player.room.roundPlayers.has(player.id)) return;
       const now = Date.now();
-      const cooldown = statsFor(player).dashCooldown;
+      const dashStats = statsFor(player);
+      const cooldown = dashStats.dashCooldown;
       if (now - player.dashAt < cooldown) return;
+      if (player.energy < dashStats.dashCost) return send(socket, { type: "error", message: `Zu wenig Energie für Dash (benötigt: ${dashStats.dashCost}).` });
       const x = Number(msg.x), y = Number(msg.y);
       if (!Number.isFinite(x) || !Number.isFinite(y)) return;
       const length = Math.hypot(x, y);
       if (length < 0.1) return;
       player.dashAt = now;
+      player.energy = Math.max(0, player.energy - dashStats.dashCost);
       player.knockX += x / length * 520;
       player.knockY += y / length * 520;
       broadcast(player.room, { type: "dash", playerId: player.id });
@@ -131,7 +134,8 @@ wss.on("connection", socket => {
       const cooldown = special ? stats.specialCooldown : stats.attackCooldown;
       const last = special ? player.specialAt : player.attackAt;
       if (now - last < cooldown) return;
-      if (special) player.specialAt = now; else player.attackAt = now;
+      if (special && player.energy < stats.specialCost) return send(socket, { type: "error", message: `Zu wenig Energie für ${stats.specialCost} Energie: Spezialfähigkeit nicht bereit.` });
+      if (special) { player.specialAt = now; player.energy = Math.max(0, player.energy - stats.specialCost); } else player.attackAt = now;
       const range = special ? stats.specialRange : stats.attackRange;
       const power = special ? stats.specialPower : stats.attackPower;
       const damage = special ? stats.specialDamage : stats.attackDamage;
