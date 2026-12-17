@@ -325,6 +325,44 @@ for(const side of [-1,1]){
   const inset=new THREE.Mesh(new THREE.BoxGeometry(.12,.62,.045),bronze);inset.position.set(side*7.4,.22,-17.1+end*2.35+.29);scene.add(inset);
  }
 }
+/* CLIFFSIDE CHAPEL LANDINGS — finish the route where the processional walks meet the outer island terraces. */
+for(const side of [-1,1]){
+ const landing=new THREE.Group();landing.position.set(side*20.15,-.34,-17.1);landing.rotation.y=side*.035;scene.add(landing);
+ // Broad landing slabs rise gently from the walk to the chapel threshold.
+ for(let n=0;n<4;n++){
+  const tread=new THREE.Mesh(new THREE.BoxGeometry(.78,.2,4.35),n%2?stoneLight:carved);
+  tread.position.set(side*(n*.58-.72),n*.22,0);tread.receiveShadow=true;tread.castShadow=true;landing.add(tread);
+  const nosing=new THREE.Mesh(new THREE.BoxGeometry(.8,.055,4.42),bronze);
+  nosing.position.set(side*(n*.58-.72),n*.22+.105,0);landing.add(nosing);
+ }
+ // Low retaining cheeks anchor the stair into the cliff and frame the chapel approach.
+ for(const edge of [-1,1]){
+  const wall=new THREE.Mesh(new THREE.BoxGeometry(2.85,1.05,.42),rockLit);
+  wall.position.set(side*.18,.18,edge*2.35);wall.rotation.y=side*.035;wall.castShadow=true;wall.receiveShadow=true;landing.add(wall);
+  for(let k=0;k<3;k++){
+   const coping=new THREE.Mesh(new THREE.BoxGeometry(.82,.16,.56),carved);
+   coping.position.set(side*(-.72+k*.88),.79,edge*2.35);landing.add(coping);
+  }
+  const buttress=new THREE.Mesh(new THREE.BoxGeometry(.72,1.55,.72),warmStone);
+  buttress.position.set(side*1.05,-.03,edge*2.22);buttress.rotation.z=side*-.08;buttress.castShadow=true;landing.add(buttress);
+  const cap=new THREE.Mesh(new THREE.BoxGeometry(.94,.2,.9),bronze);cap.position.set(buttress.position.x,.86,buttress.position.z);landing.add(cap);
+ }
+ // Weathered cliff-edge shelves and root-bound stones visually tie the approach into the floating island.
+ for(let k=0;k<7;k++){
+  const a=-.42+k*.14,x=side*(22.7+.25*Math.sin(k*1.7)),z=-17.1+Math.sin(a)*2.8;
+  const shelf=new THREE.Mesh(new THREE.DodecahedronGeometry(.8+(k%3)*.22,1),k%2?rockMat:rockLit);
+  shelf.position.set(x,-.92-(k%3)*.22,z);shelf.scale.set(1.65,.48,1.05);shelf.rotation.y=a; shelf.castShadow=true; shelf.receiveShadow=true;scene.add(shelf);
+  if(k%2===0){
+   const root=new THREE.Mesh(new THREE.CylinderGeometry(.035,.09,1.5,6),wood);
+   root.position.set(x-side*.18,-1.15,z+.35);root.rotation.z=side*.48;scene.add(root);
+  }
+ }
+ // Small bronze wayfinding plates are set flush into the upper stair treads.
+ for(let k=0;k<3;k++){
+  const plate=new THREE.Mesh(new THREE.BoxGeometry(.24,.025,.42),bronze);
+  plate.position.set(side*(19.5+k*.58),-.34+k*.22,-17.1);plate.rotation.y=side*.035;scene.add(plate);
+ }
+}
 const arenaRoot=new THREE.Group();scene.add(arenaRoot);
 const classes={brawler:{speed:7,power:20,color:0xff743b,scale:1.05},scout:{speed:9,power:14,color:0x35dfff,scale:.92},guardian:{speed:6.3,power:16,color:0xa78bfa,scale:1.13}};
 let cameraYaw=0;let player,bots=[],running=false,chosen='brawler',energy=100,wins=0,round=1;const keys={},stick={x:0,z:0},clock=new THREE.Clock(),effects=[];
