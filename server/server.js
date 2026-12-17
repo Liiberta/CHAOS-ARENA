@@ -81,7 +81,13 @@ wss.on("connection", socket => {
       broadcast(room, snapshot(room));
       return;
     }
-    if (msg.type === "ready") {
+    if (msg.type === "class") {
+      if (player.room.phase !== "waiting") return send(socket, { type: "error", message: "Die Klasse kann nur in der Lobby gewechselt werden." });
+      if (!["brawler", "scout", "guardian"].includes(msg.fighterClass)) return;
+      player.fighterClass = msg.fighterClass;
+      player.ready = false;
+      broadcast(player.room, snapshot(player.room));
+    } else if (msg.type === "ready") {
       if (player.room.phase !== "waiting") return;
       player.ready = msg.ready === true;
       broadcast(player.room, snapshot(player.room));
