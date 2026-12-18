@@ -9007,6 +9007,45 @@ for(let i=0;i<8;i++){
 arenaFoundation.add(portalCore);
 window.__chaos3dPhase='Weltabschluss: Vier Quantum-Portale und Lichtkanten abgeschlossen';
 
+/* REACTOR CIRCUIT FLOOR — four curved energy channels connect the combat
+   platform to the portal gates, giving the arena a coherent engineered core. */
+window.__chaos3dPhase='Weltabschluss: Reaktorkreise und Energieleiter';
+const reactorMetalMat=mat(0x263e49,.82,.26);
+const reactorInsetMat=new THREE.MeshStandardMaterial({color:0x42dfff,emissive:0x079bc9,emissiveIntensity:1.55,metalness:.45,roughness:.24});
+const reactorWhiteMat=new THREE.MeshStandardMaterial({color:0xd9fbff,emissive:0x5ddfff,emissiveIntensity:1.35,metalness:.22,roughness:.18});
+const reactorArcDark=[],reactorArcGlow=[];
+for(let g=0;g<4;g++){
+ const a=g*Math.PI/2+Math.PI/4;
+ const base=new THREE.Mesh(new THREE.TorusGeometry(11.45,.115,8,72,Math.PI/2-.16),reactorMetalMat);
+ base.rotation.set(Math.PI/2,0,a);base.position.y=.018;arenaFoundation.add(base);reactorArcDark.push(base);
+ const glow=new THREE.Mesh(new THREE.TorusGeometry(11.45,.035,7,72,Math.PI/2-.16),reactorInsetMat);
+ glow.rotation.set(Math.PI/2,0,a);glow.position.y=.055;arenaFoundation.add(glow);reactorArcGlow.push(glow);
+}
+const reactorConduitGeo=new THREE.BoxGeometry(3.2,.045,.19);
+const reactorConduits=new THREE.InstancedMesh(reactorConduitGeo,reactorMetalMat,8);
+const reactorConduitGlow=new THREE.InstancedMesh(new THREE.BoxGeometry(2.85,.035,.035),reactorInsetMat,8);
+const reactorDummy=new THREE.Object3D();
+for(let g=0;g<4;g++){
+ const a=g*Math.PI/2;
+ for(let side of [-1,1]){
+  const angle=a+side*.12,r=12.95;
+  reactorDummy.position.set(Math.cos(angle)*r,.035,Math.sin(angle)*r);reactorDummy.rotation.set(0,angle,0);reactorDummy.scale.set(1,1,1);reactorDummy.updateMatrix();reactorConduits.setMatrixAt(g*2+(side>0?1:0),reactorDummy.matrix);
+  reactorDummy.position.y=.065;reactorDummy.scale.set(.88,1,1);reactorDummy.updateMatrix();reactorConduitGlow.setMatrixAt(g*2+(side>0?1:0),reactorDummy.matrix);
+ }
+}
+arenaFoundation.add(reactorConduits,reactorConduitGlow);
+// Portal illumination is local and shadowless: visible pools of cool light, minimal GPU cost.
+for(let g=0;g<4;g++){
+ const a=g*Math.PI/2;
+ const gateLight=new THREE.PointLight(0x35cfff,isMobile?3.2:4.8,10,2);
+ gateLight.position.set(Math.cos(a)*17.1,2.5,Math.sin(a)*17.1);
+ arenaFoundation.add(gateLight);
+}
+const reactorCore=new THREE.Mesh(new THREE.TorusGeometry(1.72,.045,8,128),reactorWhiteMat);
+reactorCore.rotation.x=Math.PI/2;reactorCore.position.y=.085;arenaFoundation.add(reactorCore);
+window.__chaos3dPhase='Weltabschluss: Reaktorkreise und vier Portal-Lichtzonen abgeschlossen';
+
+
 
 
 
