@@ -3070,6 +3070,37 @@ for(let ri=0;ri<valleyTrailRoutes.length;ri++){
 }
 window.__chaos3dPhase='Weltaufbau: Drei alpine Wanderwege abgeschlossen';
 
+/* ALPINE MEADOW UNDERSTORY — instanced grass tufts and seasonal flowers soften
+   transitions between the stream banks, forest paths and exposed rock shelves. */
+window.__chaos3dPhase='Weltaufbau: Alpine Wiesen und Blüten';
+const meadow2GrassMat=new THREE.MeshStandardMaterial({color:0x71865b,roughness:1,metalness:0});
+const meadow2LightMat=new THREE.MeshStandardMaterial({color:0x91a06a,roughness:1,metalness:0});
+const meadow2FlowerMat=new THREE.MeshStandardMaterial({color:0xc9b58a,roughness:.72,metalness:0,emissive:0x302719,emissiveIntensity:.12});
+const meadow2GrassGeo=new THREE.ConeGeometry(.115,.68,5,1),meadow2FlowerGeo=new THREE.SphereGeometry(.095,6,5);
+const meadow2Count=260,meadow2A=new THREE.InstancedMesh(meadow2GrassGeo,meadow2GrassMat,meadow2Count),meadow2B=new THREE.InstancedMesh(meadow2GrassGeo,meadow2LightMat,meadow2Count),meadow2Flowers=new THREE.InstancedMesh(meadow2FlowerGeo,meadow2FlowerMat,108);
+const meadow2Dummy=new THREE.Object3D(),meadow2Rand=n=>{const v=Math.sin(n*127.1+19.19)*43758.5453;return v-Math.floor(v)};
+const meadow2Distance=(x,z,route)=>{let best=1e9;for(let i=0;i<route.length-1;i++){const a=route[i],b=route[i+1],dx=b[0]-a[0],dz=b[1]-a[1],q=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz))),px=a[0]+q*dx,pz=a[1]+q*dz;best=Math.min(best,Math.hypot(x-px,z-pz))}return best};
+const meadow2Routes=[...outerValleyStreams,...valleyTrailRoutes];
+let meadow2Placed=0,meadow2FlowerPlaced=0;
+for(let i=0;i<meadow2Count*3&&meadow2Placed<meadow2Count;i++){
+ const a=meadow2Rand(i+11)*Math.PI*2,r=28+meadow2Rand(i+91)*28,x=Math.cos(a)*r,z=Math.sin(a)*r;
+ if(meadow2Routes.some(route=>meadow2Distance(x,z,route)<2.05))continue;
+ const y=outerValleyHeight(x,z),h=.58+meadow2Rand(i+31)*.55,rot=meadow2Rand(i+51)*Math.PI*2;
+ meadow2Dummy.position.set(x,y+h*.34,z);meadow2Dummy.scale.set(.72+meadow2Rand(i+71)*.55,h,.72+meadow2Rand(i+101)*.55);meadow2Dummy.rotation.set(.08*Math.sin(i),rot,.08*Math.cos(i));meadow2Dummy.updateMatrix();meadow2A.setMatrixAt(meadow2Placed,meadow2Dummy.matrix);
+ meadow2Dummy.position.set(x+.13*Math.cos(rot),y+h*.27,z+.13*Math.sin(rot));meadow2Dummy.scale.set(.58,h*.82,.58);meadow2Dummy.rotation.set(.12*Math.cos(i),rot+1.9,.1*Math.sin(i));meadow2Dummy.updateMatrix();meadow2B.setMatrixAt(meadow2Placed,meadow2Dummy.matrix);meadow2Placed++;
+}
+meadow2A.count=meadow2Placed;meadow2B.count=meadow2Placed;meadow2A.castShadow=false;meadow2B.castShadow=false;scene.add(meadow2A,meadow2B);
+for(let i=0;i<108;i++){
+ const a=meadow2Rand(i+401)*Math.PI*2,r=29+meadow2Rand(i+601)*27,x=Math.cos(a)*r,z=Math.sin(a)*r;
+ if(meadow2Routes.some(route=>meadow2Distance(x,z,route)<2.5))continue;
+ const y=outerValleyHeight(x,z),h=.7+meadow2Rand(i+801)*.5;
+ meadow2Dummy.position.set(x,y+h*.55,z);meadow2Dummy.scale.setScalar(.55+meadow2Rand(i+901)*.6);meadow2Dummy.rotation.set(0,meadow2Rand(i+1001)*Math.PI*2,0);meadow2Dummy.updateMatrix();meadow2Flowers.setMatrixAt(meadow2FlowerPlaced++,meadow2Dummy.matrix);
+}
+meadow2Flowers.count=meadow2FlowerPlaced;meadow2Flowers.castShadow=false;scene.add(meadow2Flowers);
+window.__chaos3dPhase='Weltaufbau: Alpine Wiesen abgeschlossen';
+
+
+
 
 
 /* SCULPTED RIDGE SPINES — layered, broken bedrock ribs rise from the valley floor
