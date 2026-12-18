@@ -6986,6 +6986,7 @@ const healthFighters=[...(player?[player]:[]),...bots,...netRemotes.values()];
 healthFighters.forEach(f=>{const u=f.userData;if(!u.hpBar)return;const ratio=THREE.MathUtils.clamp((u.hp??100)/100,0,1);u.hpFill.scale.x=Math.max(.001,ratio);u.hpFill.position.x=-(1-ratio)*.43;u.hpFill.material.color.setHex(ratio>.6?0x59e28a:ratio>.3?0xffc45b:0xff594f);u.hpBar.quaternion.copy(f.quaternion).invert().multiply(camera.quaternion);u.hpBar.visible=f.visible&&u.alive!==false&&ratio>0});
 if(net&&net.readyState===WebSocket.OPEN&&clock.elapsedTime-netPingAt>10){netPingAt=clock.elapsedTime;sendNet({type:'ping',at:Date.now()})}}if(spectatorMode){cameraYaw+=cameraOrbitVelocityX*dt;cameraPitch=THREE.MathUtils.clamp(cameraPitch+cameraOrbitVelocityY*dt,-.12,1.12);const orbitDamping=Math.exp(-5.5*dt);cameraOrbitVelocityX*=orbitDamping;cameraOrbitVelocityY*=orbitDamping;if(Math.abs(cameraOrbitVelocityX)<.002)cameraOrbitVelocityX=0;if(Math.abs(cameraOrbitVelocityY)<.002)cameraOrbitVelocityY=0;const horizontal=Math.cos(cameraPitch)*spectatorRadius;camera.position.set(Math.sin(cameraYaw)*horizontal,2+Math.sin(cameraPitch)*spectatorRadius,Math.cos(cameraYaw)*horizontal);camera.lookAt(0,2,0)}for(let i=effects.length-1;i>=0;i--){const e=effects[i],life=e.life||.25;e.t-=dt;if(e.v){e.m.position.addScaledVector(e.v,dt);e.v.y-=12*dt;e.m.rotation.x+=e.spin*dt;e.m.rotation.y+=e.spin*.7*dt;e.m.scale.multiplyScalar(Math.max(.01,1-dt*1.8))}else if(e.expand){const scale=1+(life-e.t)*e.expandSpeed;e.m.scale.setScalar(scale)}else e.m.scale.setScalar(1+(1-e.t/life)*2);e.m.material.opacity=Math.max(0,e.t/life);if(e.t<=0){scene.remove(e.m);e.m.geometry.dispose();e.m.material.dispose();if(e.texture)e.texture.dispose();effects.splice(i,1)}}const shadowRefreshInterval=graphicsAverageMs>20.5?3:2;if(dynamicNormalFrame%shadowRefreshInterval===0)renderer.shadowMap.needsUpdate=true;
 renderer.render(scene,camera);
+window.__chaos3dFrameCount=(window.__chaos3dFrameCount||0)+1;
 const qualityNow=performance.now();
 if(qualityNow-graphicsWindowStart>=1500){
  graphicsAverageMs=graphicsFrameCount?graphicsFrameTotal/graphicsFrameCount:0;
@@ -7092,4 +7093,23 @@ animate();
  });
  window.addEventListener('chaos-local-start',function(){if(!document.querySelector('#game canvas'))showFailure('Die 3D-Engine wurde nicht gestartet');});
 })();
-</script></body></html>
+</script><script>
+/* Visible iPhone startup diagnostics: do not leave a silent pale screen. */
+(function(){
+ setTimeout(function(){
+  if(window.__chaos3dFrameCount>0)return;
+  if(document.getElementById('chaosStartupDiagnostic'))return;
+  const canvas=document.querySelector('#game canvas');
+  let webgl='nicht verfügbar';
+  if(canvas){try{const gl=canvas.getContext('webgl2')||canvas.getContext('webgl')||canvas.getContext('experimental-webgl');webgl=gl?'Kontext vorhanden':'kein Kontext';}catch(e){webgl='Prüfung fehlgeschlagen: '+e.message;}}
+  const panel=document.createElement('section');panel.id='chaosStartupDiagnostic';
+  Object.assign(panel.style,{position:'fixed',zIndex:'10000',left:'12px',right:'12px',top:'50%',transform:'translateY(-50%)',padding:'18px',borderRadius:'14px',background:'rgba(8,16,29,.97)',border:'1px solid #78eaff',boxShadow:'0 12px 40px #000b',color:'#f4f7fb',font:'13px/1.55 system-ui',whiteSpace:'normal',overflowWrap:'anywhere'});
+  const title=document.createElement('div');title.textContent='CHAOS ARENA · 3D-STARTDIAGNOSE';title.style.cssText='font-weight:900;color:#78eaff;margin-bottom:9px;letter-spacing:.04em';
+  const details=document.createElement('div');
+  details.textContent='Die 3D-Welt hat noch keinen Bildframe gezeichnet. Modul: '+(window.__chaos3dModuleStarted?'gestartet':'nicht gestartet')+' · Phase: '+(window.__chaos3dPhase||'keine Rückmeldung')+' · Canvas: '+(canvas?'vorhanden':'fehlt')+' · WebGL: '+webgl+' · Build: '+(window.__chaos3dBuild||'unbekannt');
+  const hint=document.createElement('div');hint.textContent='Diese Diagnose bleibt sichtbar, damit der Startfehler nicht mehr als leerer heller Bildschirm erscheint.';hint.style.cssText='margin-top:10px;color:#c5d5e6';
+  panel.append(title,details,hint);document.body.appendChild(panel);
+ },9000);
+})();
+</script>
+</body></html>
