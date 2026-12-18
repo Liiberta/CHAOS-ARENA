@@ -3096,6 +3096,53 @@ for(let si=0;si<seepRoutes.length;si++){
 window.__chaos3dPhase='Weltaufbau: Schmelzwasser – Rinnen verbunden';
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
+
+/* WET BANKS & RIPARIAN MOSS — soften the cut channels with damp stone,
+   moss cushions and sparse alpine sedges. Shared instances keep the detail
+   dense without creating hundreds of separate draw calls. */
+window.__chaos3dPhase='Weltaufbau: Bachufer – nasse Felsen und Moos';
+const bankStoneGeo=new THREE.DodecahedronGeometry(1,1);
+const bankStoneMat=mat(0x68736d,.035,.97),bankWetMat=mat(0x3e5550,.02,.99);
+const bankMossGeo=new THREE.SphereGeometry(1,8,6);
+const bankMossMat=new THREE.MeshStandardMaterial({color:0x536d50,roughness:1});
+const bankSedgeGeo=new THREE.ConeGeometry(.075,.8,5);
+const bankSedgeMat=new THREE.MeshStandardMaterial({color:0x82916a,roughness:.94});
+const bankStones=new THREE.InstancedMesh(bankStoneGeo,bankStoneMat,432);
+const bankWetStones=new THREE.InstancedMesh(bankStoneGeo,bankWetMat,288);
+const bankMoss=new THREE.InstancedMesh(bankMossGeo,bankMossMat,288);
+const bankSedges=new THREE.InstancedMesh(bankSedgeGeo,bankSedgeMat,216);
+const bankDummy=new THREE.Object3D();let bankStoneCount=0,bankWetCount=0,bankMossCount=0,bankSedgeCount=0;
+for(let bi=0;bi<seepRoutes.length;bi++){
+ const pts=seepRoutes[bi].map(([x,z])=>new THREE.Vector3(x,outerValleyHeight(x,z)+.23,z));
+ const curve=new THREE.CatmullRomCurve3(pts);
+ for(let j=0;j<24;j++){
+  const u=(j+.5)/24,p=curve.getPointAt(u),t=curve.getTangentAt(u),len=Math.hypot(t.x,t.z)||1;
+  for(const side of [-1,1]){
+   const nx=t.z/len*side,nz=-t.x/len*side;
+   const spread=.48+((j*7+bi*3)%5)*.16;
+   const x=p.x+nx*spread,z=p.z+nz*spread,y=outerValleyHeight(x,z);
+   const sc=.16+((j*11+bi*5)%7)*.075;
+   bankDummy.position.set(x,y+.13,z);bankDummy.scale.set(sc*1.55,sc*.62,sc);bankDummy.rotation.set(.1*Math.sin(j),j*.61+bi,.08*Math.cos(j));bankDummy.updateMatrix();bankStones.setMatrixAt(bankStoneCount++,bankDummy.matrix);
+   if(j%2===0){
+    bankDummy.position.set(x+nx*.17,y+.075,z+nz*.17);bankDummy.scale.set(sc*1.32,.12+sc*.18,sc*.86);bankDummy.rotation.set(.08,j*.4,.04);bankDummy.updateMatrix();bankWetStones.setMatrixAt(bankWetCount++,bankDummy.matrix);
+   }
+   if(j%2===1){
+    bankDummy.position.set(x+nx*.28,y+.16,z+nz*.28);bankDummy.scale.set(.24+(j%3)*.07,.075,.19+(bi%2)*.04);bankDummy.rotation.set(.1,j*.7,.12);bankDummy.updateMatrix();bankMoss.setMatrixAt(bankMossCount++,bankDummy.matrix);
+   }
+   if(j%3===0&&side===1){
+    bankDummy.position.set(x+nx*.48,y+.42,z+nz*.48);bankDummy.scale.set(.62,.62,.62);bankDummy.rotation.set(0,j*.9,0);bankDummy.updateMatrix();bankSedges.setMatrixAt(bankSedgeCount++,bankDummy.matrix);
+   }
+  }
+ }
+ window.__chaos3dPhase='Weltaufbau: Bachufer – Abschnitt '+(bi+1)+' von 6';
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+bankStones.count=bankStoneCount;bankWetStones.count=bankWetCount;bankMoss.count=bankMossCount;bankSedges.count=bankSedgeCount;
+bankStones.castShadow=true;bankStones.receiveShadow=true;bankWetStones.receiveShadow=true;bankMoss.castShadow=true;bankSedges.castShadow=true;
+scene.add(bankStones);scene.add(bankWetStones);scene.add(bankMoss);scene.add(bankSedges);
+window.__chaos3dPhase='Weltaufbau: Bachufer – abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
+
 /* TRIBUTARY NETWORK — small feeder creeks visibly connect the eastern tarn,
    western pine shelf and southern meltwater basin to the existing cascades. */
 window.__chaos3dPhase='Weltaufbau: Bachsystem – Quellarme';
