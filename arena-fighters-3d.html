@@ -9045,6 +9045,42 @@ const reactorCore=new THREE.Mesh(new THREE.TorusGeometry(1.72,.045,8,128),reacto
 reactorCore.rotation.x=Math.PI/2;reactorCore.position.y=.085;arenaFoundation.add(reactorCore);
 window.__chaos3dPhase='Weltabschluss: Reaktorkreise und vier Portal-Lichtzonen abgeschlossen';
 
+/* ORBITAL HOLO-CROWN — a segmented suspended ring crowns the twelve-column
+   gallery. Its dark alloy ribs, cyan edge filaments and white signal nodes
+   create a layered skyline without adding real-time shadow casters. */
+window.__chaos3dPhase='Weltabschluss: Schwebende Holo-Krone';
+const holoCrownBaseMat=mat(0x243b4b,.86,.24);
+const holoCrownGlowMat=new THREE.MeshStandardMaterial({color:0x42dfff,emissive:0x0aaed8,emissiveIntensity:1.9,metalness:.38,roughness:.22});
+const holoCrownWhiteMat=new THREE.MeshStandardMaterial({color:0xd9fbff,emissive:0x70eaff,emissiveIntensity:1.5,metalness:.15,roughness:.18});
+const holoCrownSegments=new THREE.InstancedMesh(new THREE.TorusGeometry(14.55,.105,8,24,Math.PI/6-.035),holoCrownBaseMat,12);
+const holoCrownFilaments=new THREE.InstancedMesh(new THREE.TorusGeometry(14.55,.027,6,24,Math.PI/6-.035),holoCrownGlowMat,12);
+const holoCrownNodes=new THREE.InstancedMesh(new THREE.OctahedronGeometry(.19,1),holoCrownWhiteMat,24);
+const holoCrownDummy=new THREE.Object3D();
+for(let i=0;i<12;i++){
+ const a=i*Math.PI/6;
+ holoCrownDummy.position.set(0,6.55,0);holoCrownDummy.rotation.set(Math.PI/2,0,a);holoCrownDummy.scale.set(1,1,1);holoCrownDummy.updateMatrix();holoCrownSegments.setMatrixAt(i,holoCrownDummy.matrix);
+ holoCrownDummy.position.y=6.55;holoCrownDummy.updateMatrix();holoCrownFilaments.setMatrixAt(i,holoCrownDummy.matrix);
+ for(let side of [0,1]){
+  const t=a+side*(Math.PI/6-.035),r=14.55;
+  holoCrownDummy.position.set(Math.cos(t)*r,6.55,Math.sin(t)*r);
+  holoCrownDummy.rotation.set(t*.4,t,0);holoCrownDummy.scale.setScalar(1);holoCrownDummy.updateMatrix();holoCrownNodes.setMatrixAt(i*2+side,holoCrownDummy.matrix);
+ }
+}
+holoCrownSegments.castShadow=false;holoCrownFilaments.castShadow=false;
+arenaFoundation.add(holoCrownSegments,holoCrownFilaments,holoCrownNodes);
+// Twelve downward-facing micro-projectors make the suspended crown read as active hardware.
+const holoProjectorGeo=new THREE.CylinderGeometry(.13,.22,.24,8);
+const holoProjectors=new THREE.InstancedMesh(holoProjectorGeo,holoCrownBaseMat,12);
+const holoProjectorGlow=new THREE.InstancedMesh(new THREE.SphereGeometry(.09,8,6),holoCrownGlowMat,12);
+for(let i=0;i<12;i++){
+ const a=(i+.5)*Math.PI/6,x=Math.cos(a)*14.55,z=Math.sin(a)*14.55;
+ holoCrownDummy.position.set(x,6.36,z);holoCrownDummy.rotation.set(0,0,0);holoCrownDummy.scale.set(1,1,1);holoCrownDummy.updateMatrix();holoProjectors.setMatrixAt(i,holoCrownDummy.matrix);
+ holoCrownDummy.position.y=6.2;holoCrownDummy.updateMatrix();holoProjectorGlow.setMatrixAt(i,holoCrownDummy.matrix);
+}
+arenaFoundation.add(holoProjectors,holoProjectorGlow);
+window.__chaos3dPhase='Weltabschluss: Holo-Krone und zwölf Projektormodule abgeschlossen';
+
+
 
 
 
