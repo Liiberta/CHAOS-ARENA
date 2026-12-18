@@ -443,6 +443,38 @@ for(let span=0;span<12;span++){
 arenaFriezePlaques.instanceMatrix.needsUpdate=true;
 arenaFriezeStuds.instanceMatrix.needsUpdate=true;
 scene.add(arenaFriezePlaques,arenaFriezeStuds);
+/* ARCHITRAVE SUPPORT CORBELS — paired carved brackets visually carry each lintel span back toward its columns. */
+const arenaCorbelBodyGeo=new THREE.BoxGeometry(.34,.52,.52);
+const arenaCorbelShoulderGeo=new THREE.BoxGeometry(.56,.12,.62);
+const arenaCorbelInlayGeo=new THREE.BoxGeometry(.12,.035,.035);
+const arenaCorbelBodies=new THREE.InstancedMesh(arenaCorbelBodyGeo,stoneLight,24);
+const arenaCorbelShoulders=new THREE.InstancedMesh(arenaCorbelShoulderGeo,arenaColumnBronzeMat,24);
+const arenaCorbelInlays=new THREE.InstancedMesh(arenaCorbelInlayGeo,arenaColumnGlowMat,24);
+const arenaCorbelDummy=new THREE.Object3D();
+let arenaCorbelIndex=0;
+for(let span=0;span<12;span++){
+ const a=span*Math.PI/6,next=a+Math.PI/6;
+ const x1=Math.cos(a)*12.8,z1=Math.sin(a)*12.8;
+ const x2=Math.cos(next)*12.8,z2=Math.sin(next)*12.8;
+ const dx=x2-x1,dz=z2-z1,yaw=-Math.atan2(dz,dx);
+ for(const t of [.28,.72]){
+  const x=THREE.MathUtils.lerp(x1,x2,t),z=THREE.MathUtils.lerp(z1,z2,t);
+  arenaCorbelDummy.position.set(x,4.82,z);
+  arenaCorbelDummy.rotation.set(0,yaw,0);
+  arenaCorbelDummy.scale.set(1,1,1);arenaCorbelDummy.updateMatrix();
+  arenaCorbelBodies.setMatrixAt(arenaCorbelIndex,arenaCorbelDummy.matrix);
+  arenaCorbelDummy.position.y=4.99;arenaCorbelDummy.updateMatrix();
+  arenaCorbelShoulders.setMatrixAt(arenaCorbelIndex,arenaCorbelDummy.matrix);
+  arenaCorbelDummy.position.set(x,4.83,z+.265);
+  arenaCorbelDummy.scale.set(1,1,1);arenaCorbelDummy.updateMatrix();
+  arenaCorbelInlays.setMatrixAt(arenaCorbelIndex,arenaCorbelDummy.matrix);
+  arenaCorbelIndex++;
+ }
+}
+arenaCorbelBodies.instanceMatrix.needsUpdate=true;
+arenaCorbelShoulders.instanceMatrix.needsUpdate=true;
+arenaCorbelInlays.instanceMatrix.needsUpdate=true;
+scene.add(arenaCorbelBodies,arenaCorbelShoulders,arenaCorbelInlays);
 window.__chaos3dPhase='Weltaufbau: Materialbibliothek wird vorbereitet';
 /* COMPLETE ENVIRONMENT ART PASS — grounded fantasy sanctuary in a vast floating valley.
    The original circular combat platform and all fighter/gameplay code remain untouched. */
