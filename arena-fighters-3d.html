@@ -605,6 +605,9 @@ for(let row=0;row<3;row++){window.__chaos3dPhase='Weltaufbau: Gebirgskulisse –
 const alpineFoothills=[],foothillPines=[];
 const foothillRockGeo=new THREE.DodecahedronGeometry(1,2);
 const foothillPineMat=[mat(0x263f36,.01,.98),mat(0x355747,.01,.96),mat(0x496b50,.01,.95)];
+// Independent pine geometry is declared before the foothill loop (the valley terrace geometry is created later).
+const foothillPineTrunkGeo=new THREE.CylinderGeometry(.075,.12,1.05,7);
+const foothillPineCrownGeo=[new THREE.ConeGeometry(.58,.95,8),new THREE.ConeGeometry(.43,.82,8),new THREE.ConeGeometry(.29,.68,8)];
 for(let row=0;row<2;row++){
   window.__chaos3dPhase='Weltaufbau: Felsvorberge – Reihe '+(row+1)+' von 2';
   const ridge=new THREE.Group();ridge.position.set(0,-1.7-row*.55,-27-row*5.2);scene.add(ridge);
@@ -618,8 +621,8 @@ for(let row=0;row<2;row++){
     }
     if(i%3===0){
       const pine=new THREE.Group();pine.position.set(x+(i%2?1:-1)*1.2,.72,z-.25);ridge.add(pine);
-      const trunk=new THREE.Mesh(valleyPineTrunkGeo,wood);trunk.position.y=.48;pine.add(trunk);
-      for(let k=0;k<3;k++){const crown=new THREE.Mesh(valleyPineCrownGeo[k],foothillPineMat[(i+k)%3]);crown.position.y=.88+k*.43;crown.scale.setScalar(1.15-k*.13);crown.castShadow=true;pine.add(crown)}
+      const trunk=new THREE.Mesh(foothillPineTrunkGeo,wood);trunk.position.y=.48;pine.add(trunk);
+      for(let k=0;k<3;k++){const crown=new THREE.Mesh(foothillPineCrownGeo[k],foothillPineMat[(i+k)%3]);crown.position.y=.88+k*.43;crown.scale.setScalar(1.15-k*.13);crown.castShadow=true;pine.add(crown)}
       foothillPines.push({mesh:pine,phase:i*.61+row,sway:.012+(i%3)*.006});
     }
   }
