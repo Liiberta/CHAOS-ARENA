@@ -2703,7 +2703,7 @@ window.__chaos3dPhase='Weltaufbau: Talpass abgeschlossen';
    another readable landmark and a softer transition between forest and rock. */
 window.__chaos3dPhase='Weltaufbau: Östliches Hochmoor – Uferterrassen';
 const tarnCenter=new THREE.Vector3(39.5,outerValleyHeight(39.5,5.5),5.5);
-const tarnMeadowMat=mat(0x78836a,.02,.99),tarnShoreMat=mat(0x8c8978,.06,.94);
+const tarnMeadowMat=mat(0x78836a,.02,.99),tarnShoreMat=mat(0x8c8978,.06,.94),tarnRockMat=mat(0x59645f,.04,.97);
 const tarnWaterMat=new THREE.MeshPhysicalMaterial({color:0x719b9c,roughness:.13,metalness:.08,transparent:true,opacity:.82,clearcoat:1,clearcoatRoughness:.08,side:THREE.DoubleSide});
 const tarnBank=new THREE.Mesh(new THREE.CircleGeometry(1,64),tarnMeadowMat);
 tarnBank.rotation.x=-Math.PI/2;tarnBank.position.set(tarnCenter.x,tarnCenter.y+.035,tarnCenter.z);tarnBank.scale.set(8.8,5.9,1);tarnBank.receiveShadow=true;scene.add(tarnBank);
@@ -2711,7 +2711,7 @@ const tarnWater=new THREE.Mesh(new THREE.CircleGeometry(1,64),tarnWaterMat);
 tarnWater.rotation.x=-Math.PI/2;tarnWater.position.set(tarnCenter.x,tarnCenter.y+.09,tarnCenter.z);tarnWater.scale.set(5.5,3.55,1);scene.add(tarnWater);
 const tarnRim=new THREE.Mesh(new THREE.TorusGeometry(1, .16, 8, 72),tarnShoreMat);
 tarnRim.rotation.x=Math.PI/2;tarnRim.position.set(tarnCenter.x,tarnCenter.y+.13,tarnCenter.z);tarnRim.scale.set(5.7,3.7,1);tarnRim.castShadow=true;scene.add(tarnRim);
-const tarnRockGeo=new THREE.DodecahedronGeometry(1,1),tarnRocks=new THREE.InstancedMesh(tarnRockGeo,outerCascadeRockMat,38),tarnDummy=new THREE.Object3D();
+const tarnRockGeo=new THREE.DodecahedronGeometry(1,1),tarnRocks=new THREE.InstancedMesh(tarnRockGeo,tarnRockMat,38),tarnDummy=new THREE.Object3D();
 for(let i=0;i<38;i++){
  const a=i*2.399963,rx=6.1+(i%4)*.68,rz=4.05+(i%3)*.52,x=tarnCenter.x+Math.cos(a)*rx,z=tarnCenter.z+Math.sin(a)*rz,y=outerValleyHeight(x,z);
  const sc=.35+(i%5)*.13;tarnDummy.position.set(x,y+.13,z);tarnDummy.scale.set(sc*1.6,sc*.8,sc);tarnDummy.rotation.set(.13*Math.sin(i),a,.12*Math.cos(i));tarnDummy.updateMatrix();tarnRocks.setMatrixAt(i,tarnDummy.matrix);
