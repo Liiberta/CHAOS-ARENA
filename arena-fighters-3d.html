@@ -8346,7 +8346,6 @@ function hit(f){
     t.userData.counterWindow=.8;
     u.cool=Math.max(u.cool,.58);u.hitReact=.38;u.flash=.2;
     u.vel.addScaledVector(t.userData.face,-5.5);
-    floatingDamage(t.position,0,true);
     impactBurst(t.position,0x8ff7ff);pulse(t.position,0x8ff7ff);
    }else{
     if(t.userData.bot&&t.userData.kind==='guardian'&&guarded)t.userData.aiCounterWindow=.52;
