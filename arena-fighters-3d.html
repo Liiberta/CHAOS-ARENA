@@ -620,6 +620,37 @@ for(const side of [-1,1]){
  const threshold=new THREE.Mesh(new THREE.BoxGeometry(1.68,.09,.22),portalBronzeMat);threshold.position.set(0,.29,.48);connector.add(threshold);
  shrineGardenCourts.push({group:court,planters,side});
 }
+/* GARDEN PERGOLAS — open stone-and-bronze frames give both shrine courts a finished architectural edge. */
+window.__chaos3dPhase='Weltaufbau: Pergolen und Gartengalerien';
+const shrineGardenPergolas=[];
+shrineGardenCourts.forEach(({group,side})=>{
+ const pergola=new THREE.Group();group.add(pergola);
+ const posts=[];
+ for(const x of [-2.08,2.08])for(const z of [-1.62,1.62]){
+  const plinth=new THREE.Mesh(new THREE.BoxGeometry(.48,.22,.48),rockLit);plinth.position.set(x,.34,z);plinth.castShadow=true;pergola.add(plinth);
+  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.105,.16,2.42,9),stoneLight);shaft.position.set(x,1.66,z);shaft.castShadow=true;shaft.receiveShadow=true;pergola.add(shaft);
+  const footBand=new THREE.Mesh(new THREE.TorusGeometry(.145,.035,6,12),portalBronzeMat);footBand.rotation.x=Math.PI/2;footBand.position.set(x,.72,z);pergola.add(footBand);
+  const capital=new THREE.Mesh(new THREE.BoxGeometry(.42,.2,.42),carved);capital.position.set(x,2.91,z);pergola.add(capital);
+  const finial=new THREE.Mesh(new THREE.OctahedronGeometry(.19,0),waystoneGlowMat);finial.position.set(x,3.2,z);pergola.add(finial);posts.push(finial);
+ }
+ // Perimeter lintels and a sequence of open rafters leave the sanctuary visible from the arena.
+ for(const z of [-1.62,1.62]){
+  const lintel=new THREE.Mesh(new THREE.BoxGeometry(4.5,.22,.28),rockLit);lintel.position.set(0,3.08,z);lintel.castShadow=true;pergola.add(lintel);
+ }
+ for(let n=0;n<7;n++){
+  const x=-1.8+n*.6;
+  const rafter=new THREE.Mesh(new THREE.BoxGeometry(.16,.16,3.55),stoneLight);rafter.position.set(x,3.22,0);rafter.castShadow=true;pergola.add(rafter);
+  const bronzeTip=new THREE.Mesh(new THREE.BoxGeometry(.19,.045,.18),portalBronzeMat);bronzeTip.position.set(x,3.31,0);pergola.add(bronzeTip);
+ }
+ // Small hanging lanterns mark the garden entrance without adding harsh neon light.
+ const lamps=[];
+ for(const z of [-1.05,1.05]){
+  const chain=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.38,6),bronze);chain.position.set(0,2.72,z);pergola.add(chain);
+  const housing=new THREE.Mesh(new THREE.OctahedronGeometry(.19,1),portalBronzeMat);housing.position.set(0,2.48,z);pergola.add(housing);
+  const glow=new THREE.Mesh(new THREE.SphereGeometry(.085,9,7),waystoneGlowMat);glow.position.set(0,2.48,z);pergola.add(glow);lamps.push(glow);
+ }
+ shrineGardenPergolas.push({group:pergola,posts,lamps,side});
+});
 window.__chaos3dPhase='Weltaufbau: Wasserfälle und Wassergeometrie';
 // Waterfalls pour from three natural shelves; transparent layered sheets and foam ribbons animate in the game loop.
 function waterfall(x,z,top,height,width){const g=new THREE.Group();g.position.set(x,top,z);scene.add(g);const sheetGeo=new THREE.PlaneGeometry(width,height,14,36),sheetBase=Float32Array.from(sheetGeo.attributes.position.array),sheet=new THREE.Mesh(sheetGeo,waterDeep);sheet.position.y=-height/2;g.add(sheet);for(let i=0;i<7;i++){const ribbon=new THREE.Mesh(new THREE.PlaneGeometry(.035+(i%3)*.025,height*.96),waterFoam);ribbon.position.set((i-3)*width/8,-height/2,.035);g.add(ribbon)}const lip=new THREE.Mesh(new THREE.TorusGeometry(width*.48,.12,8,40),waterFoam);lip.position.set(0,0,.06);g.add(lip);const streams=[];for(let i=0;i<11;i++){const bead=new THREE.Mesh(new THREE.SphereGeometry(.052+(i%3)*.018,7,6),waterFoam);bead.scale.set(.72,2.4+(i%3)*.55,.38);bead.position.set((Math.sin(i*2.41)*.39)*width,-((i*1.73)%height),.09+(i%3)*.018);g.add(bead);streams.push({mesh:bead,baseX:bead.position.x,phase:i*.73,speed:1.6+(i%4)*.42,scale:bead.scale.y})}waterfalls.push({group:g,phase:x*.17+z*.11,height,streams,sheetGeo,sheetBase});}
