@@ -4843,6 +4843,47 @@ for(const u of [.1,.38,.68,.94]){
 await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
 window.__chaos3dPhase='Weltaufbau: Zugang zur Eishöhle abgeschlossen';
 
+
+/* FROSTWARD WAYSTATION — a compact alpine refuge beside the new cave
+   approach, with a windbreak, covered bench, supply niche and warm beacon. */
+window.__chaos3dPhase='Weltaufbau: Frostwacht-Unterstand';
+const fwStation=new THREE.Group();scene.add(fwStation);
+const fwX=26.25,fwZ=47.75,fwY=outerValleyHeight(fwX,fwZ)+.86;
+fwStation.position.set(fwX,fwY,fwZ);
+const fwStone=mat(0x687a78,.16,.9),fwPale=mat(0xa6b8ad,.14,.82),fwWood=mat(0x594a39,.06,.94),fwRoof=mat(0x354b4a,.18,.88),fwWarm=new THREE.MeshStandardMaterial({color:0xffbd70,emissive:0xff8a36,emissiveIntensity:1.15,roughness:.35});
+const fwBase=new THREE.Mesh(new THREE.BoxGeometry(5.2,.34,3.8),fwStone);fwBase.position.y=.12;fwBase.receiveShadow=true;fwStation.add(fwBase);
+for(let x of [-2.25,2.25])for(let z of [-1.48,1.48]){
+ const pier=new THREE.Mesh(new THREE.BoxGeometry(.48,1.55,.48),fwPale);pier.position.set(x,.94,z);pier.castShadow=true;fwStation.add(pier);
+}
+for(let z of [-1.48,1.48]){
+ const wall=new THREE.Mesh(new THREE.BoxGeometry(4.35,1.12,.28),fwStone);wall.position.set(0,.82,z);wall.castShadow=true;wall.receiveShadow=true;fwStation.add(wall);
+ for(let j=0;j<7;j++){const block=new THREE.Mesh(new THREE.BoxGeometry(.57,.16,.34),fwPale);block.position.set(-1.72+j*.57,1.4,z);fwStation.add(block)}
+}
+const fwBack=new THREE.Mesh(new THREE.BoxGeometry(.28,1.55,2.7),fwStone);fwBack.position.set(-2.28,.92,0);fwStation.add(fwBack);
+const fwBeam=new THREE.Mesh(new THREE.BoxGeometry(5.25,.2,.2),fwWood);fwBeam.position.set(0,2.05,0);fwBeam.castShadow=true;fwStation.add(fwBeam);
+for(let x of [-2.25,2.25]){const post=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,2.25,7),fwWood);post.position.set(x,1.55,0);post.castShadow=true;fwStation.add(post)}
+const fwRoofGeo=new THREE.BufferGeometry(),fwVerts=new Float32Array([
+ -2.9,2.08,-1.95, 2.9,2.08,-1.95, 0,2.88,-1.95,
+ -2.9,2.08,1.95, 0,2.88,1.95, 2.9,2.08,1.95,
+ -2.9,2.08,-1.95,0,2.88,-1.95,0,2.88,1.95,
+ -2.9,2.08,-1.95,0,2.88,1.95,-2.9,2.08,1.95,
+ 2.9,2.08,-1.95,2.9,2.08,1.95,0,2.88,1.95,
+ 2.9,2.08,-1.95,0,2.88,1.95,0,2.88,-1.95
+]);fwRoofGeo.setAttribute('position',new THREE.BufferAttribute(fwVerts,3));fwRoofGeo.computeVertexNormals();
+const fwRoofMesh=new THREE.Mesh(fwRoofGeo,new THREE.MeshStandardMaterial({color:0x405b5b,roughness:.78,side:THREE.DoubleSide}));fwRoofMesh.castShadow=true;fwStation.add(fwRoofMesh);
+for(let j=0;j<9;j++){const slat=new THREE.Mesh(new THREE.BoxGeometry(.055,.055,3.9),fwWood);slat.position.set(-2.45+j*.61,2.18,0);slat.rotation.z=(j-4)*.12;fwStation.add(slat)}
+const fwBench=new THREE.Group();fwBench.position.set(.5,.42,.55);fwStation.add(fwBench);
+for(let j=0;j<3;j++){const seat=new THREE.Mesh(new THREE.BoxGeometry(1.65,.12,.2),fwWood);seat.position.set(0,j*.18,0);fwBench.add(seat)}
+for(let x of [-.68,.68]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.13,.55,.16),fwStone);leg.position.set(x,-.12,0);fwBench.add(leg)}
+const fwSupply=new THREE.Mesh(new THREE.BoxGeometry(.65,.62,.48),fwWood);fwSupply.position.set(-1.55,.48,.55);fwStation.add(fwSupply);
+const fwBeacon=new THREE.Group();fwBeacon.position.set(1.78,1.45,-.75);fwStation.add(fwBeacon);
+const fwBowl=new THREE.Mesh(new THREE.CylinderGeometry(.27,.19,.24,9),fwStone);fwBowl.position.y=.05;fwBeacon.add(fwBowl);
+const fwFlame=new THREE.Mesh(new THREE.IcosahedronGeometry(.15,1),fwWarm);fwFlame.position.y=.32;fwBeacon.add(fwFlame);
+const fwLight=new THREE.PointLight(0xffa65e,.85,6,2);fwLight.position.y=.55;fwBeacon.add(fwLight);
+for(let j=0;j<5;j++){const cairn=new THREE.Mesh(new THREE.DodecahedronGeometry(.28+(j%2)*.12,0),j%2?fwPale:fwStone);cairn.position.set(-3.1+(j%3)*.22,outerValleyHeight(fwX-3.1+(j%3)*.22,fwZ+2.35+j*.42)-fwY+.18,2.35+j*.42);cairn.rotation.set(.2*j,.7*j,.12*j);cairn.castShadow=true;fwStation.add(cairn)}
+await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
+window.__chaos3dPhase='Weltaufbau: Frostwacht-Unterstand abgeschlossen';
+
 /* SILVERPINE GROVE — a substantial woodland shoulder above Stonebridge.
    Layered fir crowns, mossy roots, fallen trunks, fern beds and dusk fireflies
    create a natural transition from the hamlet into the high alpine forest. */
