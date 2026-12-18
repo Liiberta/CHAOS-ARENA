@@ -1006,19 +1006,31 @@ for(const side of [-1,1]){
   const wall=new THREE.Mesh(new THREE.BoxGeometry(.22,.62,3.85),darkStone);wall.position.set(x,.48,0);wall.castShadow=true;court.add(wall);
   const coping=new THREE.Mesh(new THREE.BoxGeometry(.34,.12,3.98),stoneLight);coping.position.set(x,.84,0);court.add(coping);
  }
- window.__chaos3dPhase='Schreingarten '+(side<0?'links':'rechts')+': Pflanztröge';
- // Two planted stone troughs bring natural colour into the architectural court.
+ window.__chaos3dPhase='Schreingarten '+(side<0?'links':'rechts')+': Pflanztröge – Geometrien vorbereiten';
+ // Shared geometry and instancing keep the detailed planting light on mobile GPUs.
+ await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
  const planters=[];
+ const planterBasinGeo=new THREE.BoxGeometry(1.35,.42,.62);
+ const planterSoilGeo=new THREE.BoxGeometry(1.13,.08,.42);
+ const planterStemGeo=new THREE.ConeGeometry(.12,.66,6);
+ const planterBlossomGeo=new THREE.SphereGeometry(.12,8,7);
+ const planterDummy=new THREE.Object3D();
  for(const z of [-1.22,1.22]){
-  const planter=new THREE.Group();planter.position.set(side*.0,.24,z);court.add(planter);
-  const basin=new THREE.Mesh(new THREE.BoxGeometry(1.35,.42,.62),rockLit);basin.position.y=.22;planter.add(basin);
-  const soil=new THREE.Mesh(new THREE.BoxGeometry(1.13,.08,.42),mossDark);soil.position.y=.47;planter.add(soil);
+  window.__chaos3dPhase='Schreingarten '+(side<0?'links':'rechts')+': Pflanztröge – Beet '+(z<0?'1':'2');
+  const planter=new THREE.Group();planter.position.set(0,.24,z);court.add(planter);
+  const basin=new THREE.Mesh(planterBasinGeo,rockLit);basin.position.y=.22;planter.add(basin);
+  const soil=new THREE.Mesh(planterSoilGeo,mossDark);soil.position.y=.47;planter.add(soil);
+  const stems=new THREE.InstancedMesh(planterStemGeo,leaves,5);
   for(let n=0;n<5;n++){
-   const stem=new THREE.Mesh(new THREE.ConeGeometry(.12,.58+(n%2)*.18,6),n%2?leaves:mossMat);
-   stem.position.set((n-2)*.2,.78+(n%2)*.05,(n%2-.5)*.12);stem.rotation.z=(n-2)*.09;stem.castShadow=true;planter.add(stem);
+   planterDummy.position.set((n-2)*.2,.78+(n%2)*.05,(n%2-.5)*.12);
+   planterDummy.rotation.set(0,0,(n-2)*.09);
+   planterDummy.scale.set(1,1+(n%2)*.27,1);planterDummy.updateMatrix();
+   stems.setMatrixAt(n,planterDummy.matrix);
   }
-  const blossom=new THREE.Mesh(new THREE.SphereGeometry(.12,8,7),waystoneGlowMat);blossom.position.set(0,1.05,0);planter.add(blossom);
+  stems.instanceMatrix.needsUpdate=true;stems.castShadow=true;planter.add(stems);
+  const blossom=new THREE.Mesh(planterBlossomGeo,waystoneGlowMat);blossom.position.set(0,1.05,0);planter.add(blossom);
   planters.push(blossom);
+  await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
  }
  window.__chaos3dPhase='Schreingarten '+(side<0?'links':'rechts')+': Verbindungsstufen';
  // A short stepped connector turns the garden into a usable continuation of the covered cloister.
