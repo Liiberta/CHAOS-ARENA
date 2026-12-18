@@ -1240,6 +1240,54 @@ for(const side of [-1,1]){
 window.__chaos3dPhase='Weltaufbau: Spiegelbecken am Sanktuarium abgeschlossen';
 await yieldWorldBuild();
 
+
+/* FORMAL SANCTUARY PARTERRES — planted garden panels soften the stone transition around the reflecting pools. */
+window.__chaos3dPhase='Weltaufbau: Formale Sanktuariumsgaerten';
+const parterreBedMat=mat(0x53654d,.02,.98);
+const parterreEdgeMat=mat(0x96917d,.12,.88);
+const parterreBronzeMat=new THREE.MeshStandardMaterial({color:0x92764c,roughness:.48,metalness:.58});
+const parterreLeafMats=[mat(0x385b43,.01,.98),mat(0x55744e,.01,.97),mat(0x789064,.01,.94)];
+const parterreFlowerMat=new THREE.MeshStandardMaterial({color:0xd9b7a0,roughness:.48,metalness:.04});
+const parterreShrubGeo=new THREE.SphereGeometry(.22,9,7);
+const parterreDummy=new THREE.Object3D();
+const parterreShrubs=new THREE.InstancedMesh(parterreShrubGeo,parterreLeafMats[1],32);
+let parterreCount=0;
+for(const side of [-1,1]){
+ const garden=new THREE.Group();garden.position.set(side*14.25,-.55,-15.35);scene.add(garden);
+ const earth=new THREE.Mesh(new THREE.BoxGeometry(2.55,.18,4.35),parterreBedMat);earth.position.y=.02;earth.receiveShadow=true;garden.add(earth);
+ // Low cut-stone kerbs frame a pair of planted beds while keeping the route open.
+ for(const [w,h,d,x,z] of [[2.72,.24,.2,0,-2.17],[2.72,.24,.2,0,2.17],[.2,.24,4.2,-1.27,0],[.2,.24,4.2,1.27,0]]){
+  const kerb=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),parterreEdgeMat);kerb.position.set(x,.17,z);kerb.castShadow=true;kerb.receiveShadow=true;garden.add(kerb);
+ }
+ for(const x of [-.78,.78]){
+  const hedge=new THREE.Mesh(new THREE.BoxGeometry(.42,.48,3.55),parterreLeafMats[0]);hedge.position.set(x,.39,0);hedge.castShadow=true;garden.add(hedge);
+  const bronzeFoot=new THREE.Mesh(new THREE.BoxGeometry(.48,.055,3.62),parterreBronzeMat);bronzeFoot.position.set(x,.22,0);garden.add(bronzeFoot);
+ }
+ // Rounded clipped shrubs form a restrained rhythm along the centre strip.
+ for(let n=0;n<8;n++){
+  const z=-1.52+n*.435;
+  parterreDummy.position.set(side*14.25+side*.0,-.55+.38,-15.35+z);
+  parterreDummy.position.set(0,.39,z);
+  parterreDummy.scale.set(.86,1.08,.86);parterreDummy.rotation.set(0,n*.47,0);parterreDummy.updateMatrix();
+  parterreShrubs.setMatrixAt(parterreCount++,parterreDummy.matrix);
+  if(n%2===0){
+   const flower=new THREE.Mesh(new THREE.SphereGeometry(.105,8,6),parterreFlowerMat);
+   flower.position.set(0,.68,z);flower.scale.set(1,.62,1);garden.add(flower);
+  }
+ }
+ // End urns repeat the temple's carved stone and bronze vocabulary.
+ for(const z of [-1.72,1.72]){
+  const foot=new THREE.Mesh(new THREE.CylinderGeometry(.28,.34,.2,10),parterreBronzeMat);foot.position.set(0,.34,z);garden.add(foot);
+  const urn=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,.48,10,1,true),carved);urn.position.set(0,.66,z);urn.castShadow=true;garden.add(urn);
+  const lip=new THREE.Mesh(new THREE.TorusGeometry(.24,.045,7,20),parterreBronzeMat);lip.rotation.x=Math.PI/2;lip.position.set(0,.91,z);garden.add(lip);
+  const topiary=new THREE.Mesh(new THREE.SphereGeometry(.27,10,8),parterreLeafMats[2]);topiary.position.set(0,1.17,z);topiary.scale.set(.8,1.2,.8);garden.add(topiary);
+ }
+ await yieldWorldBuild();
+}
+parterreShrubs.count=parterreCount;parterreShrubs.instanceMatrix.needsUpdate=true;parterreShrubs.castShadow=true;scene.add(parterreShrubs);
+window.__chaos3dPhase='Weltaufbau: Formale Sanktuariumsgaerten abgeschlossen';
+await yieldWorldBuild();
+
 window.__chaos3dPhase='Weltaufbau: Treppen und Zugangswege';
 // Broad ceremonial stair and worn paving lead toward the sanctuary without crossing the combat floor.
 for(let i=0;i<13;i++){const z=-11-i*.78,w=4.8+i*.32;const slab=new THREE.Mesh(new THREE.BoxGeometry(w,.2,.68),i%3?stoneLight:carved);slab.position.set(0,-.78,z);slab.rotation.y=(i%2?-.018:.018);slab.receiveShadow=true;scene.add(slab);for(let side of [-1,1]){const edge=new THREE.Mesh(new THREE.BoxGeometry(.12,.28,.74),bronze);edge.position.set(side*(w/2),-.72,z);scene.add(edge)}}
