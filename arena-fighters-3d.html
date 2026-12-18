@@ -4085,9 +4085,8 @@ const finalLandformSample=(route,t)=>{
  const points=Array.isArray(route)?route.filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])):[];
  if(points.length<2)return {x:0,z:0};
  const q=Math.max(0,Math.min(1,Number.isFinite(t)?t:0))*(points.length-1),i=Math.min(points.length-2,Math.floor(q)),f=q-i;
- const p0=points[Math.max(0,i-1)]||points[0],p1=points[i]||points[0],p2=points[i+1]||points[points.length-1],p3=points[Math.min(points.length-1,i+2)]||p2;
- const cat=(a,b,c,d,u)=>.5*((2*b)+(-a+c)*u+(2*a-5*b+4*c-d)*u*u+(-a+3*b-3*c+d)*u*u*u);
- return {x:cat(p0[0],p1[0],p2[0],p3[0],f),z:cat(p0[1],p1[1],p2[1],p3[1],f)};
+ const a=points[i],b=points[i+1];
+ return {x:a[0]+(b[0]-a[0])*f,z:a[1]+(b[1]-a[1])*f};
 };
 const finalLandformTangent=(route,t)=>{
  const p=finalLandformSample(route,Math.max(0,t-.002)),q=finalLandformSample(route,Math.min(.999999,t+.002));
