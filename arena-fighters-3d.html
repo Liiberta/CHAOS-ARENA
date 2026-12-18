@@ -3536,6 +3536,54 @@ underFerns.count=underFernCount;underFernsLight.count=underLightCount;underShrub
 underFerns.castShadow=true;underFernsLight.castShadow=true;underShrubs.castShadow=true;underLogs.castShadow=true;underLogs.receiveShadow=true;
 scene.add(underFerns);scene.add(underFernsLight);scene.add(underShrubs);scene.add(underLogs);
 window.__chaos3dPhase='Weltaufbau: Waldsäume – abgeschlossen';
+
+/* ROOTED SCREE SLOPES — exposed roots grip the forest-side rock shelves;
+   small talus fans feather the transition from cliff foot to woodland soil. */
+window.__chaos3dPhase='Weltaufbau: Waldhänge – Wurzeln und Geröll';
+const rootBarkMat=mat(0x554536,.025,.99),rootBarkLightMat=mat(0x796248,.04,.96);
+const slopeScreeGeo=new THREE.DodecahedronGeometry(1,0);
+const slopeScreeMat=mat(0x77796f,.04,.99),slopeScreeDarkMat=mat(0x4c554f,.025,1);
+const slopeScree=new THREE.InstancedMesh(slopeScreeGeo,slopeScreeMat,240);
+const slopeScreeDark=new THREE.InstancedMesh(slopeScreeGeo,slopeScreeDarkMat,240);
+const slopeDummy=new THREE.Object3D();let slopeScreeCount=0;
+const slopeRand=n=>{const v=Math.sin(n*53.17+8.91)*24634.6345;return v-Math.floor(v)};
+for(let si=0;si<forestEdgeRoutes.length;si++){
+ const routeCurve=new THREE.CatmullRomCurve3(forestEdgeRoutes[si].map(([x,z])=>new THREE.Vector3(x,outerValleyHeight(x,z),z)));
+ for(let j=0;j<20;j++){
+  const p=routeCurve.getPointAt((j+.25)/20),t=routeCurve.getTangentAt((j+.25)/20),len=Math.hypot(t.x,t.z)||1;
+  for(let side of [-1,1]){
+   const nx=t.z/len*side,nz=-t.x/len*side;
+   const offset=2.2+slopeRand(j+si*71+side*11)*2.1;
+   const x=p.x+nx*offset,z=p.z+nz*offset,y=outerValleyHeight(x,z);
+   const sc=.19+slopeRand(j+si*97+side*17)*.23;
+   slopeDummy.position.set(x,y+.12,z);slopeDummy.scale.set(sc*1.65,sc*.62,sc*1.18);slopeDummy.rotation.set(.1*Math.sin(j),slopeRand(j+si*113)*Math.PI,.1*Math.cos(j));slopeDummy.updateMatrix();slopeScree.setMatrixAt(slopeScreeCount,slopeDummy.matrix);
+   slopeDummy.position.set(x-nx*.08,y+.035,z-nz*.08);slopeDummy.scale.set(sc*1.8,.1,sc*1.28);slopeDummy.rotation.set(.03,slopeRand(j+si*127)*Math.PI,.02);slopeDummy.updateMatrix();slopeScreeDark.setMatrixAt(slopeScreeCount++,slopeDummy.matrix);
+  }
+ }
+ // Three branching roots per forest segment, tapering into the stony ground.
+ for(let branch=0;branch<5;branch++){
+  const u=.12+branch*.18,p=routeCurve.getPointAt(u),t=routeCurve.getTangentAt(u),side=branch%2?1:-1;
+  const nx=t.z*side,nz=-t.x*side;
+  const x=p.x+nx*.8,z=p.z+nz*.8,y=outerValleyHeight(x,z);
+  const reach=1.1+slopeRand(branch+si*19)*.9;
+  const rootCurve=new THREE.CatmullRomCurve3([
+   new THREE.Vector3(x-nx*.4,y+.34,z-nz*.4),
+   new THREE.Vector3(x,y+.2,z),
+   new THREE.Vector3(x+nx*reach*.55,y+.09,z+nz*reach*.55),
+   new THREE.Vector3(x+nx*reach,y+.025,z+nz*reach)
+  ]);
+  const root=new THREE.Mesh(new THREE.TubeGeometry(rootCurve,16,.045+branch*.003,5,false),branch%3===0?rootBarkLightMat:rootBarkMat);
+  root.castShadow=true;root.receiveShadow=true;scene.add(root);
+ }
+ window.__chaos3dPhase='Weltaufbau: Waldhänge – Hang '+(si+1)+' von 4';
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+slopeScree.count=slopeScreeCount;slopeScreeDark.count=slopeScreeCount;
+slopeScree.castShadow=true;slopeScree.receiveShadow=true;slopeScreeDark.receiveShadow=true;
+scene.add(slopeScreeDark);scene.add(slopeScree);
+window.__chaos3dPhase='Weltaufbau: Waldhänge – abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
+
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
 await new Promise(resolve=>requestAnimationFrame(resolve));
