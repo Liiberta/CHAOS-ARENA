@@ -3442,6 +3442,50 @@ shoulderRocks.count=shoulderCount;shoulderDark.count=shoulderCount;shoulderMoss.
 shoulderRocks.castShadow=true;shoulderRocks.receiveShadow=true;shoulderDark.receiveShadow=true;shoulderMoss.castShadow=true;
 scene.add(shoulderDark);scene.add(shoulderRocks);scene.add(shoulderMoss);
 window.__chaos3dPhase='Weltaufbau: Wasserfall-Schluchten – abgeschlossen';
+
+/* RIPARIAN TERRACES — broad, softly stepped banks connect the meltwater
+   channels to the alpine meadow instead of leaving a hard stream edge. */
+window.__chaos3dPhase='Weltaufbau: Uferterrassen – natürliche Übergänge';
+const riversideStoneGeo=new THREE.DodecahedronGeometry(1,1);
+const riversideStoneMat=mat(0x788176,.04,.99),riversideDarkMat=mat(0x4c5a50,.025,1);
+const riversideGrassGeo=new THREE.ConeGeometry(.095,.68,5);
+const riversideGrassMat=new THREE.MeshStandardMaterial({color:0x788b69,roughness:1});
+const riversideHerbGeo=new THREE.SphereGeometry(.16,7,5);
+const riversideHerbMat=new THREE.MeshStandardMaterial({color:0x9a9b70,roughness:1});
+const riversideStones=new THREE.InstancedMesh(riversideStoneGeo,riversideStoneMat,216);
+const riversideDark=new THREE.InstancedMesh(riversideStoneGeo,riversideDarkMat,216);
+const riversideGrass=new THREE.InstancedMesh(riversideGrassGeo,riversideGrassMat,216);
+const riversideHerbs=new THREE.InstancedMesh(riversideHerbGeo,riversideHerbMat,108);
+const riversideDummy=new THREE.Object3D();let riversideCount=0,riversideGrassCount=0,riversideHerbCount=0;
+const riversideRand=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)};
+for(let ri=0;ri<seepRoutes.length;ri++){
+ const curve=new THREE.CatmullRomCurve3(seepRoutes[ri].map(([x,z])=>new THREE.Vector3(x,outerValleyHeight(x,z),z)));
+ for(let j=0;j<18;j++){
+  const p=curve.getPointAt((j+.5)/18),t=curve.getTangentAt((j+.5)/18),len=Math.hypot(t.x,t.z)||1;
+  for(const side of [-1,1]){
+   const nx=t.z/len*side,nz=-t.x/len*side;
+   const offset=1.75+riversideRand(j+ri*97)*1.65;
+   const x=p.x+nx*offset,z=p.z+nz*offset,y=outerValleyHeight(x,z);
+   const sc=.32+riversideRand(j+ri*131)*.42;
+   riversideDummy.position.set(x,y+.13,z);riversideDummy.scale.set(sc*1.65,sc*.58,sc*1.22);riversideDummy.rotation.set(.08*Math.sin(j),Math.atan2(t.x,t.z),.09*Math.cos(j+ri));riversideDummy.updateMatrix();riversideStones.setMatrixAt(riversideCount,riversideDummy.matrix);
+   riversideDummy.position.set(x-nx*.1,y+.045,z-nz*.1);riversideDummy.scale.set(sc*1.8,.12,sc*1.3);riversideDummy.rotation.set(.03,Math.atan2(t.x,t.z),.025);riversideDummy.updateMatrix();riversideDark.setMatrixAt(riversideCount++,riversideDummy.matrix);
+   if((j+ri)%3!==0){
+    riversideDummy.position.set(x+nx*.22,y+.28,z+nz*.22);riversideDummy.scale.set(.55+riversideRand(j+ri*211)*.3,.55+riversideRand(j+ri*223)*.4,.55);riversideDummy.rotation.set(.12,Math.atan2(t.x,t.z)+j*.17,.1);riversideDummy.updateMatrix();riversideGrass.setMatrixAt(riversideGrassCount++,riversideDummy.matrix);
+   }
+   if((j+ri)%5===0){
+    riversideDummy.position.set(x-nx*.32,y+.18,z-nz*.32);riversideDummy.scale.setScalar(.7+riversideRand(j+ri*251)*.5);riversideDummy.rotation.set(0,j*.63,0);riversideDummy.updateMatrix();riversideHerbs.setMatrixAt(riversideHerbCount++,riversideDummy.matrix);
+   }
+  }
+ }
+ window.__chaos3dPhase='Weltaufbau: Uferterrassen – Bachlauf '+(ri+1)+' von 6';
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+riversideStones.count=riversideCount;riversideDark.count=riversideCount;riversideGrass.count=riversideGrassCount;riversideHerbs.count=riversideHerbCount;
+riversideStones.castShadow=true;riversideStones.receiveShadow=true;riversideDark.receiveShadow=true;riversideGrass.castShadow=true;riversideHerbs.castShadow=true;
+scene.add(riversideDark);scene.add(riversideStones);scene.add(riversideGrass);scene.add(riversideHerbs);
+window.__chaos3dPhase='Weltaufbau: Uferterrassen – abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
+
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
 await new Promise(resolve=>requestAnimationFrame(resolve));
