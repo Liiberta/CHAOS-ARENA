@@ -2728,6 +2728,52 @@ tarnReeds.castShadow=true;scene.add(tarnReeds);
 window.__chaos3dPhase='Weltaufbau: Östliches Hochmoor – Uferterrassen abgeschlossen';
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
+
+/* NORTHERN MORAINE HIGHLANDS — a broad glacial shoulder balances the outer
+   valley and creates a distinct northern landmark beyond the arena island. */
+window.__chaos3dPhase='Weltaufbau: Nördliche Moränenhöhe – Felsrücken';
+const moraineStoneMat=mat(0x68716c,.04,.98),moraineDarkMat=mat(0x485651,.03,.99),moraineSnowMat=mat(0xc5cec5,.02,.94);
+const moraineRockGeo=new THREE.DodecahedronGeometry(1,1);
+const moraineRidge=new THREE.InstancedMesh(moraineRockGeo,moraineStoneMat,46);
+const moraineShadow=new THREE.InstancedMesh(moraineRockGeo,moraineDarkMat,46);
+const moraineDummy=new THREE.Object3D();
+for(let i=0;i<46;i++){
+ const u=i/45,x=-23+u*46,z=-43+Math.sin(u*Math.PI*2)*2.1+(i%3)*.65;
+ const y=outerValleyHeight(x,z),h=2.2+(i%6)*.58,w=2.1+(i%4)*.7,d=2.2+(i%5)*.42;
+ moraineDummy.position.set(x,y+h*.32,z);moraineDummy.scale.set(w,h,d);moraineDummy.rotation.set(.08*Math.sin(i),u*1.7,.1*Math.cos(i));moraineDummy.updateMatrix();moraineRidge.setMatrixAt(i,moraineDummy.matrix);
+ moraineDummy.position.set(x+.35,y+h*.12,z+.48);moraineDummy.scale.set(w*.72,h*.54,d*.7);moraineDummy.rotation.set(.12*Math.cos(i),u*1.9,.13*Math.sin(i));moraineDummy.updateMatrix();moraineShadow.setMatrixAt(i,moraineDummy.matrix);
+}
+moraineRidge.castShadow=true;moraineShadow.castShadow=true;moraineRidge.receiveShadow=true;scene.add(moraineRidge);scene.add(moraineShadow);
+await new Promise(resolve=>requestAnimationFrame(resolve));
+window.__chaos3dPhase='Weltaufbau: Nördliche Moränenhöhe – Schneefelder und Kiefern';
+const moraineSnow=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0),moraineSnowMat,24);
+for(let i=0;i<24;i++){
+ const x=-21+(i*17%43),z=-46+(i%4)*1.25,y=outerValleyHeight(x,z)+1.15+(i%3)*.25;
+ moraineDummy.position.set(x,y,z);moraineDummy.scale.set(1.25+(i%4)*.32,.22+(i%3)*.12,.8+(i%5)*.18);moraineDummy.rotation.set(.04*i,.31*i,.02*i);moraineDummy.updateMatrix();moraineSnow.setMatrixAt(i,moraineDummy.matrix);
+}
+moraineSnow.receiveShadow=true;scene.add(moraineSnow);
+const moraineTreeCount=30,moraineTrunks=new THREE.InstancedMesh(valleyPineTrunkGeo,wood,moraineTreeCount);
+const moraineCrowns=valleyPineCrownGeo.map((g,i)=>new THREE.InstancedMesh(g,valleyPineMats[i],moraineTreeCount));
+for(let i=0;i<moraineTreeCount;i++){
+ const x=-25+(i*13%51),z=-36-(i%5)*2.15,y=outerValleyHeight(x,z),sc=.7+(i%4)*.16;
+ moraineDummy.position.set(x,y+.48*sc,z);moraineDummy.scale.setScalar(sc);moraineDummy.rotation.y=i*.73;moraineDummy.updateMatrix();moraineTrunks.setMatrixAt(i,moraineDummy.matrix);
+ for(let j=0;j<3;j++){moraineDummy.position.set(x,y+(1+j*.43)*sc,z);moraineDummy.scale.setScalar(sc*(1-j*.15));moraineDummy.rotation.y=i*.73+j*.8;moraineDummy.updateMatrix();moraineCrowns[j].setMatrixAt(i,moraineDummy.matrix)}
+}
+moraineTrunks.castShadow=true;scene.add(moraineTrunks);for(const c of moraineCrowns){c.castShadow=true;scene.add(c)}
+await new Promise(resolve=>requestAnimationFrame(resolve));
+window.__chaos3dPhase='Weltaufbau: Nördliche Moränenhöhe – Panoramaweg';
+const morainePathPoints=[[-25,-32],[-19,-35],[-11,-37],[0,-38],[11,-37],[19,-35],[25,-32]].map(([x,z])=>new THREE.Vector3(x,outerValleyHeight(x,z)+.16,z));
+const morainePath=new THREE.CatmullRomCurve3(morainePathPoints);
+const morainePavingMat=mat(0x999582,.04,.94),moraineEdgeMat=mat(0x626e67,.04,.98);
+for(let i=0;i<34;i++){
+ const u=(i+.5)/34,p=morainePath.getPointAt(u),t=morainePath.getTangentAt(u),slab=new THREE.Mesh(new THREE.BoxGeometry(1.85,.13,.78),i%6===0?carved:morainePavingMat);
+ slab.position.set(p.x,outerValleyHeight(p.x,p.z)+.24,p.z);slab.rotation.y=Math.atan2(t.x,t.z);slab.rotation.z=.025*Math.sin(i*1.4);slab.receiveShadow=true;scene.add(slab);
+ if(i%8===3){const marker=new THREE.Mesh(new THREE.BoxGeometry(.24,.56,.24),moraineEdgeMat);marker.position.set(p.x+t.z*.82,p.y+.22,p.z-t.x*.82);marker.castShadow=true;scene.add(marker)}
+ if(i%12===11)await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+window.__chaos3dPhase='Weltaufbau: Nördliche Moränenhöhe abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
+
 /* OUTER VALLEY CASCADES — three tributary waterfalls cut through the new basin slopes,
    joining the lower streams in natural rock pools with broken banks and spray foam. */
 window.__chaos3dPhase='Weltaufbau: Äußere Wasserfälle – Kaskaden';
