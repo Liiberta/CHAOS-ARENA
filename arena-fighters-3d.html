@@ -3159,6 +3159,40 @@ for(const field of [screeDark,screeMain,screeFragments]){field.castShadow=false;
 screeDark.count=screePlaced;screeMain.count=screePlaced;screeFragments.count=screeFragmentPlaced;
 window.__chaos3dPhase='Weltaufbau: Geröllfelder abgeschlossen';
 
+/* ALPINE BLOOM PATCHES — clustered, individually varied flower heads and leaves
+   enrich sheltered meadow pockets while preserving all marked trails and watercourses. */
+window.__chaos3dPhase='Weltaufbau: Alpine Blütenwiesen';
+const alpineBloomPetalGeo=new THREE.SphereGeometry(1,7,5);
+const alpineBloomLeafGeo=new THREE.SphereGeometry(1,6,4);
+const alpineBloomCenterGeo=new THREE.SphereGeometry(1,7,5);
+const alpineBloomPetalMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.82});
+const alpineBloomLeafMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.94});
+const alpineBloomCenterMat=new THREE.MeshStandardMaterial({color:0xe9c66e,roughness:.72});
+const alpineBloomPetals=new THREE.InstancedMesh(alpineBloomPetalGeo,alpineBloomPetalMat,144*5);
+const alpineBloomLeaves=new THREE.InstancedMesh(alpineBloomLeafGeo,alpineBloomLeafMat,144*2);
+const alpineBloomCenters=new THREE.InstancedMesh(alpineBloomCenterGeo,alpineBloomCenterMat,144);
+let alpineBloomCount=0,alpineBloomPetalCount=0,alpineBloomLeafCount=0;
+const alpineBloomPalette=[new THREE.Color(0xf0e8d2),new THREE.Color(0xd8d5e8),new THREE.Color(0xe8d8a8),new THREE.Color(0xe6c6bf)];
+for(let i=0;i<144*5&&alpineBloomCount<144;i++){
+ const a=meadow2Rand(i+5101)*Math.PI*2,r=30+meadow2Rand(i+5301)*25,x=Math.cos(a)*r,z=Math.sin(a)*r;
+ if(meadow2Routes.some(route=>meadow2Distance(x,z,route)<3.05))continue;
+ const y=outerValleyHeight(x,z),scale=.72+meadow2Rand(i+5501)*.52,rot=meadow2Rand(i+5701)*Math.PI*2;
+ const tint=alpineBloomPalette[Math.floor(meadow2Rand(i+5901)*alpineBloomPalette.length)];
+ for(let k=0;k<5;k++){
+  const angle=rot+k*Math.PI*2/5,px=x+Math.cos(angle)*.13*scale,pz=z+Math.sin(angle)*.13*scale;
+  meadow2Dummy.position.set(px,y+.36*scale,pz);meadow2Dummy.scale.set(.105*scale,.055*scale,.16*scale);meadow2Dummy.rotation.set(0,-angle,angle*.08);meadow2Dummy.updateMatrix();
+  alpineBloomPetals.setMatrixAt(alpineBloomPetalCount,meadow2Dummy.matrix);alpineBloomPetals.setColorAt(alpineBloomPetalCount,tint);alpineBloomPetalCount++;
+ }
+ meadow2Dummy.position.set(x,y+.39*scale,z);meadow2Dummy.scale.setScalar(.075*scale);meadow2Dummy.rotation.set(0,0,0);meadow2Dummy.updateMatrix();alpineBloomCenters.setMatrixAt(alpineBloomCount,meadow2Dummy.matrix);
+ for(let k=0;k<2;k++){
+  const side=k===0?-1:1;meadow2Dummy.position.set(x+side*.12*scale,y+.13*scale,z+side*.055*scale);meadow2Dummy.scale.set(.2*scale,.035*scale,.075*scale);meadow2Dummy.rotation.set(.08,side*.42+rot,.18*side);meadow2Dummy.updateMatrix();alpineBloomLeaves.setMatrixAt(alpineBloomLeafCount++,meadow2Dummy.matrix);
+ }
+ alpineBloomCount++;
+}
+alpineBloomPetals.count=alpineBloomPetalCount;alpineBloomLeaves.count=alpineBloomLeafCount;alpineBloomCenters.count=alpineBloomCount;
+for(const patch of [alpineBloomPetals,alpineBloomLeaves,alpineBloomCenters]){patch.castShadow=false;patch.receiveShadow=true;scene.add(patch)}
+window.__chaos3dPhase='Weltaufbau: Alpine Blütenwiesen abgeschlossen';
+
 /* SCULPTED RIDGE SPINES — layered, broken bedrock ribs rise from the valley floor
    and create intermediate silhouettes between the basin and distant alpine horizon. */
 window.__chaos3dPhase='Weltaufbau: Geologie – gestaffelte Felsrücken';
