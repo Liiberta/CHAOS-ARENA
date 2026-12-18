@@ -136,12 +136,15 @@ window.__chaos3dPhase='Kamera erstellt; WebGL-Renderer wird gestartet';
 let renderer;
 try{renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:'high-performance',precision:isMobile?'mediump':'highp'});}catch(rendererError){const message='WebGL-Renderer konnte nicht erstellt werden: '+(rendererError&&rendererError.message||rendererError);window.__chaos3dPhase=message;const info=document.getElementById('netInfo');if(info){info.textContent='3D-Startfehler: '+message;info.style.color='#ffb6a8';}throw rendererError;}
 window.__chaos3dPhase='WebGL-Renderer erstellt; Grafikfläche wird eingerichtet';
-const graphicsBasePixelRatio=Math.min(window.devicePixelRatio||1,isMobile?2.5:2.5);
+// Force a 4K-class render buffer: the longer canvas edge is always 3840 physical pixels.
+// This increases internal rendering detail; it cannot make an iPhone display panel native 4K.
+const FORCED_RENDER_LONG_EDGE=3840;
 let graphicsScale=1,graphicsFrameTotal=0,graphicsFrameCount=0,graphicsWindowStart=performance.now(),graphicsLastChange=graphicsWindowStart,graphicsAverageMs=0;
 function applyGraphicsScale(){
- const ratio=Math.max(.72,Math.min(1,graphicsScale))*graphicsBasePixelRatio;
+ const ratio=FORCED_RENDER_LONG_EDGE/Math.max(1,innerWidth,innerHeight);
+ graphicsScale=1;
  renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerHeight);
- window.__chaosGraphicsQuality={devicePixelRatio:window.devicePixelRatio||1,renderPixelRatio:ratio,scale:graphicsScale,averageFrameMs:graphicsAverageMs,canvasWidth:renderer.domElement.width,canvasHeight:renderer.domElement.height,target:'Bildintervall / echte RAF-Bildrate'};
+ window.__chaosGraphicsQuality={devicePixelRatio:window.devicePixelRatio||1,renderPixelRatio:ratio,scale:1,forcedLongEdge:FORCED_RENDER_LONG_EDGE,averageFrameMs:graphicsAverageMs,canvasWidth:renderer.domElement.width,canvasHeight:renderer.domElement.height,target:'Erzwungener 3840-Pixel-Renderpuffer'};
 }
 const qualityDebug=new URLSearchParams(location.search).get('quality')==='1';
 let qualityPanel=null,qualityPanelAt=0;
@@ -8673,10 +8676,7 @@ const qualityNow=performance.now();
 if(qualityNow-graphicsWindowStart>=1500){
  graphicsAverageMs=graphicsFrameCount?graphicsFrameTotal/graphicsFrameCount:0;
  const stableFor=qualityNow-graphicsLastChange;
- if(graphicsAverageMs>25&&graphicsScale>.72){graphicsScale=Math.max(.72,graphicsScale-.08);graphicsLastChange=qualityNow;applyGraphicsScale()}
- else if(graphicsAverageMs>18.5&&graphicsScale>.72){graphicsScale=Math.max(.72,graphicsScale-.04);graphicsLastChange=qualityNow;applyGraphicsScale()}
- else if(graphicsAverageMs<15.8&&graphicsScale<1&&stableFor>9000){graphicsScale=Math.min(1,graphicsScale+.02);graphicsLastChange=qualityNow;applyGraphicsScale()}
- else window.__chaosGraphicsQuality={devicePixelRatio:window.devicePixelRatio||1,renderPixelRatio:renderer.getPixelRatio(),scale:graphicsScale,averageFrameMs:graphicsAverageMs,canvasWidth:renderer.domElement.width,canvasHeight:renderer.domElement.height,target:'bis zu 60 FPS'};
+ // Resolution is intentionally locked to the requested 4K-class buffer; no adaptive downscaling.
  graphicsFrameTotal=0;graphicsFrameCount=0;graphicsWindowStart=qualityNow;
 }
 refreshQualityPanel(qualityNow);
