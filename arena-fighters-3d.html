@@ -4769,6 +4769,45 @@ for(let i=0;i<34;i++){
  if(i%4===1){const shard=new THREE.Mesh(new THREE.ConeGeometry(.19,.85+(i%3)*.22,5),bcFrostMat);shard.position.set(x+.22,y+.48,z-.18);shard.rotation.z=.12*Math.sin(i);shard.castShadow=true;scene.add(shard)}
 }
 
+
+/* EASTERN SHORE TO BLUECROWN — a measured stone traverse leaves the new
+   Glassmere lookout, skirts the open eastern slope and meets the glacier rim. */
+window.__chaos3dPhase='Weltaufbau: Ostuferrute zum Gletscher';
+const gmEastBed=mat(0x46534d,.05,.97),gmEastStone=mat(0x999582,.1,.9),gmEastPale=mat(0xc0b8a4,.12,.84),gmEastEdge=mat(0x626c61,.05,.98);
+const gmEastCurve=new THREE.CatmullRomCurve3([
+ new THREE.Vector3(gmX+8.35,outerValleyHeight(gmX+8.35,gmZ+.35)+.2,gmZ+.35),
+ new THREE.Vector3(18.6,outerValleyHeight(18.6,48.2)+.2,48.2),
+ new THREE.Vector3(19.2,outerValleyHeight(19.2,46.6)+.2,46.6),
+ new THREE.Vector3(20.3,outerValleyHeight(20.3,45.1)+.2,45.1),
+ new THREE.Vector3(21.3,outerValleyHeight(21.3,43.9)+.2,43.9),
+ new THREE.Vector3(22.1,outerValleyHeight(22.1,43.1)+.2,43.1)
+],false,'centripetal');
+const gmEastBase=new THREE.Mesh(new THREE.TubeGeometry(gmEastCurve,100,.42,7,false),gmEastBed);gmEastBase.receiveShadow=true;scene.add(gmEastBase);
+for(let i=0;i<42;i++){
+ const u=(i+.5)/42,p=gmEastCurve.getPointAt(u),t=gmEastCurve.getTangentAt(u);
+ const slab=new THREE.Mesh(new THREE.BoxGeometry(.88+(i%3)*.1,.13,.82+(i%4)*.08),i%7===0?gmEastPale:gmEastStone);
+ slab.position.set(p.x,outerValleyHeight(p.x,p.z)+.27,p.z);
+ slab.rotation.y=Math.atan2(t.x,t.z)+.025*Math.sin(i*1.6);
+ slab.rotation.z=.015*Math.cos(i*1.2);slab.castShadow=true;slab.receiveShadow=true;scene.add(slab);
+ if(i%6===1){
+  for(const side of [-1,1]){
+   const x=p.x+side*t.z*.78,z=p.z-side*t.x*.78,y=outerValleyHeight(x,z);
+   const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.28+(i%3)*.07,1),gmEastEdge);
+   rock.position.set(x,y+.13,z);rock.scale.set(1.35,.62,.9);rock.rotation.y=i*.72;rock.castShadow=true;rock.receiveShadow=true;scene.add(rock);
+  }
+ }
+}
+for(const u of [.08,.34,.62,.9]){
+ const p=gmEastCurve.getPointAt(u),t=gmEastCurve.getTangentAt(u),waystone=new THREE.Group();
+ waystone.position.set(p.x,outerValleyHeight(p.x,p.z)+.18,p.z);waystone.rotation.y=Math.atan2(t.x,t.z);scene.add(waystone);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.3,.38,.28,7),gmEastEdge);base.position.y=.14;waystone.add(base);
+ const shaft=new THREE.Mesh(new THREE.BoxGeometry(.22,.82,.22),gmEastStone);shaft.position.y=.65;shaft.castShadow=true;waystone.add(shaft);
+ const cap=new THREE.Mesh(new THREE.ConeGeometry(.22,.3,5),gmEastPale);cap.position.y=1.2;waystone.add(cap);
+ const rune=new THREE.Mesh(new THREE.OctahedronGeometry(.085,0),farPassGlowMat);rune.position.set(0,.68,.17);waystone.add(rune);
+}
+await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
+window.__chaos3dPhase='Weltaufbau: Ostuferrute zum Gletscher abgeschlossen';
+
 /* SILVERPINE GROVE — a substantial woodland shoulder above Stonebridge.
    Layered fir crowns, mossy roots, fallen trunks, fern beds and dusk fireflies
    create a natural transition from the hamlet into the high alpine forest. */
