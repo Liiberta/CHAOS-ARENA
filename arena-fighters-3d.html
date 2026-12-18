@@ -3404,6 +3404,46 @@ for(let ci=0;ci<outerCascadeSets.length;ci++){
  await new Promise(resolve=>requestAnimationFrame(resolve));
 }
 window.__chaos3dPhase='Weltaufbau: Äußere Wasserfälle abgeschlossen';
+
+/* CASCADE GORGE SHOULDERS — layered rock shelves, broken ledges and
+   hanging alpine moss bind each waterfall into its surrounding slope. */
+window.__chaos3dPhase='Weltaufbau: Wasserfall-Schluchten – Felswangen';
+const shoulderRoutes=[
+ [[-43,-30],[-40,-25],[-37,-20],[-34,-15],[-31,-11]],
+ [[43,-36],[39,-31],[35,-26],[31,-21],[27,-17]],
+ [[-39,39],[-34,34],[-29,29],[-24,24],[-20,19]]
+];
+const shoulderGeo=new THREE.DodecahedronGeometry(1,1);
+const shoulderMat=mat(0x59645f,.045,.98),shoulderDarkMat=mat(0x38443f,.025,1);
+const shoulderMossGeo=new THREE.ConeGeometry(.19,.82,6);
+const shoulderMossMat=new THREE.MeshStandardMaterial({color:0x62765a,roughness:1});
+const shoulderRocks=new THREE.InstancedMesh(shoulderGeo,shoulderMat,168);
+const shoulderDark=new THREE.InstancedMesh(shoulderGeo,shoulderDarkMat,168);
+const shoulderMoss=new THREE.InstancedMesh(shoulderMossGeo,shoulderMossMat,84);
+const shoulderDummy=new THREE.Object3D();let shoulderCount=0,shoulderMossCount=0;
+for(let gi=0;gi<shoulderRoutes.length;gi++){
+ const curve=new THREE.CatmullRomCurve3(shoulderRoutes[gi].map(([x,z])=>new THREE.Vector3(x,outerValleyHeight(x,z),z)));
+ for(let j=0;j<28;j++){
+  const u=(j+.3)/28,p=curve.getPointAt(u),t=curve.getTangentAt(u),len=Math.hypot(t.x,t.z)||1;
+  for(const side of [-1,1]){
+   const nx=t.z/len*side,nz=-t.x/len*side,off=1.05+((j*5+gi*3)%5)*.24;
+   const x=p.x+nx*off,z=p.z+nz*off,y=outerValleyHeight(x,z),sc=.48+((j*7+gi*11)%6)*.13;
+   shoulderDummy.position.set(x,y+.35+((j+gi)%3)*.07,z);shoulderDummy.scale.set(sc*1.65,sc*.92,sc*1.08);shoulderDummy.rotation.set(.1*Math.sin(j),Math.atan2(t.x,t.z)+side*.16,.12*Math.cos(j+gi));shoulderDummy.updateMatrix();shoulderRocks.setMatrixAt(shoulderCount,shoulderDummy.matrix);
+   shoulderDummy.position.set(x-nx*.12,y+.12,z-nz*.12);shoulderDummy.scale.set(sc*1.82,.2,sc*1.2);shoulderDummy.rotation.set(.04,Math.atan2(t.x,t.z),.03);shoulderDummy.updateMatrix();shoulderDark.setMatrixAt(shoulderCount++,shoulderDummy.matrix);
+   if(j%2===0&&side===(j%4===0?1:-1)){
+    shoulderDummy.position.set(x+nx*.12,y+.82,z+nz*.12);shoulderDummy.scale.set(.72,.72,.72);shoulderDummy.rotation.set(.12,Math.atan2(t.x,t.z)+.4,.16);shoulderDummy.updateMatrix();shoulderMoss.setMatrixAt(shoulderMossCount++,shoulderDummy.matrix);
+   }
+  }
+ }
+ window.__chaos3dPhase='Weltaufbau: Wasserfall-Schluchten – Ufer '+(gi+1)+' von 3';
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+shoulderRocks.count=shoulderCount;shoulderDark.count=shoulderCount;shoulderMoss.count=shoulderMossCount;
+shoulderRocks.castShadow=true;shoulderRocks.receiveShadow=true;shoulderDark.receiveShadow=true;shoulderMoss.castShadow=true;
+scene.add(shoulderDark);scene.add(shoulderRocks);scene.add(shoulderMoss);
+window.__chaos3dPhase='Weltaufbau: Wasserfall-Schluchten – abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
+
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
 await new Promise(resolve=>requestAnimationFrame(resolve));
