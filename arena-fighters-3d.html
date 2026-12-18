@@ -3620,6 +3620,56 @@ slopeFernsA.castShadow=true;slopeFernsB.castShadow=true;slopeMoss.castShadow=tru
 scene.add(slopeMoss);scene.add(slopeFernsA);scene.add(slopeFernsB);
 window.__chaos3dPhase='Weltaufbau: Waldhänge – Farnpolster abgeschlossen';
 
+/* FOREST ROCK SHELVES & SPRING RUNNELS — weathered ledges and tiny watercourses
+   stitch the wooded slopes into the alpine stonework. */
+window.__chaos3dPhase='Weltaufbau: Waldhänge – Felsvorsprünge';
+const forestLedgeGeo=new THREE.DodecahedronGeometry(1,1);
+const forestLedgeMat=mat(0x68716c,.035,.98),forestLedgeDarkMat=mat(0x414c48,.02,1);
+const forestLedges=new THREE.InstancedMesh(forestLedgeGeo,forestLedgeMat,160);
+const forestLedgeBases=new THREE.InstancedMesh(forestLedgeGeo,forestLedgeDarkMat,160);
+const forestLedgeDummy=new THREE.Object3D();let forestLedgeCount=0;
+for(let ri=0;ri<forestEdgeRoutes.length;ri++){
+ const curve=new THREE.CatmullRomCurve3(forestEdgeRoutes[ri].map(([x,z])=>new THREE.Vector3(x,outerValleyHeight(x,z),z)));
+ for(let j=0;j<20;j++){
+  const u=(j+.2)/20,p=curve.getPointAt(u),t=curve.getTangentAt(u),len=Math.hypot(t.x,t.z)||1;
+  const side=(j+ri)%2?1:-1,nx=t.z/len*side,nz=-t.x/len*side;
+  const spread=2.8+underRand(j+ri*149)*2.6,x=p.x+nx*spread,z=p.z+nz*spread,y=outerValleyHeight(x,z);
+  const size=.48+underRand(j+ri*163)*.62;
+  forestLedgeDummy.position.set(x,y+.12,z);forestLedgeDummy.scale.set(size*1.7,size*.72,size*1.12);forestLedgeDummy.rotation.set(.12*(underRand(j+ri*179)-.5),underRand(j+ri*191)*Math.PI,.1*(underRand(j+ri*211)-.5));forestLedgeDummy.updateMatrix();forestLedges.setMatrixAt(forestLedgeCount,forestLedgeDummy.matrix);
+  forestLedgeDummy.position.set(x-nx*.1,y-.025,z-nz*.1);forestLedgeDummy.scale.set(size*1.85,.13,size*1.2);forestLedgeDummy.rotation.set(0,underRand(j+ri*223)*Math.PI,0);forestLedgeDummy.updateMatrix();forestLedgeBases.setMatrixAt(forestLedgeCount++,forestLedgeDummy.matrix);
+ }
+ window.__chaos3dPhase='Weltaufbau: Waldhänge – Felsvorsprung '+(ri+1)+' von 4';
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+forestLedges.count=forestLedgeCount;forestLedgeBases.count=forestLedgeCount;
+forestLedges.castShadow=true;forestLedges.receiveShadow=true;forestLedgeBases.receiveShadow=true;
+scene.add(forestLedgeBases);scene.add(forestLedges);
+/* Four narrow spring runnels follow the lower edge of the forest shelves. */
+const forestSpringMat=new THREE.MeshStandardMaterial({color:0x719b98,roughness:.22,metalness:.08,transparent:true,opacity:.78});
+const forestSpringBedMat=mat(0x414e4a,.02,1);
+for(let ri=0;ri<forestEdgeRoutes.length;ri++){
+ const route=forestEdgeRoutes[ri],points=[];
+ for(let j=0;j<route.length;j++){
+  const [x,z]=route[j],prev=route[Math.max(0,j-1)],next=route[Math.min(route.length-1,j+1)];
+  const dx=next[0]-prev[0],dz=next[1]-prev[1],len=Math.hypot(dx,dz)||1;
+  const side=ri%2?1:-1,px=dz/len*side,pz=-dx/len*side;
+  const offset=3.8+.35*Math.sin(j*1.7+ri);
+  const sx=x+px*offset,sz=z+pz*offset;
+  points.push(new THREE.Vector3(sx,outerValleyHeight(sx,sz)+.055,sz));
+ }
+ const springCurve=new THREE.CatmullRomCurve3(points);
+ const bed=new THREE.Mesh(new THREE.TubeGeometry(springCurve,44,.12,7,false),forestSpringBedMat);
+ const water=new THREE.Mesh(new THREE.TubeGeometry(springCurve,44,.066,7,false),forestSpringMat);
+ bed.castShadow=false;water.castShadow=false;scene.add(bed);scene.add(water);
+ const source=springCurve.getPointAt(.08);
+ const pool=new THREE.Mesh(new THREE.CircleGeometry(.42,16),forestSpringMat);
+ pool.rotation.x=-Math.PI/2;pool.position.set(source.x,source.y+.025,source.z);pool.scale.set(1.25,.78,1);scene.add(pool);
+ window.__chaos3dPhase='Weltaufbau: Waldhänge – Quellbach '+(ri+1)+' von 4';
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+window.__chaos3dPhase='Weltaufbau: Waldhänge – Fels und Quellbäche abgeschlossen';
+
+
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
 await new Promise(resolve=>requestAnimationFrame(resolve));
