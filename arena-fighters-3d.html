@@ -1587,7 +1587,17 @@ window.__chaos3dPhase='Weltaufbau: Laternen und Lichtobjekte';
 // Weathered lantern posts and cloth standards give scale and warm points of interest.
 const lanternFlickers=[];
 const lanternGlowMat=new THREE.MeshBasicMaterial({color:0xffc879,transparent:true,opacity:.13,depthWrite:false});
-for(let i=0;i<14;i++){const a=i*Math.PI*2/14,x=Math.cos(a)*13.4,z=Math.sin(a)*13.4;const post=new THREE.Mesh(new THREE.CylinderGeometry(.07,.12,1.5,8),bronze);post.position.set(x,.72,z);scene.add(post);const cage=new THREE.Mesh(new THREE.BoxGeometry(.42,.52,.42),carved);cage.position.set(x,1.58,z);scene.add(cage);const flame=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),new THREE.MeshBasicMaterial({color:0xffd99b}));flame.position.set(x,1.58,z);scene.add(flame);const halo=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),lanternGlowMat);halo.position.copy(flame.position);scene.add(halo);lanternFlickers.push({flame,halo,phase:i*1.37})}
+for(let i=0;i<14;i++){
+ window.__chaos3dPhase='Weltaufbau: Laternen und Lichtobjekte – Laterne '+(i+1)+' von 14';
+ const a=i*Math.PI*2/14,x=Math.cos(a)*13.4,z=Math.sin(a)*13.4;
+ const post=new THREE.Mesh(new THREE.CylinderGeometry(.07,.12,1.5,8),bronze);post.position.set(x,.72,z);scene.add(post);
+ const cage=new THREE.Mesh(new THREE.BoxGeometry(.42,.52,.42),carved);cage.position.set(x,1.58,z);scene.add(cage);
+ const flame=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),new THREE.MeshBasicMaterial({color:0xffd99b}));flame.position.set(x,1.58,z);scene.add(flame);
+ const halo=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),lanternGlowMat);halo.position.copy(flame.position);scene.add(halo);
+ lanternFlickers.push({flame,halo,phase:i*1.37});
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+window.__chaos3dPhase='Weltaufbau: Laternen und Lichtobjekte – abgeschlossen';
 // THE HIGH AQUEDUCT — an ancient water bridge joins both mountain passes above the rear valley.
 const alpineAqueduct={flow:[],arches:[]};
 {
