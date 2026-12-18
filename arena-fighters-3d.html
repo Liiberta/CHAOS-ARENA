@@ -7070,10 +7070,10 @@ if(spectatorMode){
     if(e.touches.length===1&&touchState.active){
       e.preventDefault();const t=e.touches[0],dx=t.clientX-touchState.x,dy=t.clientY-touchState.y;
       cameraYaw-=dx*.009;cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.006,-.16,1.18);
-      cameraOrbitVelocityX=-dx*.012;cameraOrbitVelocityY=dy*.008;touchState.x=t.clientX;touchState.y=t.clientY;
+      cameraOrbitVelocityX=-dx*.012;cameraOrbitVelocityY=dy*.008;touchState.x=t.clientX;touchState.y=t.clientY;updateSpectatorCamera();renderer.render(scene,camera);
     }else if(e.touches.length===2){
       e.preventDefault();const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
-      if(pinchStartDistance>0)spectatorRadius=THREE.MathUtils.clamp(pinchStartRadius*pinchStartDistance/Math.max(1,d),18,112);
+      if(pinchStartDistance>0)spectatorRadius=THREE.MathUtils.clamp(pinchStartRadius*pinchStartDistance/Math.max(1,d),18,112);updateSpectatorCamera();renderer.render(scene,camera);
     }
   },{passive:false,capture:true});
   const endTouch=()=>{touchState.active=false;pinchStartDistance=0;};
