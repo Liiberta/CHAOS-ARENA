@@ -4709,9 +4709,24 @@ animate();
 </script><script>
 (function(){
  const info=document.getElementById('netInfo');
- function showFailure(message){if(info){info.textContent='3D-Startfehler: '+message+' — Seite bitte neu laden.';info.style.color='#ffb6a8';}}
- window.addEventListener('error',function(e){showFailure(e.message||'Grafik konnte nicht initialisiert werden');});
- window.addEventListener('unhandledrejection',function(e){showFailure(e.reason&&e.reason.message?e.reason.message:'3D-Modul konnte nicht geladen werden');});
+ function showFailure(message,detail){
+  if(!info)return;
+  const phase=window.__chaos3dPhase||'Phase unbekannt';
+  const extra=(detail||'').toString().split('\n').slice(0,4).join(' | ');
+  info.textContent='3D-Startfehler: '+message+' | '+phase+(extra?' | '+extra:'');
+  info.style.color='#ffb6a8';
+  info.style.whiteSpace='normal';
+  info.style.overflowWrap='anywhere';
+  info.title=info.textContent;
+ }
+ window.addEventListener('error',function(e){
+  const where=e.filename?(e.filename.split('/').pop()+':'+e.lineno+':'+e.colno):'';
+  showFailure(e.message||'Grafik konnte nicht initialisiert werden',(where+' '+(e.error&&e.error.stack||'')).trim());
+ });
+ window.addEventListener('unhandledrejection',function(e){
+  const reason=e.reason,detail=reason&&reason.stack?reason.stack:'';
+  showFailure(reason&&reason.message?reason.message:String(reason||'3D-Modul konnte nicht geladen werden'),detail);
+ });
  window.addEventListener('chaos-local-start',function(){if(!document.querySelector('#game canvas'))showFailure('Die 3D-Engine wurde nicht gestartet');});
 })();
 </script></body></html>
