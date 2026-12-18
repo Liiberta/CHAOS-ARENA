@@ -2222,6 +2222,71 @@ for(let basin=0;basin<3;basin++){
 }
 window.__chaos3dPhase='Weltaufbau: Ufergärten abgeschlossen';
 await new Promise(resolve=>requestAnimationFrame(resolve));
+
+window.__chaos3dPhase='Weltaufbau: Hochalpiner Gletschersee – Ufer und Wasser';
+const alpineLakeWaterMat=new THREE.MeshPhysicalMaterial({color:0x5c9e9d,metalness:.18,roughness:.2,clearcoat:.9,clearcoatRoughness:.12,transparent:true,opacity:.91});
+const alpineLakeDeepMat=new THREE.MeshStandardMaterial({color:0x344f4c,roughness:.96});
+const alpineLakeShoreMat=new THREE.MeshStandardMaterial({color:0x858879,roughness:1});
+const alpineLakeRockMats=[rockMat,rockLit,foothillShadowRock,alpineLakeShoreMat];
+const alpineLake=new THREE.Group();alpineLake.position.set(0,-2.05,-43);scene.add(alpineLake);
+const lakeBasin=new THREE.Mesh(new THREE.CircleGeometry(1,96),alpineLakeDeepMat);lakeBasin.rotation.x=-Math.PI/2;lakeBasin.scale.set(13.2,1,5.9);lakeBasin.position.y=-.16;lakeBasin.receiveShadow=true;alpineLake.add(lakeBasin);
+const lakeSurface=new THREE.Mesh(new THREE.CircleGeometry(1,96),alpineLakeWaterMat);lakeSurface.rotation.x=-Math.PI/2;lakeSurface.scale.set(12.1,1,5.05);lakeSurface.position.y=-.035;alpineLake.add(lakeSurface);
+const lakeShore=new THREE.Mesh(new THREE.TorusGeometry(1,.105,8,112),alpineLakeShoreMat);lakeShore.rotation.x=Math.PI/2;lakeShore.scale.set(12.8,1,5.55);lakeShore.position.y=-.02;lakeShore.receiveShadow=true;alpineLake.add(lakeShore);
+window.__chaos3dPhase='Weltaufbau: Gletschersee – Zuflüsse und Kaskaden';
+const lakeStreamMat=new THREE.MeshPhysicalMaterial({color:0x76b8b5,metalness:.12,roughness:.24,clearcoat:.8,transparent:true,opacity:.88});
+const lakeStreamPaths=[
+ [[-10,1.3,-29],[-8.8,.7,-32],[-7.4,.15,-35],[-5.2,-1.7,-39],[-2.8,-1.95,-42]],
+ [[10,1.1,-31],[8.8,.55,-34],[7.2,-.25,-37],[4.8,-1.75,-40],[2.5,-1.95,-42]],
+ [[-1.8,-1.8,-24],[-1.2,-1.6,-29],[.1,-1.5,-33],[1.5,-1.8,-37],[2.1,-1.95,-40]]
+];
+for(let i=0;i<lakeStreamPaths.length;i++){
+ const pts=lakeStreamPaths[i].map(p=>new THREE.Vector3(p[0],p[1],p[2]));
+ const curve=new THREE.CatmullRomCurve3(pts);
+ const stream=new THREE.Mesh(new THREE.TubeGeometry(curve,64,i===2?.32:.43,10,false),lakeStreamMat);
+ stream.castShadow=false;stream.receiveShadow=true;scene.add(stream);
+ if(i<2){
+  const fallMat=new THREE.MeshStandardMaterial({color:0x9bcac3,transparent:true,opacity:.48,roughness:.18,metalness:.05,side:THREE.DoubleSide});
+  const sheet=new THREE.Mesh(new THREE.PlaneGeometry(1,1,1,12),fallMat);
+  sheet.position.set(i===0?-7.4:7.2,-.45,i===0?-35:-37);sheet.rotation.y=i===0?-.18:.2;sheet.scale.set(1.05,2.1,1);scene.add(sheet);
+  const lip=new THREE.Mesh(new THREE.TorusGeometry(.7,.07,7,24),lakeStreamMat);lip.rotation.x=Math.PI/2;lip.position.set(i===0?-7.4:7.2,-1.35,i===0?-35:-37);lip.scale.set(1.25,.7,1);scene.add(lip);
+ }
+}
+window.__chaos3dPhase='Weltaufbau: Gletschersee – Geröllufer und alpine Vegetation';
+for(let i=0;i<52;i++){
+ const a=i/52*Math.PI*2,rx=12.25+(i%4)*.32,rz=5.05+(i%5)*.2;
+ const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.42+(i%5)*.12,1),alpineLakeRockMats[i%alpineLakeRockMats.length]);
+ rock.position.set(Math.cos(a)*rx,-1.93+(i%3)*.07,-43+Math.sin(a)*rz);
+ rock.scale.set(1.25,.72,.92);rock.rotation.set((i%5)*.12,a,(i%7)*.09);rock.castShadow=true;rock.receiveShadow=true;alpineLake.add(rock);
+ if(i%3===0){
+  const reed=new THREE.Group();reed.position.set(Math.cos(a)*(rx-.4),-1.94,-43+Math.sin(a)*(rz-.2));
+  for(let k=0;k<3;k++){const stem=new THREE.Mesh(new THREE.CylinderGeometry(.018,.035,.62+(k%2)*.18,5),mossMat);stem.position.set((k-1)*.09,.3,0);stem.rotation.z=(k-1)*.16;reed.add(stem)}
+  alpineLake.add(reed);
+ }
+}
+const lakePineTrunk=new THREE.CylinderGeometry(.09,.14,1.05,7);
+const lakePineCrown=[new THREE.ConeGeometry(.68,1.35,8),new THREE.ConeGeometry(.48,1.08,8),new THREE.ConeGeometry(.3,.82,8)];
+const lakePineMats=[mat(0x294638,.01,.98),mat(0x3d6048,.01,.96),mat(0x587553,.01,.94)];
+for(let i=0;i<24;i++){
+ const a=i/24*Math.PI*2,rad=15.1+(i%4)*.85;
+ const x=Math.cos(a)*rad,z=-43+Math.sin(a)*(7.1+(i%3)*.55);
+ const tree=new THREE.Group();tree.position.set(x,-1.9,z);tree.rotation.y=(i%7)*.7;tree.scale.setScalar(.78+(i%5)*.1);
+ const trunk=new THREE.Mesh(lakePineTrunk,wood);trunk.position.y=.53;tree.add(trunk);
+ for(let k=0;k<3;k++){const crown=new THREE.Mesh(lakePineCrown[k],lakePineMats[(i+k)%3]);crown.position.y=.95+k*.48;crown.castShadow=true;tree.add(crown)}
+ tree.traverse(o=>{if(o.isMesh)o.castShadow=true});alpineLake.add(tree);
+}
+window.__chaos3dPhase='Weltaufbau: Gletschersee – alter Steinbogen über dem Fluss';
+const lakeBridge=new THREE.Group();lakeBridge.position.set(0,-1.15,-32.1);scene.add(lakeBridge);
+const bridgeStone=mat(0x8e907f,.12,.84),bridgeTrim=mat(0xb1a78e,.28,.66);
+const bridgeDeck=new THREE.Mesh(new THREE.BoxGeometry(5.8,.42,1.45),bridgeStone);bridgeDeck.position.y=.72;bridgeDeck.castShadow=true;bridgeDeck.receiveShadow=true;lakeBridge.add(bridgeDeck);
+for(let side of [-1,1]){
+ const archCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(-2.8,.52,side*.67),new THREE.Vector3(-1.9,.9,side*.67),new THREE.Vector3(-.8,1.12,side*.67),new THREE.Vector3(.8,1.12,side*.67),new THREE.Vector3(1.9,.9,side*.67),new THREE.Vector3(2.8,.52,side*.67)]);
+ const rail=new THREE.Mesh(new THREE.TubeGeometry(archCurve,32,.12,8,false),bridgeTrim);rail.castShadow=true;lakeBridge.add(rail);
+ for(let j=0;j<7;j++){const post=new THREE.Mesh(new THREE.BoxGeometry(.16,.42,.16),bridgeTrim);post.position.set(-2.35+j*.78,1.02,side*.67);post.castShadow=true;lakeBridge.add(post)}
+}
+for(let x of [-2.7,2.7]){const cap=new THREE.Mesh(new THREE.BoxGeometry(.42,.7,1.8),bridgeTrim);cap.position.set(x,.85,0);cap.castShadow=true;lakeBridge.add(cap)}
+window.__chaos3dPhase='Weltaufbau: Gletschersee abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
+
 // Soft bioluminescent fireflies drift above the damp basin gardens at dusk.
 for(let i=0;i<21;i++){
  if(i%7===0)window.__chaos3dPhase='Weltaufbau: Irrlichter – Gruppe '+(Math.floor(i/7)+1)+' von 3';
