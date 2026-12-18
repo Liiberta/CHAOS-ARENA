@@ -2862,6 +2862,41 @@ southPineTrunks.castShadow=true;scene.add(southPineTrunks);for(const c of southP
 window.__chaos3dPhase='Weltaufbau: Südliches Gletschervorfeld abgeschlossen';
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
+
+/* CONTINENTAL TRAIL NETWORK — four curved routes stitch the cardinal
+   landscape zones into one continuous walkable-looking outer valley circuit. */
+window.__chaos3dPhase='Weltaufbau: Verbindungswege – äußerer Rundweg';
+const worldTrailStoneMat=mat(0x918d7d,.05,.95),worldTrailEdgeMat=mat(0x5d6962,.04,.98);
+const worldTrailPoints=[
+ [[-25,-39],[-34,-42],[-43,-40],[-49,-33],[-51,-24]],
+ [[39,-25],[43,-34],[40,-43],[33,-49],[24,-51]],
+ [[25,39],[34,42],[43,39],[49,32],[51,23]],
+ [[-39,25],[-43,34],[-40,43],[-33,49],[-23,51]]
+];
+let worldTrailSlabCount=0;
+for(let route=0;route<worldTrailPoints.length;route++){
+ const curve=new THREE.CatmullRomCurve3(worldTrailPoints[route].map(([x,z])=>new THREE.Vector3(x,outerValleyHeight(x,z)+.18,z)));
+ const segments=22;
+ for(let i=0;i<segments;i++){
+  const u=(i+.5)/segments,p=curve.getPointAt(u),t=curve.getTangentAt(u);
+  const slab=new THREE.Mesh(new THREE.BoxGeometry(1.7+(i%4)*.13,.14,.82+(i%3)*.08),i%7===0?carved:worldTrailStoneMat);
+  slab.position.set(p.x,outerValleyHeight(p.x,p.z)+.22,p.z);slab.rotation.y=Math.atan2(t.x,t.z);slab.rotation.z=.018*Math.sin(i*1.6+route);slab.castShadow=true;slab.receiveShadow=true;scene.add(slab);
+  if(i%5===2){
+   for(const side of [-1,1]){
+    const edge=new THREE.Mesh(new THREE.DodecahedronGeometry(.28+(i%3)*.07,0),worldTrailEdgeMat);
+    edge.position.set(p.x+side*t.z*1.18,outerValleyHeight(p.x+side*t.z*1.18,p.z-side*t.x*1.18)+.16,p.z-side*t.x*1.18);
+    edge.scale.set(1.2,.72,.95);edge.rotation.y=route*.7+i*.23;edge.castShadow=true;scene.add(edge);
+   }
+  }
+  worldTrailSlabCount++;
+  if(i%11===10)await new Promise(resolve=>requestAnimationFrame(resolve));
+ }
+ window.__chaos3dPhase='Weltaufbau: Verbindungswege – Route '+(route+1)+' von 4';
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+window.__chaos3dPhase='Weltaufbau: Verbindungswege – Rundweg abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
+
 /* OUTER VALLEY CASCADES — three tributary waterfalls cut through the new basin slopes,
    joining the lower streams in natural rock pools with broken banks and spray foam. */
 window.__chaos3dPhase='Weltaufbau: Äußere Wasserfälle – Kaskaden';
