@@ -2903,6 +2903,46 @@ window.__chaos3dPhase='Weltaufbau: Äußere Wasserfälle – Kaskaden';
 const outerCascadeWaterMat=new THREE.MeshPhysicalMaterial({color:0x9bc2bd,roughness:.13,metalness:.06,transparent:true,opacity:.76,clearcoat:1,clearcoatRoughness:.08,side:THREE.DoubleSide});
 const outerCascadeFoamMat=new THREE.MeshBasicMaterial({color:0xe4eee4,transparent:true,opacity:.66});
 const outerCascadeRockMat=mat(0x59645f,.04,.97),outerCascadePoolMat=new THREE.MeshPhysicalMaterial({color:0x527f80,roughness:.18,metalness:.08,transparent:true,opacity:.84,clearcoat:1});
+
+/* TRIBUTARY NETWORK — small feeder creeks visibly connect the eastern tarn,
+   western pine shelf and southern meltwater basin to the existing cascades. */
+window.__chaos3dPhase='Weltaufbau: Bachsystem – Quellarme';
+const tributaryPebbleGeo=new THREE.DodecahedronGeometry(1,0);
+const tributaryPebbleMat=mat(0x68746d,.035,.96),tributaryMossMat=mat(0x526c58,.02,.98);
+const tributaryReedGeo=new THREE.CylinderGeometry(.025,.055,1.15,5);
+const tributaryReedMat=new THREE.MeshStandardMaterial({color:0x82936b,roughness:.92});
+const tributaryRoutes=[
+ [[39.5,5.5],[42,0],[43,-9],[43,-19],[43,-28],[43,-36]],
+ [[-40,2],[-43,-5],[-45,-12],[-45,-19],[-44,-25],[-43,-30]],
+ [[1.5,52],[-9,50],[-20,47],[-29,44],[-35,41],[-39,39]]
+];
+for(let ri=0;ri<tributaryRoutes.length;ri++){
+ const route=tributaryRoutes[ri];
+ const curve=new THREE.CatmullRomCurve3(route.map(([x,z])=>new THREE.Vector3(x,outerValleyHeight(x,z)+.12,z)));
+ const bedCurve=new THREE.CatmullRomCurve3(route.map(([x,z])=>new THREE.Vector3(x,outerValleyHeight(x,z)+.025,z)));
+ const water=new THREE.Mesh(new THREE.TubeGeometry(curve,64,.19,9,false),outerCascadeWaterMat);
+ water.castShadow=false;water.receiveShadow=true;scene.add(water);
+ const bed=new THREE.Mesh(new THREE.TubeGeometry(bedCurve,64,.37,8,false),outerCascadeRockMat);
+ bed.receiveShadow=true;scene.add(bed);
+ const banks=new THREE.InstancedMesh(tributaryPebbleGeo,tributaryPebbleMat,28);
+ const reeds=new THREE.InstancedMesh(tributaryReedGeo,tributaryMossMat,18);
+ for(let i=0;i<28;i++){
+  const u=(i+.35)/28,p=curve.getPointAt(u),t=curve.getTangentAt(u),side=i%2?1:-1,offset=.42+(i%4)*.13;
+  const x=p.x+t.z*side*offset,z=p.z-t.x*side*offset,y=outerValleyHeight(x,z),sc=.22+(i%5)*.11;
+  worldTrailDummy.position.set(x,y+.12,z);worldTrailDummy.scale.set(sc*1.35,sc*.72,sc);worldTrailDummy.rotation.set(.1*Math.sin(i),i*1.73,.12*Math.cos(i));worldTrailDummy.updateMatrix();banks.setMatrixAt(i,worldTrailDummy.matrix);
+ }
+ for(let i=0;i<18;i++){
+  const u=.08+(i/18)*.82,p=curve.getPointAt(u),t=curve.getTangentAt(u),side=i%2?1:-1,offset=.55+(i%3)*.14;
+  const x=p.x+t.z*side*offset,z=p.z-t.x*side*offset,y=outerValleyHeight(x,z);
+  worldTrailDummy.position.set(x,y+.48,z);worldTrailDummy.scale.setScalar(.55+(i%4)*.12);worldTrailDummy.rotation.set(.08*Math.sin(i),i*.71,.1*Math.cos(i));worldTrailDummy.updateMatrix();reeds.setMatrixAt(i,worldTrailDummy.matrix);
+ }
+ banks.castShadow=true;banks.receiveShadow=true;scene.add(banks);scene.add(reeds);
+ window.__chaos3dPhase='Weltaufbau: Bachsystem – Quellarm '+(ri+1)+' von 3';
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+window.__chaos3dPhase='Weltaufbau: Bachsystem abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
+
 const outerCascadeSets=[
  [[-43,-30],[-40,-25],[-37,-20],[-34,-15],[-31,-11]],
  [[43,-36],[39,-31],[35,-26],[31,-21],[27,-17]],
