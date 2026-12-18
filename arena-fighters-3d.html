@@ -4808,6 +4808,41 @@ for(const u of [.08,.34,.62,.9]){
 await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
 window.__chaos3dPhase='Weltaufbau: Ostuferrute zum Gletscher abgeschlossen';
 
+
+/* BLUECROWN CAVE APPROACH — a frost-set stair path connects the eastern
+   glacier traverse directly to the Hollow Crown entrance. */
+window.__chaos3dPhase='Weltaufbau: Zugang zur Eishöhle';
+const hcApproachStone=mat(0x9caeaa,.16,.78),hcApproachDark=mat(0x526d70,.2,.72),hcApproachFrost=mat(0xdce9e4,.12,.8);
+const hcApproachCurve=new THREE.CatmullRomCurve3([
+ new THREE.Vector3(22.1,outerValleyHeight(22.1,43.1)+.9,43.1),
+ new THREE.Vector3(25.1,outerValleyHeight(25.1,44.5)+.9,44.5),
+ new THREE.Vector3(27.5,outerValleyHeight(27.5,46.6)+.9,46.6),
+ new THREE.Vector3(29.5,outerValleyHeight(29.5,49.3)+.9,49.3),
+ new THREE.Vector3(hcX,outerValleyHeight(hcX,hcZ+5.8)+.9,hcZ+5.8)
+],false,'centripetal');
+const hcApproachBed=new THREE.Mesh(new THREE.TubeGeometry(hcApproachCurve,100,.46,7,false),hcApproachDark);hcApproachBed.receiveShadow=true;scene.add(hcApproachBed);
+for(let i=0;i<38;i++){
+ const u=(i+.5)/38,p=hcApproachCurve.getPointAt(u),t=hcApproachCurve.getTangentAt(u);
+ const step=new THREE.Mesh(new THREE.BoxGeometry(.92+(i%3)*.1,.16,.86+(i%4)*.08),i%6===0?hcApproachFrost:hcApproachStone);
+ step.position.set(p.x,outerValleyHeight(p.x,p.z)+.94,p.z);
+ step.rotation.y=Math.atan2(t.x,t.z)+.02*Math.sin(i*1.7);
+ step.rotation.z=.014*Math.cos(i*1.3);step.castShadow=true;step.receiveShadow=true;scene.add(step);
+ if(i%5===1)for(const side of [-1,1]){
+  const x=p.x+side*t.z*.9,z=p.z-side*t.x*.9,y=outerValleyHeight(x,z)+.72;
+  const shard=new THREE.Mesh(new THREE.DodecahedronGeometry(.28+(i%3)*.08,1),hcApproachDark);
+  shard.position.set(x,y,z);shard.scale.set(1.2,.7,.95);shard.rotation.y=i*.91;shard.castShadow=true;shard.receiveShadow=true;scene.add(shard);
+ }
+}
+for(const u of [.1,.38,.68,.94]){
+ const p=hcApproachCurve.getPointAt(u),t=hcApproachCurve.getTangentAt(u),marker=new THREE.Group();
+ marker.position.set(p.x,outerValleyHeight(p.x,p.z)+.86,p.z);marker.rotation.y=Math.atan2(t.x,t.z);scene.add(marker);
+ const plinth=new THREE.Mesh(new THREE.CylinderGeometry(.28,.36,.25,7),hcApproachDark);plinth.position.y=.12;marker.add(plinth);
+ const pillar=new THREE.Mesh(new THREE.BoxGeometry(.18,.72,.18),hcApproachStone);pillar.position.y=.58;pillar.castShadow=true;marker.add(pillar);
+ const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.13,0),hcCrystalMats[1]);crystal.position.set(0,1.05,.08);marker.add(crystal);
+}
+await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
+window.__chaos3dPhase='Weltaufbau: Zugang zur Eishöhle abgeschlossen';
+
 /* SILVERPINE GROVE — a substantial woodland shoulder above Stonebridge.
    Layered fir crowns, mossy roots, fallen trunks, fern beds and dusk fireflies
    create a natural transition from the hamlet into the high alpine forest. */
