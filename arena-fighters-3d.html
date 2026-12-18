@@ -1016,7 +1016,7 @@ for(const side of [-1,1]){
  const planterSoilLayers=new THREE.InstancedMesh(planterSoilGeo,mossDark,2);
  const soilLayerDummy=new THREE.Object3D();
  for(let soilIndex=0;soilIndex<2;soilIndex++){
-  soilLayerDummy.position.set(0,.47,[-1.22,1.22][soilIndex]);
+  soilLayerDummy.position.set(0,.71,[-1.22,1.22][soilIndex]); // planter group offset (.24) + soil offset (.47)
   soilLayerDummy.updateMatrix();
   planterSoilLayers.setMatrixAt(soilIndex,soilLayerDummy.matrix);
  }
