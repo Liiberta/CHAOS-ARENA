@@ -5257,6 +5257,79 @@ for(let i=0;i<9;i++){
 await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
 window.__chaos3dPhase='Weltaufbau: Rimewatch-Westhof abgeschlossen';
 
+
+/* RIMEWATCH WESTERN HIGH COURT — a full western combat terrace that extends
+   the ward into a second readable arena space. Split elevations, flank cover,
+   open sightlines and a broad connecting stair create a playable level wing. */
+window.__chaos3dPhase='Weltaufbau: Rimewatch-Westhochhof';
+const whX=14.2,whZ=35.4,whY=outerValleyHeight(whX,whZ)+.72;
+const whCourt=new THREE.Group();whCourt.position.set(whX,whY,whZ);scene.add(whCourt);
+const whStone=mat(0x747c75,.12,.94),whCap=mat(0xb0aa96,.14,.86),whShadow=mat(0x414c48,.08,.98),whBronze=mat(0x927c58,.58,.48);
+const whBox=(w,h,d,x,y,z,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;whCourt.add(o);return o};
+// Raised foundation and broad, irregularly staggered paving field.
+whBox(12.4,.48,10.2,0,0,0,whShadow);
+for(let row=0;row<10;row++)for(let col=0;col<12;col++){
+ const x=-5.7+col*.99+(row%2)*.045,z=-4.55+row*.96;
+ const tile=whBox(.91,.095,.87,x,.285,z,(row*7+col*5)%17===0?whCap:whStone);
+ tile.rotation.y=((row*3+col*2)%7-3)*.012;
+}
+// A raised western gallery creates a second combat elevation.
+whBox(4.15,.42,3.0,-3.65,.55,-2.95,whShadow);
+for(let row=0;row<3;row++)for(let col=0;col<4;col++){
+ const tile=whBox(.91,.09,.86,-5.05+col*1.0,.81,-3.82+row*.91,(row+col)%5===0?whCap:whStone);
+ tile.rotation.y=(col%2?.018:-.014);
+}
+for(let step=0;step<4;step++)whBox(1.05,.17,.72,-3.65,.39+step*.12,-.62+step*.68,whCap);
+// Broken perimeter walls leave four clear entrances.
+for(const [x,z,w,d] of [[-4.9,-4.75,2.4,.42],[0,-4.75,2.1,.42],[4.9,-4.75,2.0,.42],[-5.95,-2.8,.42,1.8],[-5.95,2.7,.42,1.9],[5.95,-2.8,.42,1.8],[5.95,2.75,.42,1.7],[-3.9,4.75,2.0,.42],[0,4.75,1.6,.42],[4.0,4.75,2.0,.42]]){
+ whBox(w,.82,d,x,.57,z,whStone);whBox(w+.12,.14,d+.12,x,1.0,z,whCap);
+}
+// Offset cover keeps the middle open while creating distinct flank lanes.
+for(const [x,z,rot] of [[-4.1,.25,.16],[3.95,-.15,-.2],[-.2,2.75,.05]]){
+ const cover=whBox(1.35,1.55,.72,x,1.05,z,whShadow);cover.rotation.y=rot;
+ const crown=whBox(1.52,.16,.86,x,1.9,z,whCap);crown.rotation.y=rot;
+}
+// Four weathered gate piers and a bronze lintel mark the eastern approach.
+for(const z of [-1.7,1.7]){
+ whBox(.72,2.75,.78,5.25,1.38,z,whShadow);
+ whBox(.9,.18,.94,5.25,2.82,z,whCap);
+ const fin=new THREE.Mesh(new THREE.OctahedronGeometry(.22,0),whBronze);fin.position.set(5.25,3.08,z);whCourt.add(fin);
+}
+whBox(.42,.34,4.05,5.25,2.78,0,whBronze);
+// Central oath medallion and subtle inlaid ring.
+const whRing=new THREE.Mesh(new THREE.TorusGeometry(1.55,.065,8,56),whBronze);whRing.rotation.x=Math.PI/2;whRing.position.set(0,.39,.2);whCourt.add(whRing);
+const whSeal=new THREE.Mesh(new THREE.CylinderGeometry(.56,.68,.14,10),whCap);whSeal.position.set(0,.39,.2);whCourt.add(whSeal);
+const whMark=new THREE.Mesh(new THREE.OctahedronGeometry(.23,1),new THREE.MeshStandardMaterial({color:0xc9d7c8,emissive:0x536e61,emissiveIntensity:.3,roughness:.48}));whMark.position.set(0,.68,.2);whCourt.add(whMark);
+// East stair and a broad paved throat link the new court to the western ward.
+for(let i=0;i<7;i++)whBox(1.42,.16,.68,6.45+i*.58,.1+i*.055,0,whCap);
+const whLinkCurve=new THREE.CatmullRomCurve3([
+ new THREE.Vector3(21.65,outerValleyHeight(21.65,42.0)+.34,42.0),
+ new THREE.Vector3(21.1,outerValleyHeight(21.1,40.8)+.35,40.8),
+ new THREE.Vector3(20.45,outerValleyHeight(20.45,39.2)+.36,39.2),
+ new THREE.Vector3(20.25,outerValleyHeight(20.25,37.5)+.37,37.5),
+ new THREE.Vector3(20.55,outerValleyHeight(20.55,35.4)+.38,35.4)
+]);
+const whLinkBed=new THREE.Mesh(new THREE.TubeGeometry(whLinkCurve,36,.92,8,false),whShadow);whLinkBed.receiveShadow=true;scene.add(whLinkBed);
+for(let i=0;i<24;i++){
+ const u=(i+.5)/24,p=whLinkCurve.getPointAt(u),t=whLinkCurve.getTangentAt(u);
+ const slab=new THREE.Mesh(new THREE.BoxGeometry(1.55,.15,.86),i%5===0?whCap:whStone);
+ slab.position.set(p.x,outerValleyHeight(p.x,p.z)+.43,p.z);slab.rotation.y=Math.atan2(t.x,t.z);slab.castShadow=true;slab.receiveShadow=true;scene.add(slab);
+ if(i%4===0)for(const side of [-1,1]){
+  const edge=new THREE.Mesh(new THREE.DodecahedronGeometry(.32,0),whShadow);
+  edge.position.set(p.x+side*t.z*.95,outerValleyHeight(p.x+side*t.z*.95,p.z-side*t.x*.95)+.24,p.z-side*t.x*.95);
+  edge.scale.set(1.15,.72,.92);edge.castShadow=true;edge.receiveShadow=true;scene.add(edge);
+ }
+}
+for(const [x,z] of [[18.8,38.5],[21.0,37.2],[17.6,40.0]]){
+ const post=new THREE.Group();post.position.set(x,outerValleyHeight(x,z),z);scene.add(post);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.42,.52,.34,8),whShadow);base.position.y=.17;base.castShadow=true;post.add(base);
+ const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.16,.23,1.55,7),whStone);shaft.position.y=1.05;shaft.castShadow=true;post.add(shaft);
+ const cap=new THREE.Mesh(new THREE.BoxGeometry(.62,.18,.62),whCap);cap.position.y=1.92;cap.castShadow=true;post.add(cap);
+}
+await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
+window.__chaos3dPhase='Weltaufbau: Rimewatch-Westhochhof abgeschlossen';
+
+
 /* SILVERPINE GROVE — a substantial woodland shoulder above Stonebridge.
    Layered fir crowns, mossy roots, fallen trunks, fern beds and dusk fireflies
    create a natural transition from the hamlet into the high alpine forest. */
