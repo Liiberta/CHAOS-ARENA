@@ -5525,23 +5525,23 @@ for(const x of [-2.15,2.15]){
 const aqLintel=new THREE.Mesh(new THREE.BoxGeometry(4.65,.3,.5),aqPale);aqLintel.position.set(0,2.58,-4.0);aqLintel.castShadow=true;aqCourt.add(aqLintel);
 // Curved stone throat joins the quarry court to the west gate of the bastion.
 const aqPath=new THREE.CatmullRomCurve3([
- new THREE.Vector3(-15.75,outerValleyHeight(-15.75,42.75)+.32,42.75),
- new THREE.Vector3(-17.05,outerValleyHeight(-17.05,42.55)+.32,42.55),
- new THREE.Vector3(-18.55,outerValleyHeight(-18.55,42.35)+.32,42.35),
- new THREE.Vector3(-20.0,outerValleyHeight(-20.0,42.3)+.32,42.3),
- new THREE.Vector3(-20.55,outerValleyHeight(-20.55,42.3)+.32,42.3)
+ new THREE.Vector3(-15.75,outerValleyHeight(-15.75,42.75)+.52,42.75),
+ new THREE.Vector3(-17.05,outerValleyHeight(-17.05,42.55)+.52,42.55),
+ new THREE.Vector3(-18.55,outerValleyHeight(-18.55,42.35)+.52,42.35),
+ new THREE.Vector3(-20.0,outerValleyHeight(-20.0,42.3)+.52,42.3),
+ new THREE.Vector3(-20.55,outerValleyHeight(-20.55,42.3)+.52,42.3)
 ]);
-const aqPathBed=new THREE.Mesh(new THREE.TubeGeometry(aqPath,56,.82,7,false),aqDark);aqPathBed.receiveShadow=true;scene.add(aqPathBed);
+const aqPathBed=new THREE.Mesh(new THREE.TubeGeometry(aqPath,56,.55,7,false),aqDark);aqPathBed.receiveShadow=true;scene.add(aqPathBed);
 const aqStepGeo=new THREE.BoxGeometry(2.15,.14,.72),aqSteps=new THREE.InstancedMesh(aqStepGeo,aqStone,32);
 for(let i=0;i<32;i++){
  const u=(i+.5)/32,p=aqPath.getPointAt(u),t=aqPath.getTangentAt(u);
- aqDummy.position.set(p.x,outerValleyHeight(p.x,p.z)+.4,p.z);aqDummy.rotation.set(0,Math.atan2(t.x,t.z),0);aqDummy.scale.set(1,1,1);aqDummy.updateMatrix();aqSteps.setMatrixAt(i,aqDummy.matrix);
+ aqDummy.position.set(p.x,outerValleyHeight(p.x,p.z)+.99,p.z);aqDummy.rotation.set(0,Math.atan2(t.x,t.z),0);aqDummy.scale.set(1,1,1);aqDummy.updateMatrix();aqSteps.setMatrixAt(i,aqDummy.matrix);
 }
 aqSteps.castShadow=true;aqSteps.receiveShadow=true;scene.add(aqSteps);
 // Retaining shoulders and two gate markers make the link readable from either end.
 for(const side of [-1,1]){
  const p=aqPath.getPointAt(.5),t=aqPath.getTangentAt(.5),x=p.x+side*t.z*1.25,z=p.z-side*t.x*1.25;
- const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.5,0),aqDark);rock.position.set(x,outerValleyHeight(x,z)+.35,z);rock.scale.set(1.35,.8,.9);rock.castShadow=true;scene.add(rock);
+ const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.5,0),aqDark);rock.position.set(x,outerValleyHeight(x,z)+.75,z);rock.scale.set(1.35,.8,.9);rock.castShadow=true;scene.add(rock);
 }
 for(const [x,z] of [[-16.0,42.75],[-20.45,42.3]]){
  const marker=new THREE.Group();marker.position.set(x,outerValleyHeight(x,z),z);scene.add(marker);
