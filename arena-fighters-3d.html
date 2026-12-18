@@ -2748,12 +2748,11 @@ for(let ci=0;ci<cliffRoutes.length;ci++){
 window.__chaos3dPhase='Weltaufbau: Bergflanken – Geröllfächer';
 const talusGeo=new THREE.DodecahedronGeometry(1,0),talusMat=mat(0x666d66,.045,.98),talusShadowMat=mat(0x454f4c,.035,.99);
 const talusRocks=new THREE.InstancedMesh(talusGeo,talusMat,156),talusShadows=new THREE.InstancedMesh(talusGeo,talusShadowMat,156),talusDummy=new THREE.Object3D();
-let talusCount=0;
+let talusCount=0;const talusRand=n=>{const v=Math.sin(n*127.1+19.19)*43758.5453;return v-Math.floor(v)};
 for(let fan=0;fan<6;fan++){
  const angle=fan*Math.PI/3+.23,centerR=48.2+(fan%2)*1.6;
  for(let j=0;j<26;j++){
-  const spread=(ecotoneRand?0:0); 
-  const side=(ecotoneNoise(j+fan*37)-.5)*.8;
+  const side=(talusRand(j+fan*37)-.5)*.8;
   const r=centerR+(j%7)*.82,x=Math.cos(angle+side)*r,z=Math.sin(angle+side)*r;
   const y=outerValleyHeight(x,z),sc=.22+((j*7+fan)%8)*.075;
   talusDummy.position.set(x,y+.13,z);talusDummy.scale.set(sc*1.65,sc*.68,sc);talusDummy.rotation.set(.12*Math.sin(j),angle+j*.37,.1*Math.cos(j));talusDummy.updateMatrix();talusRocks.setMatrixAt(talusCount,talusDummy.matrix);
