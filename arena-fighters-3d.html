@@ -334,6 +334,32 @@ for(let pillar=0;pillar<12;pillar++){
 arenaColumnPanelFrame.instanceMatrix.needsUpdate=true;
 arenaColumnPanelInlay.instanceMatrix.needsUpdate=true;
 scene.add(arenaColumnPanelFrame,arenaColumnPanelInlay);
+/* COLUMN PANEL CRESTS — a small raised diamond seal centers every heraldic cartouche. */
+const arenaColumnCrestGeo=new THREE.OctahedronGeometry(.105,0);
+const arenaColumnCrestCoreGeo=new THREE.OctahedronGeometry(.043,0);
+const arenaColumnCrests=new THREE.InstancedMesh(arenaColumnCrestGeo,arenaColumnBronzeMat,48);
+const arenaColumnCrestCores=new THREE.InstancedMesh(arenaColumnCrestCoreGeo,arenaColumnGlowMat,48);
+const arenaColumnCrestDummy=new THREE.Object3D();
+let arenaCrestIndex=0;
+for(let pillar=0;pillar<12;pillar++){
+ const a=pillar*Math.PI/6,cx=Math.cos(a)*12.8,cz=Math.sin(a)*12.8;
+ for(let face=0;face<4;face++){
+  const angle=a+face*Math.PI/2,nx=Math.cos(angle),nz=Math.sin(angle);
+  arenaColumnCrestDummy.position.set(cx+nx*.493,2.4,cz+nz*.493);
+  arenaColumnCrestDummy.rotation.set(.18,angle,Math.PI/4);
+  arenaColumnCrestDummy.scale.set(1,1.35,.55);
+  arenaColumnCrestDummy.updateMatrix();
+  arenaColumnCrests.setMatrixAt(arenaCrestIndex,arenaColumnCrestDummy.matrix);
+  arenaColumnCrestDummy.position.set(cx+nx*.515,2.4,cz+nz*.515);
+  arenaColumnCrestDummy.scale.set(.7,1,.7);
+  arenaColumnCrestDummy.updateMatrix();
+  arenaColumnCrestCores.setMatrixAt(arenaCrestIndex,arenaColumnCrestDummy.matrix);
+  arenaCrestIndex++;
+ }
+}
+arenaColumnCrests.instanceMatrix.needsUpdate=true;
+arenaColumnCrestCores.instanceMatrix.needsUpdate=true;
+scene.add(arenaColumnCrests,arenaColumnCrestCores);
 window.__chaos3dPhase='Weltaufbau: Materialbibliothek wird vorbereitet';
 /* COMPLETE ENVIRONMENT ART PASS — grounded fantasy sanctuary in a vast floating valley.
    The original circular combat platform and all fighter/gameplay code remain untouched. */
