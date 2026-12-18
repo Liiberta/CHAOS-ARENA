@@ -1399,6 +1399,41 @@ function waterfall(x,z,top,height,width){const g=new THREE.Group();g.position.se
 waterfall(-17,-2,1.2,12,3.8);waterfall(17,-4,1.4,13,4.2);waterfall(0,19,1.1,11,3.1);
 // Sculpted terraces, boulders and moss shelves soften the cliff rim.
 for(let i=0;i<42;i++){const a=i/42*Math.PI*2,r=14.1+(i%5)*1.35;const b=new THREE.Mesh(new THREE.DodecahedronGeometry(.55+(i%4)*.22,1),i%3?rockLit:rockMat);b.position.set(Math.cos(a)*r,-.2+Math.sin(i)*.15,Math.sin(a)*r);b.scale.set(1.4,.8,1.1);b.castShadow=true;scene.add(b)}
+/* MOONSTONE CROSSING — a broad, shallow-arched causeway links the arena approach to the sanctuary gardens.
+   Its deck, parapets, carved posts and bronze lanterns create a readable mid-distance landmark. */
+window.__chaos3dPhase='Weltaufbau: Mondsteinbrücke und Gartenübergang';
+const moonBridge=new THREE.Group();moonBridge.position.set(0,0,-15.7);scene.add(moonBridge);
+const bridgeDeckMat=mat(0x9b9b89,.12,.78),bridgeEdgeMat=mat(0x626e68,.16,.9),bridgeBronzeMat=mat(0x9a8055,.68,.38);
+const bridgeSpan=18,bridgeSegments=24;
+for(let i=0;i<bridgeSegments;i++){
+ const x=-bridgeSpan/2+(i+.5)*bridgeSpan/bridgeSegments,arch=.52*(1-(x/(bridgeSpan/2))**2);
+ const slab=new THREE.Mesh(new THREE.BoxGeometry(bridgeSpan/bridgeSegments+.035,.24,2.85),i%4===0?carved:bridgeDeckMat);
+ slab.position.set(x,.04+arch,0);slab.rotation.z=.035*x/(bridgeSpan/2);slab.castShadow=true;slab.receiveShadow=true;moonBridge.add(slab);
+ const joint=new THREE.Mesh(new THREE.BoxGeometry(.035,.035,2.88),bridgeBronzeMat);joint.position.set(x,.17+arch,.0);moonBridge.add(joint);
+}
+for(const side of [-1,1]){
+ const rail=new THREE.Mesh(new THREE.BoxGeometry(bridgeSpan,.24,.22),bridgeEdgeMat);rail.position.set(0,.82,side*1.48);rail.castShadow=true;moonBridge.add(rail);
+ const cap=new THREE.Mesh(new THREE.BoxGeometry(bridgeSpan,.09,.3),carved);cap.position.set(0,.98,side*1.48);moonBridge.add(cap);
+ for(let i=0;i<=12;i++){
+  const x=-bridgeSpan/2+i*bridgeSpan/12,arch=.52*(1-(x/(bridgeSpan/2))**2);
+  const post=new THREE.Mesh(new THREE.BoxGeometry(.25,.78,.28),carved);post.position.set(x,.47+arch,side*1.48);post.castShadow=true;moonBridge.add(post);
+  const collar=new THREE.Mesh(new THREE.BoxGeometry(.34,.1,.36),bridgeBronzeMat);collar.position.set(x,.78+arch,side*1.48);moonBridge.add(collar);
+  if(i%3===0){const fin=new THREE.Mesh(new THREE.OctahedronGeometry(.19,0),portalEdgeMat);fin.position.set(x,1.12+arch,side*1.48);moonBridge.add(fin)}
+ }
+}
+for(const x of [-7.2,-3.6,0,3.6,7.2]){
+ const arch=new THREE.Mesh(new THREE.TorusGeometry(1.45,.16,8,28,Math.PI),bridgeEdgeMat);arch.position.set(x,-.24,0);arch.rotation.z=Math.PI;arch.scale.set(1.05,1,1);moonBridge.add(arch);
+}
+for(const x of [-8.7,8.7]){
+ const landing=new THREE.Mesh(new THREE.BoxGeometry(2.2,.36,4.2),rockMat);landing.position.set(x,-.12,0);landing.castShadow=true;landing.receiveShadow=true;moonBridge.add(landing);
+ for(const side of [-1,1]){
+  const plinth=new THREE.Mesh(new THREE.BoxGeometry(.8,.48,.8),carved);plinth.position.set(x,.28,side*1.45);moonBridge.add(plinth);
+  const lampBase=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,.22,8),bridgeBronzeMat);lampBase.position.set(x,.64,side*1.45);moonBridge.add(lampBase);
+  const lamp=new THREE.Mesh(new THREE.OctahedronGeometry(.22,1),waystoneGlowMat);lamp.position.set(x,.92,side*1.45);moonBridge.add(lamp);
+ }
+}
+const bridgeRunes=[];
+for(let i=0;i<9;i++){const rune=new THREE.Mesh(new THREE.BoxGeometry(.42,.025,.12),waystoneGlowMat);rune.position.set(-7.2+i*1.8,.19+.52*(1-((-7.2+i*1.8)/(bridgeSpan/2))**2),0);moonBridge.add(rune);bridgeRunes.push(rune)}
 window.__chaos3dPhase='Weltaufbau: Bäume und Baumkronen';
 // Mature flowering trees: visible trunks, branching limbs and layered foliage crowns.
 const windCrowns=[],windBranches=[];
