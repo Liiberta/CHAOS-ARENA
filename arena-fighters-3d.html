@@ -8858,6 +8858,13 @@ for(let i=0;i<8;i++){
 window.__chaos3dPhase='Weltabschluss: Fundament und Umgang der Hauptarena';
 const arenaFoundation=new THREE.Group();scene.add(arenaFoundation);
 const arenaFoundationDark=mat(0x3d4748,.12,.94),arenaFoundationStone=mat(0x777e78,.15,.86),arenaFoundationPale=mat(0xb0a58d,.2,.72),arenaFoundationBronze=mat(0x9b8051,.58,.48);
+const arenaFoundationShape=new THREE.Shape();
+arenaFoundationShape.absarc(0,0,19.18,0,Math.PI*2,false);
+const arenaFoundationHole=new THREE.Path();
+arenaFoundationHole.absarc(0,0,11.05,0,Math.PI*2,true);
+arenaFoundationShape.holes.push(arenaFoundationHole);
+const arenaFoundationCore=new THREE.Mesh(new THREE.ExtrudeGeometry(arenaFoundationShape,{depth:.72,bevelEnabled:false,curveSegments:192}),arenaFoundationStone);
+arenaFoundationCore.rotation.x=-Math.PI/2;arenaFoundationCore.position.y=-.78;arenaFoundationCore.castShadow=true;arenaFoundationCore.receiveShadow=true;arenaFoundation.add(arenaFoundationCore);
 const arenaDeck=new THREE.Mesh(new THREE.RingGeometry(11.05,19.18,192,2),arenaFoundationDark);
 arenaDeck.rotation.x=-Math.PI/2;arenaDeck.position.y=-.105;arenaDeck.receiveShadow=true;arenaDeck.castShadow=true;arenaFoundation.add(arenaDeck);
 const arenaInnerBand=new THREE.Mesh(new THREE.RingGeometry(11.08,11.38,192,1),arenaFoundationPale);
