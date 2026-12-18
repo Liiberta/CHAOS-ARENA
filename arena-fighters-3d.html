@@ -9259,6 +9259,52 @@ for(let i=0;i<4;i++){
 }
 arenaFoundation.add(deckBeams);
 window.__chaos3dPhase='Weltabschluss: vier Flutlichtmodule mit gerichteten Lichtkegeln abgeschlossen';
+ 
+/* GATEWAY TACTICAL HOLO-DISPLAYS — four readable facility consoles above
+   the entrances add scale and purpose to the arena perimeter. */
+window.__chaos3dPhase='Weltabschluss: vier taktische Holo-Displays an den Toren';
+const arenaDisplayFrameMat=new THREE.MeshStandardMaterial({color:0x263e4d,metalness:.88,roughness:.24});
+const arenaDisplayScreenMat=new THREE.MeshStandardMaterial({color:0x071d2b,emissive:0x07364b,emissiveIntensity:1.15,metalness:.35,roughness:.2});
+const arenaDisplayGlowMat=new THREE.MeshStandardMaterial({color:0x9beeff,emissive:0x36cfff,emissiveIntensity:2,metalness:.18,roughness:.16});
+const arenaDisplayBacks=new THREE.InstancedMesh(new THREE.BoxGeometry(3.12,1.92,.2),arenaDisplayFrameMat,4);
+const arenaDisplayScreens=new THREE.InstancedMesh(new THREE.BoxGeometry(2.84,1.64,.035),arenaDisplayScreenMat,4);
+const arenaDisplayFramesV=new THREE.InstancedMesh(new THREE.BoxGeometry(.12,1.98,.16),arenaDisplayGlowMat,8);
+const arenaDisplayFramesH=new THREE.InstancedMesh(new THREE.BoxGeometry(3.12,.12,.16),arenaDisplayFrameMat,8);
+const arenaDisplayHeaders=new THREE.InstancedMesh(new THREE.BoxGeometry(2.45,.055,.045),arenaDisplayGlowMat,4);
+const arenaDisplayBars=new THREE.InstancedMesh(new THREE.BoxGeometry(.075,.075,.05),arenaDisplayGlowMat,20);
+const arenaDisplayDummy=new THREE.Object3D();
+for(let i=0;i<4;i++){
+ const a=i*Math.PI/2,x=Math.cos(a)*17.55,z=Math.sin(a)*17.55,rot=-a-Math.PI/2;
+ arenaDisplayDummy.position.set(x,6.35,z);arenaDisplayDummy.rotation.set(0,rot,0);arenaDisplayDummy.scale.set(1,1,1);arenaDisplayDummy.updateMatrix();arenaDisplayBacks.setMatrixAt(i,arenaDisplayDummy.matrix);
+ const fx=x-Math.cos(a)*.12,fz=z-Math.sin(a)*.12;
+ arenaDisplayDummy.position.set(fx,6.35,fz);arenaDisplayDummy.updateMatrix();arenaDisplayScreens.setMatrixAt(i,arenaDisplayDummy.matrix);
+ for(let side=0;side<2;side++){
+  const lx=side===0?-1.5:1.5;
+  arenaDisplayDummy.position.set(x+Math.sin(rot)*lx,6.35,z+Math.cos(rot)*lx);
+  arenaDisplayDummy.updateMatrix();arenaDisplayFramesV.setMatrixAt(i*2+side,arenaDisplayDummy.matrix);
+  arenaDisplayDummy.position.set(x,6.35+(side===0?-.92:.92),z);
+  arenaDisplayDummy.updateMatrix();arenaDisplayFramesH.setMatrixAt(i*2+side,arenaDisplayDummy.matrix);
+ }
+ arenaDisplayDummy.position.set(x,6.96,z);arenaDisplayDummy.updateMatrix();arenaDisplayHeaders.setMatrixAt(i,arenaDisplayDummy.matrix);
+ for(let j=0;j<5;j++){
+  const lx=-.98+j*.49,ly=6.05+(.12*Math.sin(j*1.7+i*.6));
+  arenaDisplayDummy.position.set(x+Math.sin(rot)*lx,ly,z+Math.cos(rot)*lx);
+  arenaDisplayDummy.scale.set(1,.65+(j%3)*.28,1);arenaDisplayDummy.updateMatrix();arenaDisplayBars.setMatrixAt(i*5+j,arenaDisplayDummy.matrix);
+ }
+}
+arenaFoundation.add(arenaDisplayBacks,arenaDisplayScreens,arenaDisplayFramesV,arenaDisplayFramesH,arenaDisplayHeaders,arenaDisplayBars);
+const arenaDisplayBeacon=new THREE.InstancedMesh(new THREE.SphereGeometry(.075,10,8),arenaDisplayGlowMat,12);
+for(let i=0;i<4;i++){
+ const a=i*Math.PI/2,x=Math.cos(a)*17.55,z=Math.sin(a)*17.55,rot=-a-Math.PI/2;
+ for(let j=0;j<3;j++){
+  const lx=.78+j*.18;
+  arenaDisplayDummy.position.set(x+Math.sin(rot)*lx,6.96,z+Math.cos(rot)*lx);
+  arenaDisplayDummy.scale.set(1,1,1);arenaDisplayDummy.updateMatrix();arenaDisplayBeacon.setMatrixAt(i*3+j,arenaDisplayDummy.matrix);
+ }
+}
+arenaFoundation.add(arenaDisplayBeacon);
+window.__chaos3dPhase='Weltabschluss: vier gerahmte taktische Displays mit Statusanzeigen abgeschlossen';
+
 
 
 
