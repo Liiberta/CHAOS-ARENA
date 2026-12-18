@@ -7018,6 +7018,35 @@ refreshQualityPanel(qualityNow);
 const spectatorMode=new URLSearchParams(location.search).get('view')==='arena';
 
 
+
+if(spectatorMode){
+  const reset=document.createElement('button');
+  reset.id='spectatorReset';
+  reset.type='button';
+  reset.textContent='GESAMTANSICHT';
+  reset.setAttribute('aria-label','Kamera auf die gesamte Arena zurücksetzen');
+  Object.assign(reset.style,{position:'fixed',zIndex:'30',top:'max(74px,calc(env(safe-area-inset-top) + 62px))',left:'50%',transform:'translateX(-50%)',padding:'11px 16px',borderRadius:'22px',border:'1px solid rgba(235,220,184,.72)',background:'rgba(27,47,49,.88)',color:'#fff2d8',font:'800 11px system-ui',letterSpacing:'.08em',boxShadow:'0 5px 20px #07131b66',touchAction:'manipulation'});
+  document.body.appendChild(reset);
+  reset.addEventListener('click',()=>{cameraYaw=0;cameraPitch=.58;spectatorRadius=88;cameraOrbitVelocityX=0;cameraOrbitVelocityY=0;});
+  // Accessible orbit controls complement touch dragging, especially on small phone screens.
+  const orbitBar=document.createElement('div');
+  orbitBar.id='spectatorOrbit';
+  Object.assign(orbitBar.style,{position:'fixed',zIndex:'30',left:'50%',bottom:'max(20px,env(safe-area-inset-bottom))',transform:'translateX(-50%)',display:'flex',gap:'10px',alignItems:'center',padding:'8px',borderRadius:'18px',border:'1px solid rgba(235,220,184,.42)',background:'rgba(27,47,49,.82)',boxShadow:'0 8px 26px #07131b66',backdropFilter:'blur(12px)'});
+  const makeOrbitButton=(label,aria,action)=>{
+    const button=document.createElement('button');button.type='button';button.textContent=label;button.setAttribute('aria-label',aria);
+    Object.assign(button.style,{minWidth:'54px',minHeight:'44px',padding:'8px 13px',borderRadius:'12px',border:'1px solid rgba(235,220,184,.5)',background:'rgba(94,119,105,.72)',color:'#fff2d8',font:'800 12px system-ui',touchAction:'manipulation'});
+    button.addEventListener('click',action);orbitBar.appendChild(button);
+  };
+  makeOrbitButton('INSEL','Ganze Landschaft zeigen',()=>{cameraYaw=0;cameraPitch=.68;spectatorRadius=104;cameraOrbitVelocityX=0;cameraOrbitVelocityY=0;});
+  makeOrbitButton('◀','Ansicht nach links drehen',()=>{cameraYaw-=.42;});
+  makeOrbitButton('▶','Ansicht nach rechts drehen',()=>{cameraYaw+=.42;});
+  makeOrbitButton('＋','Näher an die Arena zoomen',()=>{spectatorRadius=THREE.MathUtils.clamp(spectatorRadius-5,22,112);pinchStartRadius=spectatorRadius;});
+  makeOrbitButton('－','Weiter von der Arena wegzoomen',()=>{spectatorRadius=THREE.MathUtils.clamp(spectatorRadius+5,22,112);pinchStartRadius=spectatorRadius;});
+  makeOrbitButton('▲','Kamera höher ausrichten',()=>{cameraPitch=THREE.MathUtils.clamp(cameraPitch+.12,-.12,1.12);});
+  makeOrbitButton('▼','Kamera tiefer ausrichten',()=>{cameraPitch=THREE.MathUtils.clamp(cameraPitch-.12,-.12,1.12);});
+  document.body.appendChild(orbitBar);
+  addEventListener('keydown',e=>{if(e.key==='ArrowLeft')cameraYaw-=.12;if(e.key==='ArrowRight')cameraYaw+=.12;if(e.key==='ArrowUp')cameraPitch=THREE.MathUtils.clamp(cameraPitch+.06,-.12,1.12);if(e.key==='ArrowDown')cameraPitch=THREE.MathUtils.clamp(cameraPitch-.06,-.12,1.12);});
+}
 if(spectatorMode){
   // iOS Safari native touch events: track gestures at document level, no pointer capture or overlay hit-testing.
   const touchState={x:0,y:0,active:false};
@@ -7025,7 +7054,7 @@ if(spectatorMode){
   document.addEventListener('touchstart',e=>{
     if(isCameraButton(e.target))return;
     if(e.touches.length===1){
-      const t=e.touches[0];touchState.x=t.clientX;touchState.y=t.clientY;touchState.active=true;
+      e.preventDefault();const t=e.touches[0];touchState.x=t.clientX;touchState.y=t.clientY;touchState.active=true;
       cameraOrbitVelocityX=0;cameraOrbitVelocityY=0;
     }else if(e.touches.length===2){touchState.active=false;pinchStartDistance=Math.max(1,Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY));pinchStartRadius=spectatorRadius;}
   },{passive:false,capture:true});
@@ -7063,34 +7092,7 @@ if(spectatorMode){
   }
 }
 
-if(spectatorMode){
-  const reset=document.createElement('button');
-  reset.id='spectatorReset';
-  reset.type='button';
-  reset.textContent='GESAMTANSICHT';
-  reset.setAttribute('aria-label','Kamera auf die gesamte Arena zurücksetzen');
-  Object.assign(reset.style,{position:'fixed',zIndex:'30',top:'max(74px,calc(env(safe-area-inset-top) + 62px))',left:'50%',transform:'translateX(-50%)',padding:'11px 16px',borderRadius:'22px',border:'1px solid rgba(235,220,184,.72)',background:'rgba(27,47,49,.88)',color:'#fff2d8',font:'800 11px system-ui',letterSpacing:'.08em',boxShadow:'0 5px 20px #07131b66',touchAction:'manipulation'});
-  document.body.appendChild(reset);
-  reset.addEventListener('click',()=>{cameraYaw=0;cameraPitch=.58;spectatorRadius=88;cameraOrbitVelocityX=0;cameraOrbitVelocityY=0;});
-  // Accessible orbit controls complement touch dragging, especially on small phone screens.
-  const orbitBar=document.createElement('div');
-  orbitBar.id='spectatorOrbit';
-  Object.assign(orbitBar.style,{position:'fixed',zIndex:'30',left:'50%',bottom:'max(20px,env(safe-area-inset-bottom))',transform:'translateX(-50%)',display:'flex',gap:'10px',alignItems:'center',padding:'8px',borderRadius:'18px',border:'1px solid rgba(235,220,184,.42)',background:'rgba(27,47,49,.82)',boxShadow:'0 8px 26px #07131b66',backdropFilter:'blur(12px)'});
-  const makeOrbitButton=(label,aria,action)=>{
-    const button=document.createElement('button');button.type='button';button.textContent=label;button.setAttribute('aria-label',aria);
-    Object.assign(button.style,{minWidth:'54px',minHeight:'44px',padding:'8px 13px',borderRadius:'12px',border:'1px solid rgba(235,220,184,.5)',background:'rgba(94,119,105,.72)',color:'#fff2d8',font:'800 12px system-ui',touchAction:'manipulation'});
-    button.addEventListener('click',action);orbitBar.appendChild(button);
-  };
-  makeOrbitButton('INSEL','Ganze Landschaft zeigen',()=>{cameraYaw=0;cameraPitch=.68;spectatorRadius=104;cameraOrbitVelocityX=0;cameraOrbitVelocityY=0;});
-  makeOrbitButton('◀','Ansicht nach links drehen',()=>{cameraYaw-=.42;});
-  makeOrbitButton('▶','Ansicht nach rechts drehen',()=>{cameraYaw+=.42;});
-  makeOrbitButton('＋','Näher an die Arena zoomen',()=>{spectatorRadius=THREE.MathUtils.clamp(spectatorRadius-5,22,112);pinchStartRadius=spectatorRadius;});
-  makeOrbitButton('－','Weiter von der Arena wegzoomen',()=>{spectatorRadius=THREE.MathUtils.clamp(spectatorRadius+5,22,112);pinchStartRadius=spectatorRadius;});
-  makeOrbitButton('▲','Kamera höher ausrichten',()=>{cameraPitch=THREE.MathUtils.clamp(cameraPitch+.12,-.12,1.12);});
-  makeOrbitButton('▼','Kamera tiefer ausrichten',()=>{cameraPitch=THREE.MathUtils.clamp(cameraPitch-.12,-.12,1.12);});
-  document.body.appendChild(orbitBar);
-  addEventListener('keydown',e=>{if(e.key==='ArrowLeft')cameraYaw-=.12;if(e.key==='ArrowRight')cameraYaw+=.12;if(e.key==='ArrowUp')cameraPitch=THREE.MathUtils.clamp(cameraPitch+.06,-.12,1.12);if(e.key==='ArrowDown')cameraPitch=THREE.MathUtils.clamp(cameraPitch-.06,-.12,1.12);});
-}
+
 if(spectatorMode){
   // A calm, combat-free overview: keep the full environment visible and let the user orbit it by dragging.
   document.querySelector('#intro').style.display='none';
