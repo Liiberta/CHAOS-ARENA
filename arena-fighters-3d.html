@@ -136,7 +136,7 @@ window.__chaos3dPhase='Kamera erstellt; WebGL-Renderer wird gestartet';
 let renderer;
 try{renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:'high-performance',precision:isMobile?'mediump':'highp'});}catch(rendererError){const message='WebGL-Renderer konnte nicht erstellt werden: '+(rendererError&&rendererError.message||rendererError);window.__chaos3dPhase=message;const info=document.getElementById('netInfo');if(info){info.textContent='3D-Startfehler: '+message;info.style.color='#ffb6a8';}throw rendererError;}
 window.__chaos3dPhase='WebGL-Renderer erstellt; Grafikfläche wird eingerichtet';
-const graphicsBasePixelRatio=Math.min(window.devicePixelRatio||1,isMobile?1.25:2);
+const graphicsBasePixelRatio=Math.min(window.devicePixelRatio||1,isMobile?1.25:2.5);
 let graphicsScale=1,graphicsFrameTotal=0,graphicsFrameCount=0,graphicsWindowStart=performance.now(),graphicsLastChange=graphicsWindowStart,graphicsAverageMs=0;
 function applyGraphicsScale(){
  const ratio=Math.max(.72,Math.min(1,graphicsScale))*graphicsBasePixelRatio;
@@ -8927,6 +8927,43 @@ for(let i=0;i<parapetAngles.length;i++){
 }
 arenaFoundation.add(parapetCrests);
 window.__chaos3dPhase='Weltabschluss: Wehrbrüstung mit vier offenen Toren abgeschlossen';
+
+/* IMMERSIVE SCI-FI FINISH — restrained energy architecture around the arena.
+   All repeated gate elements are instanced; no post-processing pass is required. */
+window.__chaos3dPhase='Weltabschluss: Holografische Arena-Leitsysteme';
+const arenaEnergyMat=new THREE.MeshStandardMaterial({color:0x17404b,emissive:0x087f9d,emissiveIntensity:.52,metalness:.72,roughness:.24});
+const arenaEnergySoftMat=new THREE.MeshBasicMaterial({color:0x4bdcff,transparent:true,opacity:.2,depthWrite:false,side:THREE.DoubleSide});
+const arenaEnergyRingA=new THREE.Mesh(new THREE.TorusGeometry(9.92,.032,8,144),arenaEnergyMat);
+arenaEnergyRingA.rotation.x=Math.PI/2;arenaEnergyRingA.position.y=.105;arenaFoundation.add(arenaEnergyRingA);
+const arenaEnergyRingB=new THREE.Mesh(new THREE.TorusGeometry(2.62,.022,6,96),arenaEnergySoftMat);
+arenaEnergyRingB.rotation.x=Math.PI/2;arenaEnergyRingB.position.y=.112;arenaFoundation.add(arenaEnergyRingB);
+// Paired gate beacons frame the four open approaches without narrowing their walkable center.
+const arenaGatePoints=[];
+for(let g=0;g<4;g++){
+ const a=g*Math.PI/2;
+ for(const side of [-1,1]){
+  const tangent=side*2.35,r=17.82;
+  arenaGatePoints.push({x:Math.cos(a)*r-Math.sin(a)*tangent,z:Math.sin(a)*r+Math.cos(a)*tangent,a});
+ }
+}
+const arenaBeaconGeo=new THREE.CylinderGeometry(.075,.13,2.65,10,1,true);
+const arenaBeaconMesh=new THREE.InstancedMesh(arenaBeaconGeo,arenaEnergySoftMat,arenaGatePoints.length);
+const arenaBeaconHalo=new THREE.InstancedMesh(new THREE.TorusGeometry(.22,.026,6,18),arenaEnergyMat,arenaGatePoints.length);
+const arenaBeaconBase=new THREE.InstancedMesh(new THREE.TorusGeometry(.34,.035,6,20),arenaEnergyMat,arenaGatePoints.length);
+const arenaBeaconDummy=new THREE.Object3D();
+for(let i=0;i<arenaGatePoints.length;i++){
+ const p=arenaGatePoints[i];
+ arenaBeaconDummy.position.set(p.x,1.42,p.z);arenaBeaconDummy.rotation.set(0,p.a,0);arenaBeaconDummy.scale.set(1,1,1);arenaBeaconDummy.updateMatrix();arenaBeaconMesh.setMatrixAt(i,arenaBeaconDummy.matrix);
+ arenaBeaconDummy.position.y=2.78;arenaBeaconDummy.rotation.set(Math.PI/2,0,0);arenaBeaconDummy.updateMatrix();arenaBeaconHalo.setMatrixAt(i,arenaBeaconDummy.matrix);
+ arenaBeaconDummy.position.y=.12;arenaBeaconDummy.updateMatrix();arenaBeaconBase.setMatrixAt(i,arenaBeaconDummy.matrix);
+}
+arenaBeaconMesh.frustumCulled=false;arenaBeaconMesh.renderOrder=2;
+arenaFoundation.add(arenaBeaconMesh,arenaBeaconHalo,arenaBeaconBase);
+// A cool secondary rim light adds readable separation to metal and stone without extra shadows.
+const arenaRimLight=new THREE.DirectionalLight(0x69cfff,.34);
+arenaRimLight.position.set(13,9,-15);arenaFoundation.add(arenaRimLight);
+window.__chaos3dPhase='Weltabschluss: Sci-Fi-Leitsysteme und Lichtakzente abgeschlossen';
+
 
 
 
