@@ -281,13 +281,15 @@ await yieldWorldBuild();
 const sanctuaryLanding=new THREE.Group();sanctuaryLanding.position.set(0,0,-21.55);scene.add(sanctuaryLanding);
 const landingBase=new THREE.Mesh(new THREE.BoxGeometry(11.8,.34,4.7),rockMat);landingBase.position.y=-.67;landingBase.receiveShadow=true;landingBase.castShadow=true;sanctuaryLanding.add(landingBase);
 const landingTop=new THREE.Mesh(new THREE.BoxGeometry(11.35,.12,4.38),carved);landingTop.position.y=-.43;landingTop.receiveShadow=true;sanctuaryLanding.add(landingTop);
-window.__chaos3dPhase='Vorplatz: Sofortiger Steinplatten-Aufbau [Build 8dcac1b]';
-/* Skip the startup yield here; Safari may suspend callbacks under GPU pressure. */
+window.__chaos3dPhase='Vorplatz: Steinplatten – Geometrie wird erstellt [Build 068f4c0]';
 const landingTileGeometry=new THREE.BoxGeometry(1.48,.055,1.34);
+window.__chaos3dPhase='Vorplatz: Steinplatten – Fugen-Geometrie';
 const landingJointGeometry=new THREE.BoxGeometry(.035,.018,1.25);
-/* Use three instanced batches instead of 42 individual scene objects. */
+window.__chaos3dPhase='Vorplatz: Steinplatten – helle Instanzgruppe';
 const landingTilesLight=new THREE.InstancedMesh(landingTileGeometry,stoneLight,21);
+window.__chaos3dPhase='Vorplatz: Steinplatten – warme Instanzgruppe';
 const landingTilesWarm=new THREE.InstancedMesh(landingTileGeometry,warmStone,21);
+window.__chaos3dPhase='Vorplatz: Steinplatten – Fugen-Instanzgruppe';
 const landingJoints=new THREE.InstancedMesh(landingJointGeometry,bronze,21);
 landingTilesLight.count=0;landingTilesWarm.count=0;landingJoints.count=0;
 landingTilesLight.receiveShadow=true;landingTilesWarm.receiveShadow=true;
