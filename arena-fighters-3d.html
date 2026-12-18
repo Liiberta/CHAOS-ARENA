@@ -1672,6 +1672,9 @@ window.__chaos3dPhase='Weltaufbau: Aquädukt-Wasserfälle abgeschlossen';
 await new Promise(resolve=>requestAnimationFrame(resolve));
 // FORESTED RAVINE TRANSITIONS — stepped ridges and alpine pines stitch the waterfall cliffs into the distant valley.
 const ravineRidges=[],ravineTrees=[];
+// Keep this material independent: farRock is declared later in the expanded-world pass.
+const ravineScreeMat=mat(0x78847d,.02,.97);
+window.__chaos3dPhase='Weltaufbau: Schluchtenübergänge – Felsrücken';
 for(const side of [-1,1]){
   const ridge=new THREE.Group();ridge.position.set(side*39.4,-.25,-61.4);ridge.rotation.y=side*.16;scene.add(ridge);
   for(let tier=0;tier<6;tier++){
@@ -1680,7 +1683,7 @@ for(const side of [-1,1]){
     shelf.position.set(x,.22+t*.9,z);shelf.scale.set(1.55,.56+t*.2,1.05);shelf.rotation.set(.08*tier,.42*tier,.12*(tier%2?1:-1));shelf.castShadow=true;shelf.receiveShadow=true;ridge.add(shelf);
     const soil=new THREE.Mesh(new THREE.BoxGeometry(2.15,.16,1.38),mossMat);soil.position.set(x,.58+t*.9,z);soil.rotation.z=.08*(tier%2?1:-1);ridge.add(soil);
     for(let b=0;b<3;b++){
-      const scree=new THREE.Mesh(new THREE.DodecahedronGeometry(.2+(b%2)*.1,1),b%2?cliffShadowMat:farRock);
+      const scree=new THREE.Mesh(new THREE.DodecahedronGeometry(.2+(b%2)*.1,1),b%2?cliffShadowMat:ravineScreeMat);
       scree.position.set(x+(b-1)*.62,.45+t*.9,z+(b%2?-.42:.42));scree.scale.set(1.5,.7,1);ridge.add(scree);
     }
   }
@@ -1694,10 +1697,13 @@ for(const side of [-1,1]){
     ravineTrees.push({mesh:pine,phase:tree*.83+side,sway:.018+(tree%3)*.009});
   }
   ravineRidges.push(ridge);
+  window.__chaos3dPhase='Weltaufbau: Schluchtenübergänge – Felsrücken '+(side<0?'links':'rechts')+' abgeschlossen';
+  await new Promise(resolve=>requestAnimationFrame(resolve));
 }
 // WATERFALL CLIFF SHOULDERS — fractured alpine rock frames the new cascades and anchors them into the valley.
 const waterfallCliffs=[],waterfallMist=[];
 for(const side of [-1,1]){
+  window.__chaos3dPhase='Weltaufbau: Wasserfall-Felswände – Seite '+(side<0?'links':'rechts');
   for(let flank=-1;flank<=1;flank+=2){
     const g=new THREE.Group();g.position.set(side*36.2+flank*3.15,.05,-69.15);scene.add(g);
     const base=new THREE.Mesh(new THREE.DodecahedronGeometry(2.15,2),cliffButtressMat);base.scale.set(1.05,1.72,.92);base.position.set(0,1.72,0);base.rotation.set(.12*flank,side*.3,-.08*flank);base.castShadow=true;base.receiveShadow=true;g.add(base);
@@ -1720,7 +1726,10 @@ for(const side of [-1,1]){
     const mote=new THREE.Mesh(new THREE.SphereGeometry(.045+(i%3)*.018,7,6),new THREE.MeshBasicMaterial({color:0xd9f4ed,transparent:true,opacity:.32,depthWrite:false}));
     scene.add(mote);waterfallMist.push({mesh:mote,side,phase:i*.71,speed:.35+(i%4)*.09});
   }
+  await new Promise(resolve=>requestAnimationFrame(resolve));
 }
+window.__chaos3dPhase='Weltaufbau: Wasserfall-Felswände abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
 window.__chaos3dPhase='Weltaufbau: Banner und Stoffsimulation';
 const sanctuaryFlags=[];for(let i=0;i<8;i++){ const flag=new THREE.Group();flag.position.set(-5.4+i*1.55,6.4,-24.3);sanctuary.add(flag);const pole=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,2.2,7),bronze);pole.position.y=1.05;flag.add(pole);const flagGeo=new THREE.PlaneGeometry(.78,1.2,8,12);const cloth=new THREE.Mesh(flagGeo,new THREE.MeshStandardMaterial({color:i%2?0x667c69:0x9b7460,side:THREE.DoubleSide,roughness:.95}));cloth.position.set(.38,.75,0);flag.add(cloth);
  const bannerTop=new THREE.Mesh(new THREE.BoxGeometry(.92,.075,.09),portalBronzeMat);bannerTop.position.set(.38,1.36,.025);flag.add(bannerTop);
