@@ -2690,6 +2690,32 @@ for(const ridge of [spineDark,spineMain,spineCrests]){ridge.castShadow=true;ridg
 window.__chaos3dPhase='Weltaufbau: Geologie – Felsrücken abgeschlossen';
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
+
+/* ALPINE SUMMIT WALL — eight irregular near-horizon peaks add a distinct
+   mountain silhouette behind the intermediate ridge spines. */
+window.__chaos3dPhase='Weltaufbau: Gipfelwand – Bergmassive';
+const summitStoneMat=mat(0x59645f,.045,.98),summitShadowMat=mat(0x3e4c49,.035,.99);
+const summitSnowMat=new THREE.MeshStandardMaterial({color:0xd9ded4,roughness:.92,metalness:0});
+const summitRockGeo=new THREE.DodecahedronGeometry(1,1);
+const summitBaseGeo=new THREE.DodecahedronGeometry(1,1);
+const summitPeaks=[
+ [-.92,-.38,13.8,4.3],[-.12,-.98,16.2,4.8],[.72,-.82,12.4,3.8],[.99,-.12,15.1,4.5],
+ [.84,.66,13.2,4.1],[.08,.99,16.8,4.9],[-.74,.78,14.4,4.2],[-1,.22,12.7,3.9]
+];
+const summitDummy=new THREE.Object3D();
+for(let i=0;i<summitPeaks.length;i++){
+ const [dx,dz,height,width]=summitPeaks[i],len=Math.hypot(dx,dz),x=dx/len*56.5,z=dz/len*56.5,y=outerValleyHeight(x,z);
+ const peak=new THREE.Mesh(new THREE.ConeGeometry(width,height,7,3),summitStoneMat);
+ peak.position.set(x,y+height*.48,z);peak.rotation.set(.035*Math.sin(i*2),i*.73,.045*Math.cos(i));peak.castShadow=true;peak.receiveShadow=true;scene.add(peak);
+ const shoulder=new THREE.Mesh(summitRockGeo,summitShadowMat);
+ shoulder.position.set(x-dx/len*2.6,y+height*.17,z-dz/len*2.6);shoulder.scale.set(width*1.35,height*.31,width*1.1);shoulder.rotation.set(.12*Math.sin(i),i*.9,.08*Math.cos(i));shoulder.castShadow=true;shoulder.receiveShadow=true;scene.add(shoulder);
+ const snow=new THREE.Mesh(new THREE.ConeGeometry(width*.48,height*.29,7,2),summitSnowMat);
+ snow.position.set(x,y+height*.82,z);snow.rotation.set(.025*Math.sin(i),i*.73,.025*Math.cos(i));snow.castShadow=true;scene.add(snow);
+ if(i%2===1)await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+window.__chaos3dPhase='Weltaufbau: Gipfelwand – Bergmassive abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
+
 /* OUTER ALPINE HORIZON — a broken ring of distant ridgelines gives the new valley
    a readable horizon instead of an abrupt terrain edge. */
 window.__chaos3dPhase='Weltaufbau: Äußerer Gebirgshorizont';
