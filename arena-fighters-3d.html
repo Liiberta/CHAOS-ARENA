@@ -7048,6 +7048,26 @@ document.addEventListener('visibilitychange',()=>{
 });
 renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();window.__chaos3dPhase='Grafik pausiert – WebGL-Kontext wurde unterbrochen';const info=document.getElementById('netInfo');if(info){info.textContent='3D-Grafik pausiert – bitte kurz warten oder die Seite neu laden.';info.style.color='#ffcf91';}});
 renderer.domElement.addEventListener('webglcontextrestored',()=>{window.__chaos3dPhase='WebGL-Kontext wiederhergestellt';const info=document.getElementById('netInfo');if(info){info.textContent='3D-Grafik wiederhergestellt';info.style.color='#b8e9c8';}});
+// Draw the completed world once synchronously before starting any per-frame animation.
+// This guarantees that a first-frame animation/update error cannot leave the iPhone with
+// only the pale CSS page background and no arena image.
+try{
+ renderer.setClearColor(0x080e1b,1);
+ renderer.setClearAlpha(1);
+ renderer.domElement.style.cssText+=';position:absolute;inset:0;width:100%;height:100%;display:block;background:#080e1b';
+ mount.style.background='#080e1b';
+ renderer.render(scene,camera);
+ window.__chaos3dInitialRender={ok:true,canvasWidth:renderer.domElement.width,canvasHeight:renderer.domElement.height,objects:scene.children.length};
+ window.__chaos3dPhase='Erster Arena-Frame erfolgreich gezeichnet';
+}catch(initialRenderError){
+ window.__chaos3dPhase='Erster Arena-Frame fehlgeschlagen: '+(initialRenderError&&initialRenderError.message||initialRenderError);
+ const diagnostic=document.createElement('div');
+ diagnostic.id='chaosRenderFailure';
+ diagnostic.textContent='3D-RENDERFEHLER: '+window.__chaos3dPhase;
+ Object.assign(diagnostic.style,{position:'fixed',zIndex:'9999',left:'12px',right:'12px',top:'50%',transform:'translateY(-50%)',padding:'18px',borderRadius:'12px',background:'#25151a',border:'1px solid #ff8e8e',color:'#fff',font:'bold 14px/1.5 system-ui',whiteSpace:'normal',overflowWrap:'anywhere'});
+ document.body.appendChild(diagnostic);
+ throw initialRenderError;
+}
 animate();
 </script><script>
 (function(){
