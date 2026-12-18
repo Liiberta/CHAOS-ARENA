@@ -4137,6 +4137,39 @@ for(let ri=0;ri<finalLandformRoutes.length;ri++){
 finalLandformRocks.count=finalLandformRockCount;finalLandformShadows.count=finalLandformRockCount;finalLandformGrass.count=finalLandformGrassCount;
 finalLandformRocks.castShadow=true;finalLandformRocks.receiveShadow=true;finalLandformGrass.castShadow=true;
 scene.add(finalLandformShadows);scene.add(finalLandformRocks);scene.add(finalLandformGrass);
+
+// Native wildflower drifts follow the contours instead of appearing as scattered decoration.
+window.__chaos3dPhase='Weltaufbau: Vorland – alpine Wildblumen';
+const finalFlowerStemGeo=new THREE.CylinderGeometry(.012,.019,.24,5);
+const finalFlowerHeadGeo=new THREE.IcosahedronGeometry(.072,1);
+const finalFlowerStemMat=new THREE.MeshStandardMaterial({color:0x66784c,roughness:1});
+const finalFlowerMats=[
+ new THREE.MeshStandardMaterial({color:0xe8dfbd,roughness:.82}),
+ new THREE.MeshStandardMaterial({color:0xd3b66f,roughness:.82}),
+ new THREE.MeshStandardMaterial({color:0x9b9bb1,roughness:.84})
+];
+const finalFlowerStems=new THREE.InstancedMesh(finalFlowerStemGeo,finalFlowerStemMat,144);
+const finalFlowerHeads=finalFlowerMats.map(m=>new THREE.InstancedMesh(finalFlowerHeadGeo,m,48));
+const finalFlowerDummy=new THREE.Object3D();let finalFlowerStemCount=0,finalFlowerHeadCounts=[0,0,0];
+for(let ri=0;ri<finalLandformRoutes.length;ri++){
+ const route=finalLandformRoutes[ri];
+ if(!Array.isArray(route)||route.length<2)continue;
+ for(let n=0;n<36;n++){
+  const t=.1+underRand()*.8,p=finalLandformSample(route,t),tan=finalLandformTangent(route,t);
+  const u=(underRand()-.5)*1.5,halfWidth=4.2*(.76+.24*Math.pow(Math.sin(Math.PI*t),.72));
+  const x=p.x-tan.z*u*halfWidth,z=p.z+tan.x*u*halfWidth;
+  const envelope=Math.pow(Math.sin(Math.PI*t),.72),groundY=outerValleyHeight(x,z)+.035+Math.exp(-u*u*3.1)*envelope*(.62+ri%2*.12);
+  const height=.78+underRand()*.5,lean=(underRand()-.5)*.16;
+  finalFlowerDummy.position.set(x,groundY+height*.5,z);finalFlowerDummy.rotation.set(lean,underRand()*Math.PI,lean*.6);finalFlowerDummy.scale.set(1,height/.24,1);finalFlowerDummy.updateMatrix();
+  finalFlowerStems.setMatrixAt(finalFlowerStemCount++,finalFlowerDummy.matrix);
+  const variant=(ri*36+n)%3;
+  finalFlowerDummy.position.set(x,groundY+height,z);finalFlowerDummy.rotation.set(underRand()*.18,underRand()*Math.PI,underRand()*.18);const bloomScale=.78+underRand()*.55;finalFlowerDummy.scale.set(bloomScale,bloomScale,bloomScale);finalFlowerDummy.updateMatrix();
+  finalFlowerHeads[variant].setMatrixAt(finalFlowerHeadCounts[variant]++,finalFlowerDummy.matrix);
+ }
+}
+finalFlowerStems.count=finalFlowerStemCount;finalFlowerStems.castShadow=false;finalFlowerStems.receiveShadow=true;scene.add(finalFlowerStems);
+for(let i=0;i<finalFlowerHeads.length;i++){finalFlowerHeads[i].count=finalFlowerHeadCounts[i];finalFlowerHeads[i].castShadow=false;finalFlowerHeads[i].receiveShadow=true;scene.add(finalFlowerHeads[i]);}
+await new Promise(resolve=>requestAnimationFrame(resolve));
 window.__chaos3dPhase='Weltaufbau: Vorland – Geländerücken abgeschlossen';
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
