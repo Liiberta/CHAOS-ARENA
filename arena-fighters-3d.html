@@ -142,7 +142,7 @@ scene.background=null;scene.fog=new THREE.Fog(0xb9d7e8,42,92);
 const skyDome=new THREE.Mesh(new THREE.SphereGeometry(88,32,20),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,vertexShader:'varying vec3 vDir; void main(){vDir=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'varying vec3 vDir; void main(){float h=normalize(vDir).y;vec3 horizon=vec3(0.82,0.87,0.84);vec3 zenith=vec3(0.24,0.43,0.58);vec3 col=mix(horizon,zenith,smoothstep(-0.12,0.82,h));float haze=1.0-smoothstep(-0.05,0.3,h);col=mix(col,vec3(0.94,0.87,0.72),haze*0.22);gl_FragColor=vec4(col,1.0);}'}));skyDome.renderOrder=-1000;scene.add(skyDome);
 const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(3.2,24,16),new THREE.MeshBasicMaterial({color:0xffe6bd}));sunDisc.position.set(-34,29,-54);scene.add(sunDisc);
 const sunHalo=new THREE.Mesh(new THREE.SphereGeometry(5.1,24,16),new THREE.MeshBasicMaterial({color:0xffdfad,transparent:true,opacity:.12,depthWrite:false}));sunHalo.position.copy(sunDisc.position);scene.add(sunHalo);
-sun.intensity=2.25;sun.color.setHex(0xffedcf);sun.position.set(-12,22,10);cyan.intensity=0;cyan.distance=0;
+sun.intensity=2.25;sun.color.setHex(0xffedcf);sun.position.set(-25,21,-40);cyan.intensity=0;cyan.distance=0;
 const fillLight=new THREE.DirectionalLight(0xc9e4ff,1.05);fillLight.position.set(12,10,-16);scene.add(fillLight);
 const stone=mat(0x777d78,.12,.82),stoneLight=mat(0xa6a69a,.08,.76),darkStone=mat(0x454e4b,.18,.72);
 const warmStone=mat(0x9a927e,.12,.82); // shared early: used by sanctuary forecourt
