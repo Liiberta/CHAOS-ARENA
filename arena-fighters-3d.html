@@ -97,7 +97,7 @@ input:focus{border-color:#d6bd8b!important;box-shadow:0 0 0 2px #d6bd8b33}
 </script>
 <script type="module">
 window.__chaos3dModuleStarted=true;
-window.__chaos3dBuild='safari-yield-fix-18dec26';
+window.__chaos3dBuild='safari-first-frame-watchdog-18dec26-e';
 window.__chaos3dPhase='Three.js wird von unpkg geladen';
 let THREE;
 const timedImport=(url,label)=>Promise.race([
@@ -7094,22 +7094,40 @@ animate();
  window.addEventListener('chaos-local-start',function(){if(!document.querySelector('#game canvas'))showFailure('Die 3D-Engine wurde nicht gestartet');});
 })();
 </script><script>
-/* Visible iPhone startup diagnostics: do not leave a silent pale screen. */
+/* Live iPhone startup diagnostics: report deployment, world-build and first-frame state. */
 (function(){
- setTimeout(function(){
-  if(window.__chaos3dFrameCount>0)return;
-  if(document.getElementById('chaosStartupDiagnostic'))return;
+ let panel=null,details=null,interval=0;
+ function currentState(){
+  const initial=window.__chaos3dInitialRender;
+  const frameCount=window.__chaos3dFrameCount||0;
+  if(frameCount>0||initial&&initial.ok){
+   if(panel)panel.remove();
+   if(interval)clearInterval(interval);
+   return true;
+  }
   const canvas=document.querySelector('#game canvas');
   let webgl='nicht verfügbar';
   if(canvas){try{const gl=canvas.getContext('webgl2')||canvas.getContext('webgl')||canvas.getContext('experimental-webgl');webgl=gl?'Kontext vorhanden':'kein Kontext';}catch(e){webgl='Prüfung fehlgeschlagen: '+e.message;}}
-  const panel=document.createElement('section');panel.id='chaosStartupDiagnostic';
-  Object.assign(panel.style,{position:'fixed',zIndex:'10000',left:'12px',right:'12px',top:'50%',transform:'translateY(-50%)',padding:'18px',borderRadius:'14px',background:'rgba(8,16,29,.97)',border:'1px solid #78eaff',boxShadow:'0 12px 40px #000b',color:'#f4f7fb',font:'13px/1.55 system-ui',whiteSpace:'normal',overflowWrap:'anywhere'});
-  const title=document.createElement('div');title.textContent='CHAOS ARENA · 3D-STARTDIAGNOSE';title.style.cssText='font-weight:900;color:#78eaff;margin-bottom:9px;letter-spacing:.04em';
-  const details=document.createElement('div');
-  details.textContent='Die 3D-Welt hat noch keinen Bildframe gezeichnet. Modul: '+(window.__chaos3dModuleStarted?'gestartet':'nicht gestartet')+' · Phase: '+(window.__chaos3dPhase||'keine Rückmeldung')+' · Canvas: '+(canvas?'vorhanden':'fehlt')+' · WebGL: '+webgl+' · Build: '+(window.__chaos3dBuild||'unbekannt');
-  const hint=document.createElement('div');hint.textContent='Diese Diagnose bleibt sichtbar, damit der Startfehler nicht mehr als leerer heller Bildschirm erscheint.';hint.style.cssText='margin-top:10px;color:#c5d5e6';
-  panel.append(title,details,hint);document.body.appendChild(panel);
- },9000);
+  const renderState=initial?(initial.ok?'erfolgreich':'fehlgeschlagen'):'noch nicht ausgeführt';
+  const frameState=frameCount?'ja ('+frameCount+')':'nein';
+  const failure=window.__chaos3dEarlyFailure;
+  const failureText=failure?' · Fehler: '+failure.message:'';
+  return {canvas,webgl,renderState,frameState,failureText};
+ }
+ function refresh(){
+  const state=currentState();
+  if(state===true)return;
+  if(!panel){
+   panel=document.createElement('section');panel.id='chaosStartupDiagnostic';
+   Object.assign(panel.style,{position:'fixed',zIndex:'10000',left:'12px',right:'12px',top:'50%',transform:'translateY(-50%)',padding:'18px',borderRadius:'14px',background:'rgba(8,16,29,.97)',border:'1px solid #78eaff',boxShadow:'0 12px 40px #000b',color:'#f4f7fb',font:'13px/1.55 system-ui',whiteSpace:'normal',overflowWrap:'anywhere'});
+   const title=document.createElement('div');title.textContent='CHAOS ARENA · 3D-STARTDIAGNOSE';title.style.cssText='font-weight:900;color:#78eaff;margin-bottom:9px;letter-spacing:.04em';
+   details=document.createElement('div');
+   const hint=document.createElement('div');hint.textContent='Die Diagnose aktualisiert sich live. Sie verschwindet automatisch, sobald der erste 3D-Frame gezeichnet wurde.';hint.style.cssText='margin-top:10px;color:#c5d5e6';
+   panel.append(title,details,hint);document.body.appendChild(panel);
+  }
+  details.textContent='Build: '+(window.__chaos3dBuild||'unbekannt')+' · Modul: '+(window.__chaos3dModuleStarted?'gestartet':'nicht gestartet')+' · Phase: '+(window.__chaos3dPhase||'keine Rückmeldung')+' · Canvas: '+(state.canvas?'vorhanden':'fehlt')+' · WebGL: '+state.webgl+' · Erster Render: '+state.renderState+' · Bildframes: '+state.frameState+state.failureText;
+ }
+ setTimeout(function(){refresh();if(!interval)interval=setInterval(refresh,750);},9000);
 })();
 </script>
 </body></html>
