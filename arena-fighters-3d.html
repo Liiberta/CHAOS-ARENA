@@ -165,6 +165,7 @@ const rockMat=mat(0x555f5a,.08,.92),rockLit=mat(0x788078,.04,.9),mossMat=mat(0x5
 const carved=mat(0xb5ae98,.16,.72),bronze=mat(0x887453,.58,.42),wood=mat(0x594638,.02,.9);
 // Shared sanctuary trim is defined before the roof finials use it.
 const portalEdgeMat=mat(0xc0ad82,.48,.48);
+const portalBronzeMat=mat(0x9b8051,.72,.34); // shared early for forecourt ornaments
 const waterDeep=new THREE.MeshPhysicalMaterial({color:0x55a9bd,roughness:.13,metalness:.06,transparent:true,opacity:.8,clearcoat:1,clearcoatRoughness:.08,side:THREE.DoubleSide});
 const waterFoam=new THREE.MeshBasicMaterial({color:0xd9f4ed,transparent:true,opacity:.55,side:THREE.DoubleSide});
 const leafMats=[mat(0x3f674b,.01,.95),mat(0x62845a,.01,.94),mat(0x87966a,.01,.92),mat(0xb18a80,.01,.9)];
@@ -225,7 +226,7 @@ const archCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(-6,8.1,-.15),new T
 
 window.__chaos3dPhase='Weltaufbau: Tempelportal und Türornamente';
 /* GRAND SANCTUARY PORTAL — a carved, monumental double door gives the temple a finished focal façade. */
-const portalDarkMat=mat(0x293a39,.22,.72),portalBronzeMat=mat(0x9b8051,.72,.34);
+const portalDarkMat=mat(0x293a39,.22,.72);
 const portal=new THREE.Group();portal.position.set(0,0,.52);sanctuary.add(portal);
 const portalRecess=new THREE.Mesh(new THREE.BoxGeometry(3.55,4.45,.24),portalDarkMat);portalRecess.position.set(0,4.15,-.015);portal.add(portalRecess);
 for(const side of [-1,1]){
@@ -311,7 +312,7 @@ for(let row=0;row<3;row++){
  landingTilesLight.instanceMatrix.needsUpdate=true;landingTilesWarm.instanceMatrix.needsUpdate=true;landingJoints.instanceMatrix.needsUpdate=true;
  await yieldWorldBuild();
 }
-window.__chaos3dPhase='Vorplatz: Balustraden und Geländer';
+window.__chaos3dPhase='Vorplatz: Balustraden und Geländer [Build f0e2313]';
 await yieldWorldBuild();
 /* Instanced sanctuary balustrades: preserve detail while reducing draw calls. */
 const railBaseGeo=new THREE.BoxGeometry(.38,.28,4.3);
