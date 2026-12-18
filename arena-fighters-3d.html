@@ -4414,6 +4414,59 @@ for(const side of [-1,1]){
  shoulder.position.set(causewayUx*passGateR+causewayNx*side*2.35,passGateBaseY+7.35,causewayUz*passGateR+causewayNz*side*2.35);shoulder.rotation.y=causewayYaw;scene.add(shoulder);
 }
 window.__chaos3dPhase='Weltaufbau: Hochpassportal abgeschlossen';
+/* SANCTUARY ARRIVAL COURT — a widened, symmetrical stone apron joins the
+   circular fighting floor to the monumental causeway. The center lane stays open. */
+window.__chaos3dPhase='Weltaufbau: Zeremonienvorplatz – Pflasterung';
+const arrivalStone=mat(0xb0aa9a,.1,.82),arrivalPale=mat(0xc0b9a7,.12,.76),arrivalDark=mat(0x68716c,.13,.9),arrivalBronze=mat(0xb3945e,.62,.4);
+const arrivalAxis=causewayAngle,arrivalUx=Math.cos(arrivalAxis),arrivalUz=Math.sin(arrivalAxis),arrivalNx=-arrivalUz,arrivalNz=arrivalUx;
+const arrivalDummy=new THREE.Object3D(),arrivalTileGeo=new THREE.BoxGeometry(1.12,.12,.88),arrivalTileMats=[arrivalStone,arrivalPale,stoneLight,arrivalDark];
+const arrivalTiles=new THREE.InstancedMesh(arrivalTileGeo,arrivalStone,88);let arrivalTileCount=0;
+for(let row=0;row<11;row++){
+ const rr=11.35+row*.53;
+ for(const side of [-1,1])for(let col=0;col<4;col++){
+  const lateral=side*(2.85+col*1.13),x=arrivalUx*rr+arrivalNx*lateral,z=arrivalUz*rr+arrivalNz*lateral;
+  arrivalDummy.position.set(x,.145+(row%4===0?.012:0),z);arrivalDummy.rotation.set(0,arrivalAxis+(row%2?.025:-.025),0);arrivalDummy.scale.set(.96+(col%2)*.08,1,.94+(row%3)*.035);arrivalDummy.updateMatrix();arrivalTiles.setMatrixAt(arrivalTileCount++,arrivalDummy.matrix);
+ }
+}
+arrivalTiles.count=arrivalTileCount;arrivalTiles.castShadow=true;arrivalTiles.receiveShadow=true;scene.add(arrivalTiles);
+window.__chaos3dPhase='Weltaufbau: Zeremonienvorplatz – Terrassen und Stufen';
+for(let side of [-1,1]){
+ const terraceX=arrivalUx*15.25+arrivalNx*side*5.45,terraceZ=arrivalUz*15.25+arrivalNz*side*5.45;
+ const terrace=new THREE.Mesh(new THREE.CylinderGeometry(2.12,2.25,.42,12),arrivalDark);
+ terrace.position.set(terraceX,.03,terraceZ);terrace.castShadow=true;terrace.receiveShadow=true;scene.add(terrace);
+ const upper=new THREE.Mesh(new THREE.CylinderGeometry(1.92,2.05,.18,12),arrivalStone);
+ upper.position.set(terraceX,.31,terraceZ);upper.castShadow=true;upper.receiveShadow=true;scene.add(upper);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(1.84,.075,8,48),arrivalBronze);
+ rim.rotation.x=Math.PI/2;rim.position.set(terraceX,.415,terraceZ);scene.add(rim);
+ const basin=new THREE.Mesh(new THREE.CylinderGeometry(1.53,1.58,.08,32),waterMat);
+ basin.position.set(terraceX,.414,terraceZ);scene.add(basin);
+ const core=new THREE.Mesh(new THREE.OctahedronGeometry(.55,1),causewayCrystal);
+ core.position.set(terraceX,.98,terraceZ);core.scale.set(.7,1.55,.7);core.rotation.y=side*.45;scene.add(core);
+ const support=new THREE.Mesh(new THREE.CylinderGeometry(.42,.58,.52,8),arrivalDark);
+ support.position.set(terraceX,.68,terraceZ);support.castShadow=true;scene.add(support);
+}
+for(let side of [-1,1]){
+ const stepX=arrivalUx*12.1+arrivalNx*side*5.25,stepZ=arrivalUz*12.1+arrivalNz*side*5.25;
+ for(let j=0;j<3;j++){
+  const stair=new THREE.Mesh(new THREE.BoxGeometry(2.5-j*.16,.16,.48),arrivalPale);
+  stair.position.set(stepX,.11+j*.105,stepZ-arrivalUz*j*.48);stair.rotation.y=arrivalAxis;stair.castShadow=true;stair.receiveShadow=true;scene.add(stair);
+ }
+}
+window.__chaos3dPhase='Weltaufbau: Zeremonienvorplatz – Wegembleme';
+const arrivalEmblemCenter=15.15,arrivalEmblemX=arrivalUx*arrivalEmblemCenter,arrivalEmblemZ=arrivalUz*arrivalEmblemCenter;
+const arrivalEmblem=new THREE.Mesh(new THREE.CircleGeometry(1.05,12),arrivalDark);
+arrivalEmblem.rotation.x=-Math.PI/2;arrivalEmblem.position.set(arrivalEmblemX,.222,arrivalEmblemZ);scene.add(arrivalEmblem);
+const arrivalEmblemRing=new THREE.Mesh(new THREE.TorusGeometry(.92,.065,8,48),arrivalBronze);
+arrivalEmblemRing.rotation.x=Math.PI/2;arrivalEmblemRing.position.set(arrivalEmblemX,.24,arrivalEmblemZ);scene.add(arrivalEmblemRing);
+const arrivalEmblemCrystal=new THREE.Mesh(new THREE.OctahedronGeometry(.62,1),causewayCrystal);
+arrivalEmblemCrystal.position.set(arrivalEmblemX,.48,arrivalEmblemZ);arrivalEmblemCrystal.scale.set(.68,.24,.68);arrivalEmblemCrystal.rotation.y=arrivalAxis;scene.add(arrivalEmblemCrystal);
+for(let k=0;k<8;k++){
+ const a=k*Math.PI/4,mark=new THREE.Mesh(new THREE.BoxGeometry(.48,.045,.09),arrivalBronze);
+ mark.position.set(arrivalEmblemX+Math.cos(a)*.68,.255,arrivalEmblemZ+Math.sin(a)*.68);mark.rotation.y=-a;scene.add(mark);
+}
+window.__chaos3dPhase='Weltaufbau: Zeremonienvorplatz abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
+
 await new Promise(resolve=>requestAnimationFrame(resolve));
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
