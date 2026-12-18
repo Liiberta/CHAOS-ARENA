@@ -526,6 +526,40 @@ arenaGutterBase.instanceMatrix.needsUpdate=true;
 arenaGutterLip.instanceMatrix.needsUpdate=true;
 arenaGutterChannel.instanceMatrix.needsUpdate=true;
 scene.add(arenaGutterBase,arenaGutterLip,arenaGutterChannel);
+/* SANCTUARY INTER-COLUMN ARCADES — twelve open stone arches unify the outer colonnade without closing the arena. */
+const arenaArcadeCurvePoints=[
+ new THREE.Vector3(-2.92,2.88,0),
+ new THREE.Vector3(-2.45,3.55,0),
+ new THREE.Vector3(-1.75,4.18,0),
+ new THREE.Vector3(-.92,4.72,0),
+ new THREE.Vector3(0,4.91,0),
+ new THREE.Vector3(.92,4.72,0),
+ new THREE.Vector3(1.75,4.18,0),
+ new THREE.Vector3(2.45,3.55,0),
+ new THREE.Vector3(2.92,2.88,0)
+];
+const arenaArcadeCurve=new THREE.CatmullRomCurve3(arenaArcadeCurvePoints);
+const arenaArcadeStoneGeo=new THREE.TubeGeometry(arenaArcadeCurve,32,.19,8,false);
+const arenaArcadeBronzeGeo=new THREE.TubeGeometry(arenaArcadeCurve,32,.052,6,false);
+const arenaArcadeKeystoneGeo=new THREE.BoxGeometry(.48,.62,.34);
+const arenaArcadeKeystoneInsetGeo=new THREE.OctahedronGeometry(.16,0);
+const arenaArcadeGroups=[];
+for(let i=0;i<12;i++){
+ const a=(i+.5)*Math.PI/6;
+ const group=new THREE.Group();
+ group.position.set(Math.cos(a)*12.8,0,Math.sin(a)*12.8);
+ group.rotation.y=-(a+Math.PI/2);
+ const arch=new THREE.Mesh(arenaArcadeStoneGeo,stoneLight);
+ arch.castShadow=true;arch.receiveShadow=true;group.add(arch);
+ const innerLine=new THREE.Mesh(arenaArcadeBronzeGeo,arenaColumnBronzeMat);
+ innerLine.position.z=.105;group.add(innerLine);
+ const key=new THREE.Mesh(arenaArcadeKeystoneGeo,stone);
+ key.position.set(0,4.78,.015);key.castShadow=true;key.receiveShadow=true;group.add(key);
+ const seal=new THREE.Mesh(arenaArcadeKeystoneInsetGeo,arenaColumnGlowMat);
+ seal.position.set(0,4.8,.205);seal.scale.set(.78,1.05,.42);group.add(seal);
+ scene.add(group);
+ arenaArcadeGroups.push({group,seal,phase:i*.47});
+}
 window.__chaos3dPhase='Weltaufbau: Materialbibliothek wird vorbereitet';
 /* COMPLETE ENVIRONMENT ART PASS — grounded fantasy sanctuary in a vast floating valley.
    The original circular combat platform and all fighter/gameplay code remain untouched. */
