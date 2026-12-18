@@ -9304,6 +9304,38 @@ for(let i=0;i<4;i++){
 }
 arenaFoundation.add(arenaDisplayBeacon);
 window.__chaos3dPhase='Weltabschluss: vier gerahmte taktische Displays mit Statusanzeigen abgeschlossen';
+ 
+/* LIVING GRANDSTAND — a restrained, low-poly audience fills the four
+   seating tiers. Two instanced draws keep the crowd inexpensive on mobile. */
+window.__chaos3dPhase='Weltabschluss: Tribünen mit Zuschauern beleben';
+const crowdCount=grandstandAngles.length*4;
+const crowdBodyMat=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.82,metalness:.12});
+const crowdHeadMat=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.72,metalness:.08});
+const crowdBodies=new THREE.InstancedMesh(new THREE.SphereGeometry(.22,8,6),crowdBodyMat,crowdCount);
+const crowdHeads=new THREE.InstancedMesh(new THREE.SphereGeometry(.145,8,6),crowdHeadMat,crowdCount);
+const crowdDummy=new THREE.Object3D();
+const crowdPalettes=[0x354956,0x59646a,0x6a5945,0x344d4c,0x77766b,0x3e4659,0x796b5b];
+const crowdColor=new THREE.Color();
+let crowdIndex=0;
+for(let row=0;row<4;row++){
+ const radius=12.65+row*1.48,level=.18+row*.5;
+ for(let i=0;i<grandstandAngles.length;i++){
+  const a=grandstandAngles[i],facing=-a-Math.PI/2,variant=(i*7+row*3)%crowdPalettes.length;
+  const x=Math.cos(a)*radius,z=Math.sin(a)*radius;
+  crowdDummy.position.set(x,level+.68,z);crowdDummy.rotation.set(0,facing,0);crowdDummy.scale.set(.92,1.48,.78);crowdDummy.updateMatrix();crowdBodies.setMatrixAt(crowdIndex,crowdDummy.matrix);
+  crowdColor.setHex(crowdPalettes[variant]);crowdBodies.setColorAt(crowdIndex,crowdColor);
+  crowdDummy.position.set(x,level+1.08,z);crowdDummy.scale.set(1,1,1);crowdDummy.updateMatrix();crowdHeads.setMatrixAt(crowdIndex,crowdDummy.matrix);
+  crowdColor.setHex(crowdPalettes[(variant+2)%crowdPalettes.length]);crowdHeads.setColorAt(crowdIndex,crowdColor);
+  crowdIndex++;
+ }
+}
+crowdBodies.instanceMatrix.needsUpdate=true;crowdHeads.instanceMatrix.needsUpdate=true;
+if(crowdBodies.instanceColor)crowdBodies.instanceColor.needsUpdate=true;
+if(crowdHeads.instanceColor)crowdHeads.instanceColor.needsUpdate=true;
+crowdBodies.castShadow=false;crowdBodies.receiveShadow=false;crowdHeads.castShadow=false;crowdHeads.receiveShadow=false;
+arenaGrandstand.add(crowdBodies,crowdHeads);
+window.__chaos3dPhase='Weltabschluss: '+crowdCount+' instanzierte Zuschauer auf vier Tribünenrängen platziert';
+
 
 
 
