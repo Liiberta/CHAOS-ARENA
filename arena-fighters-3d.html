@@ -3040,6 +3040,58 @@ for(let i=0;i<24;i++){
  slab.rotation.y=Math.atan2(t.x,t.z);slab.castShadow=true;slab.receiveShadow=true;scene.add(slab);
 }
 
+
+/* RIPARIAN WOODLAND BELT — native pine clusters, mossy banks and gravel bars
+   follow all three mountain streams, creating a continuous ecological transition
+   between the open meadow basin and the forested slopes. */
+window.__chaos3dPhase='Weltaufbau: Uferwald – zusammenhängende Bachlandschaften';
+const mapRiverBankMat=mat(0x68745e,.02,.99),mapRiverGravelMat=mat(0x9b9784,.08,.92);
+const mapRiverMossMat=mat(0x405e48,.02,.98),mapRiverWoodMat=mat(0x514334,.08,.94);
+const mapRiverPineTrunk=new THREE.CylinderGeometry(.11,.18,1.8,8);
+const mapRiverPineCrown=[new THREE.ConeGeometry(.92,1.65,9),new THREE.ConeGeometry(.7,1.42,9),new THREE.ConeGeometry(.48,1.18,9)];
+const mapRiverPineMaterials=[mat(0x294638,.02,.98),mat(0x365a43,.02,.97),mat(0x496d50,.02,.96)];
+const mapRiverShrubGeo=new THREE.IcosahedronGeometry(.42,1);
+const mapRiverPebbleGeo=new THREE.DodecahedronGeometry(.24,1);
+const mapRiverDummy=new THREE.Object3D();
+for(let ri=0;ri<outerValleyStreams.length;ri++){
+ const route=outerValleyStreams[ri];
+ const curve=new THREE.CatmullRomCurve3(route.map(([x,z])=>new THREE.Vector3(x,outerValleyHeight(x,z),z)));
+ const bankGroup=new THREE.Group();scene.add(bankGroup);
+ for(let j=0;j<13;j++){
+  const u=.08+j*.07,p=curve.getPointAt(u),t=curve.getTangentAt(u),nx=t.z,nz=-t.x;
+  for(let side of [-1,1]){
+   const offset=side*(2.15+(j%3)*.42),x=p.x+nx*offset,z=p.z+nz*offset,y=outerValleyHeight(x,z);
+   const bank=new THREE.Mesh(new THREE.DodecahedronGeometry(1,1),mapRiverBankMat);
+   bank.position.set(x,y+.08,z);bank.scale.set(1.7,.22,1.15);bank.rotation.y=j*.63+ri;bank.receiveShadow=true;bankGroup.add(bank);
+   if((j+ri)%3!==1){
+    const tree=new THREE.Group();tree.position.set(x+nx*.35,y+.18,z+nz*.35);tree.rotation.y=j*1.7+ri*.9;tree.rotation.z=.025*Math.sin(j*2+ri);bankGroup.add(tree);
+    const trunk=new THREE.Mesh(mapRiverPineTrunk,mapRiverWoodMat);trunk.position.y=.9;trunk.castShadow=true;tree.add(trunk);
+    for(let level=0;level<3;level++){
+     const crown=new THREE.Mesh(mapRiverPineCrown[level],mapRiverPineMaterials[(j+level+ri)%3]);
+     crown.position.y=1.35+level*.76;crown.scale.set(1.08-level*.12,1,1.08-level*.12);crown.castShadow=true;tree.add(crown);
+    }
+    const root=new THREE.Mesh(new THREE.DodecahedronGeometry(.38,1),mapRiverWoodMat);root.position.set(0,.12,.22);root.scale.set(1.5,.32,.72);tree.add(root);
+   }else{
+    for(let shrub=0;shrub<3;shrub++){
+     const bush=new THREE.Mesh(mapRiverShrubGeo,shrub%2?mapRiverMossMat:mapRiverPineMaterials[2]);
+     bush.position.set(x+(shrub-1)*.52,y+.36,z+(shrub%2?-.3:.3));bush.scale.set(1.25,.62,1);bankGroup.add(bush);
+    }
+   }
+  }
+  if(j%3===1){
+   const bar=new THREE.Mesh(new THREE.DodecahedronGeometry(1,1),mapRiverGravelMat);
+   bar.position.set(p.x+nx*.28,outerValleyHeight(p.x+nx*.28,p.z+nz*.28)+.1,p.z+nz*.28);
+   bar.scale.set(1.65,.12,.68);bar.rotation.y=Math.atan2(t.x,t.z);bankGroup.add(bar);
+   for(let peb=0;peb<7;peb++){
+    const px=bar.position.x+(Math.sin(peb*8.1+ri)*.7),pz=bar.position.z+(Math.cos(peb*5.7+j)*.34);
+    const stone=new THREE.Mesh(mapRiverPebbleGeo,peb%2?mapRiverGravelMat:roostStoneMat);
+    stone.position.set(px,outerValleyHeight(px,pz)+.2,pz);stone.scale.set(.8+(peb%3)*.3,.42,.65);stone.rotation.y=peb*.7;bankGroup.add(stone);
+   }
+  }
+ }
+ await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
+}
+
 /* OLD STONE CROSSINGS — three traversable-looking masonry bridges link the forest paths
    across the existing alpine streams. Each bridge follows its stream's local direction,
    with a shallow raised crown, segmented parapets, worn approach flags and warm lanterns. */
