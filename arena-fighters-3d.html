@@ -285,6 +285,30 @@ for(let pillar=0;pillar<12;pillar++){
 }
 arenaColumnFlutes.instanceMatrix.needsUpdate=true;
 scene.add(arenaColumnFlutes);
+/* CAPITAL ROSETTES — radial bronze seals and pale stone studs finish each of the twelve column capitals. */
+const arenaCapitalRosetteGeo=new THREE.CylinderGeometry(.112,.112,.038,12);
+const arenaCapitalStudGeo=new THREE.OctahedronGeometry(.052,0);
+const arenaCapitalRosettes=new THREE.InstancedMesh(arenaCapitalRosetteGeo,arenaColumnBronzeMat,48);
+const arenaCapitalStuds=new THREE.InstancedMesh(arenaCapitalStudGeo,arenaColumnGlowMat,48);
+const arenaCapitalDummy=new THREE.Object3D();
+const arenaCapitalUp=new THREE.Vector3(0,1,0);
+for(let pillar=0;pillar<12;pillar++){
+ const a=pillar*Math.PI/6,cx=Math.cos(a)*12.8,cz=Math.sin(a)*12.8;
+ for(let face=0;face<4;face++){
+  const angle=a+face*Math.PI/2,normal=new THREE.Vector3(Math.cos(angle),0,Math.sin(angle));
+  arenaCapitalDummy.position.set(cx+normal.x*.505,4.39,cz+normal.z*.505);
+  arenaCapitalDummy.quaternion.setFromUnitVectors(arenaCapitalUp,normal);
+  arenaCapitalDummy.scale.set(1,1,1);arenaCapitalDummy.updateMatrix();
+  arenaCapitalRosettes.setMatrixAt(pillar*4+face,arenaCapitalDummy.matrix);
+  arenaCapitalDummy.position.addScaledVector(normal,.025);
+  arenaCapitalDummy.rotation.set(.2,angle,.15);
+  arenaCapitalDummy.updateMatrix();
+  arenaCapitalStuds.setMatrixAt(pillar*4+face,arenaCapitalDummy.matrix);
+ }
+}
+arenaCapitalRosettes.instanceMatrix.needsUpdate=true;
+arenaCapitalStuds.instanceMatrix.needsUpdate=true;
+scene.add(arenaCapitalRosettes,arenaCapitalStuds);
 window.__chaos3dPhase='Weltaufbau: Materialbibliothek wird vorbereitet';
 /* COMPLETE ENVIRONMENT ART PASS — grounded fantasy sanctuary in a vast floating valley.
    The original circular combat platform and all fighter/gameplay code remain untouched. */
