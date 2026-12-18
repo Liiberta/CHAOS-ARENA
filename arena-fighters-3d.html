@@ -2826,6 +2826,10 @@ if(spectatorMode){
   };
   makeOrbitButton('◀','Ansicht nach links drehen',()=>{cameraYaw-=.42;});
   makeOrbitButton('▶','Ansicht nach rechts drehen',()=>{cameraYaw+=.42;});
+  makeOrbitButton('＋','Näher an die Arena zoomen',()=>{spectatorRadius=THREE.MathUtils.clamp(spectatorRadius-5,22,78);pinchStartRadius=spectatorRadius;});
+  makeOrbitButton('－','Weiter von der Arena wegzoomen',()=>{spectatorRadius=THREE.MathUtils.clamp(spectatorRadius+5,22,78);pinchStartRadius=spectatorRadius;});
+  makeOrbitButton('▲','Kamera höher ausrichten',()=>{cameraPitch=THREE.MathUtils.clamp(cameraPitch+.12,-.12,1.12);});
+  makeOrbitButton('▼','Kamera tiefer ausrichten',()=>{cameraPitch=THREE.MathUtils.clamp(cameraPitch-.12,-.12,1.12);});
   document.body.appendChild(orbitBar);
   addEventListener('keydown',e=>{if(e.key==='ArrowLeft')cameraYaw-=.12;if(e.key==='ArrowRight')cameraYaw+=.12;if(e.key==='ArrowUp')cameraPitch=THREE.MathUtils.clamp(cameraPitch+.06,-.12,1.12);if(e.key==='ArrowDown')cameraPitch=THREE.MathUtils.clamp(cameraPitch-.06,-.12,1.12);});
 }
