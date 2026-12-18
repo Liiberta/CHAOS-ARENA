@@ -2347,7 +2347,7 @@ await new Promise(resolve=>requestAnimationFrame(resolve));
 const approachStone=[mat(0x9b9b8b,.1,.84),mat(0xb2ad9b,.08,.82),mat(0x858b81,.12,.88)];
 const forecourt=new THREE.Group();forecourt.position.set(0,-.58,-20.1);scene.add(forecourt);
 const courtBase=new THREE.Mesh(new THREE.BoxGeometry(13.8,.34,5.2),darkStone);courtBase.position.y=-.12;courtBase.receiveShadow=true;forecourt.add(courtBase);
-for(let row=0;row<4;row++)for(let col=0;col<11;col++){const tile=new THREE.Mesh(new THREE.BoxGeometry(1.18,.075,1.18),approachStone[(row*3+col)%approachStone.length]);tile.position.set((col-5)*1.22,.09,(row-1.5)*1.25);tile.rotation.y=((row+col)%2?.012:-.012);tile.receiveShadow=true;forecourt.add(tile)}
+for(let row=0;row<4;row++){window.__chaos3dPhase='Zugangsplatz: Pflasterreihe '+(row+1)+' von 4';for(let col=0;col<11;col++){const tile=new THREE.Mesh(new THREE.BoxGeometry(1.18,.075,1.18),approachStone[(row*3+col)%approachStone.length]);tile.position.set((col-5)*1.22,.09,(row-1.5)*1.25);tile.rotation.y=((row+col)%2?.012:-.012);tile.receiveShadow=true;forecourt.add(tile)}await new Promise(resolve=>requestAnimationFrame(resolve));}
 for(const side of [-1,1]){
  const border=new THREE.Mesh(new THREE.BoxGeometry(.22,.38,5.6),carved);border.position.set(side*6.92,.02,0);forecourt.add(border);
  const channel=new THREE.Mesh(new THREE.BoxGeometry(.07,.025,4.7),bronze);channel.position.set(side*6.78,.22,0);forecourt.add(channel);
@@ -2398,6 +2398,7 @@ compassCore.position.set(0,.24,0);compassCore.rotation.y=Math.PI/4;forecourt.add
 /* SIDE PROCESSIONAL WALKS — physically connect the forecourt to both cliff chapels. */
 const pathStone=[mat(0x858b82,.12,.9),mat(0xa6a18f,.1,.86),mat(0x737d77,.08,.94)];
 for(const side of [-1,1]){
+ window.__chaos3dPhase='Seitlicher Prozessionsweg: '+(side<0?'links':'rechts');
  const walk=new THREE.Group();walk.position.set(side*13.35,-.48,-17.1);walk.rotation.y=side*.035;scene.add(walk);
  const foundation=new THREE.Mesh(new THREE.BoxGeometry(13.2,.34,3.55),darkStone);foundation.position.x=0;foundation.receiveShadow=true;walk.add(foundation);
  // Individual worn paving blocks, with staggered joints and occasional darker repairs.
@@ -2429,9 +2430,12 @@ for(const side of [-1,1]){
   const marker=new THREE.Mesh(new THREE.BoxGeometry(.56,1.35,.56),warmStone);marker.position.set(side*7.4,.2,-17.1+end*2.35);marker.castShadow=true;scene.add(marker);
   const inset=new THREE.Mesh(new THREE.BoxGeometry(.12,.62,.045),bronze);inset.position.set(side*7.4,.22,-17.1+end*2.35+.29);scene.add(inset);
  }
+ await new Promise(resolve=>requestAnimationFrame(resolve));
 }
+window.__chaos3dPhase='Beide Prozessionswege abgeschlossen';await new Promise(resolve=>requestAnimationFrame(resolve));
 /* CLIFFSIDE CHAPEL LANDINGS — finish the route where the processional walks meet the outer island terraces. */
 for(const side of [-1,1]){
+ window.__chaos3dPhase='Kapellen-Terrasse: '+(side<0?'links':'rechts');
  const landing=new THREE.Group();landing.position.set(side*20.15,-.34,-17.1);landing.rotation.y=side*.035;scene.add(landing);
  // Broad landing slabs rise gently from the walk to the chapel threshold.
  for(let n=0;n<4;n++){
@@ -2467,11 +2471,14 @@ for(const side of [-1,1]){
   const plate=new THREE.Mesh(new THREE.BoxGeometry(.24,.025,.42),bronze);
   plate.position.set(side*(19.5+k*.58),-.34+k*.22,-17.1);plate.rotation.y=side*.035;scene.add(plate);
  }
+ await new Promise(resolve=>requestAnimationFrame(resolve));
 }
+window.__chaos3dPhase='Kapellen-Terrassen abgeschlossen';await new Promise(resolve=>requestAnimationFrame(resolve));
 window.__chaos3dPhase='Weltaufbau: Felswände und geologische Schichten';
 /* GEOLOGICAL CLIFF PASS — layered exposed strata, fractured shelves and hanging root systems. */
 const cliffBands=[];
 for(let side of [-1,1]){
+ window.__chaos3dPhase='Geologische Felsschichten: '+(side<0?'linke':'rechte')+' Inselkante';
  for(let band=0;band<4;band++){
   const pts=[];
   for(let i=0;i<=18;i++){
@@ -2502,9 +2509,12 @@ for(let side of [-1,1]){
    }
   }
  }
+ await new Promise(resolve=>requestAnimationFrame(resolve));
 }
+window.__chaos3dPhase='Geologische Felsschichten abgeschlossen';await new Promise(resolve=>requestAnimationFrame(resolve));
 /* ERODED CLIFF BUTTRESSES — continuous geological transition from the island rim into its hanging underside. */
 for(let i=0;i<20;i++){
+ if(i%4===0)window.__chaos3dPhase='Erodierte Felsstützen: Gruppe '+(Math.floor(i/4)+1)+' von 5';
  const angle=i*Math.PI*2/20+(i%2)*.07,rad=22.15+(i%3)*.22;
  const x=Math.cos(angle)*rad,z=Math.sin(angle)*rad;
  const buttress=new THREE.Group();buttress.position.set(x,-3.15-(i%4)*.24,z);buttress.rotation.y=-angle;scene.add(buttress);
@@ -2517,9 +2527,12 @@ for(let i=0;i<20;i++){
  }
  const cap=new THREE.Mesh(new THREE.DodecahedronGeometry(.66,1),warmStone);
  cap.position.set(0,.02,.08);cap.scale.set(1.4,.42,.9);cap.castShadow=true;buttress.add(cap);
+ if(i%4===3)await new Promise(resolve=>requestAnimationFrame(resolve));
 }
+window.__chaos3dPhase='Felsstützen abgeschlossen';
 // Weather-cut channels descend between the buttresses; their dark beds and thin mineral lips catch natural light.
 for(let i=0;i<12;i++){
+ if(i%3===0)window.__chaos3dPhase='Verwitterte Wasseradern: Abschnitt '+(Math.floor(i/3)+1)+' von 4';
  const angle=i*Math.PI*2/12+.16,rad=22.42;
  const points=[];
  for(let j=0;j<5;j++){
@@ -2531,23 +2544,29 @@ for(let i=0;i<12;i++){
  bed.castShadow=true;bed.receiveShadow=true;scene.add(bed);
  const lip=new THREE.Mesh(new THREE.TubeGeometry(channel,32,.028,5,false),i%3===0?cliffWaterMat:rockLit);
  lip.position.y=.045;scene.add(lip);
+ if(i%3===2)await new Promise(resolve=>requestAnimationFrame(resolve));
 }
+window.__chaos3dPhase='Wasseradern abgeschlossen';
 // Small fractured talus fans gather below the exposed strata instead of leaving a hard geometric cutoff.
 for(let i=0;i<42;i++){
+ if(i%7===0)window.__chaos3dPhase='Geröllfächer: Abschnitt '+(Math.floor(i/7)+1)+' von 6';
  const angle=i*2.399963,rad=21.9+(i%7)*.42,y=-7.4-(i%5)*.48;
  const shard=new THREE.Mesh(new THREE.DodecahedronGeometry(.22+(i%4)*.095,0),i%4===0?rockMat:cliffButtressMat);
  shard.position.set(Math.cos(angle)*rad,y,Math.sin(angle)*rad);
  shard.scale.set(1.45,.62,.9);shard.rotation.set(i*.17,angle,i*.11);
  shard.castShadow=true;shard.receiveShadow=true;scene.add(shard);
+ if(i%7===6)await new Promise(resolve=>requestAnimationFrame(resolve));
 }
+window.__chaos3dPhase='Geröllfächer abgeschlossen';
 // A few mineral seams catch the daylight without turning the cliffs into neon scenery.
 const mineralMat=mat(0x9bafa2,.42,.48);
-for(let side of [-1,1])for(let i=0;i<5;i++){
+for(let side of [-1,1]){window.__chaos3dPhase='Mineraladern: '+(side<0?'linke':'rechte')+' Felswand';for(let i=0;i<5;i++){
  const angle=(side===1?-.72:Math.PI-.72)+i*.34,r=22.72;
  const vein=new THREE.Mesh(new THREE.BoxGeometry(.045,1.35+(i%3)*.42,.055),mineralMat);
  vein.position.set(Math.cos(angle)*r,-4.2-(i%2)*1.35,Math.sin(angle)*r);
  vein.rotation.set(.18,angle,.12*(i%2?1:-1));scene.add(vein);
-}
+}await new Promise(resolve=>requestAnimationFrame(resolve));}
+window.__chaos3dPhase='Geologische Landschaft abgeschlossen';await new Promise(resolve=>requestAnimationFrame(resolve));
 window.__chaos3dPhase='Welt fertig; Kämpfer und Arena werden initialisiert';
 const arenaRoot=new THREE.Group();scene.add(arenaRoot);
 const classes={brawler:{speed:7,power:20,color:0xff743b,scale:1.05},scout:{speed:9,power:14,color:0x35dfff,scale:.92},guardian:{speed:6.3,power:16,color:0xa78bfa,scale:1.13}};
