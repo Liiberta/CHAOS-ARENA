@@ -70,6 +70,31 @@ input:focus{border-color:#d6bd8b!important;box-shadow:0 0 0 2px #d6bd8b33}
  window.__chaosSelectedClass=()=>selected;
 })();
 </script>
+<script>
+/* Capture startup failures before the asynchronous Three.js module begins. */
+(function(){
+ function record(kind,message,detail){
+  const item={kind:kind,message:String(message||'Unbekannter Startfehler'),detail:String(detail||''),phase:window.__chaos3dPhase||'Modulstart'};
+  window.__chaos3dEarlyFailure=item;
+  const paint=function(){
+   const info=document.getElementById('netInfo');
+   if(!info)return;
+   const stack=item.detail.split('\\n').slice(0,5).join(' | ');
+   info.textContent='3D-Startfehler: '+item.message+' | '+item.phase+(stack?' | '+stack:'');
+   info.style.color='#ffb6a8';info.style.whiteSpace='normal';info.style.overflowWrap='anywhere';info.title=info.textContent;
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',paint,{once:true});else paint();
+ }
+ window.addEventListener('error',function(e){
+  const location=e.filename?(e.filename.split('/').pop()+':'+e.lineno+':'+e.colno):'';
+  record('error',e.message||'Grafik konnte nicht initialisiert werden',(location+' '+(e.error&&e.error.stack||'')).trim());
+ },true);
+ window.addEventListener('unhandledrejection',function(e){
+  const reason=e.reason;
+  record('rejection',reason&&reason.message?reason.message:String(reason||'3D-Modul konnte nicht geladen werden'),reason&&reason.stack||'');
+ },true);
+})();
+</script>
 <script type="module">
 window.__chaos3dModuleStarted=true;
 window.__chaos3dBuild='diag-18dec26-c';
