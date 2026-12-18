@@ -264,6 +264,27 @@ for(let i=0;i<12;i++){
  const finial=new THREE.Mesh(arenaColumnFinialGeo,arenaColumnGlowMat);finial.position.set(x,4.99,z);finial.rotation.set(.25,a,.18);scene.add(finial);
  arenaColumnCrowns.push({finial,trim,phase:i*.61,baseY:4.99});
 }
+/* COLUMN FLUTING — eight shared stone ribs per pillar add carved depth without crowding the arena. */
+const arenaColumnFluteGeo=new THREE.CylinderGeometry(.036,.052,2.72,6);
+const arenaColumnFluteMat=stoneLight;
+const arenaColumnFlutes=new THREE.InstancedMesh(arenaColumnFluteGeo,arenaColumnFluteMat,96);
+arenaColumnFlutes.castShadow=true;
+arenaColumnFlutes.receiveShadow=true;
+const arenaColumnFluteDummy=new THREE.Object3D();
+let arenaColumnFluteIndex=0;
+for(let pillar=0;pillar<12;pillar++){
+ const angle=pillar*Math.PI/6,cx=Math.cos(angle)*12.8,cz=Math.sin(angle)*12.8;
+ for(let rib=0;rib<8;rib++){
+  const around=angle+rib*Math.PI/4,radius=.405;
+  arenaColumnFluteDummy.position.set(cx+Math.cos(around)*radius,2.32,cz+Math.sin(around)*radius);
+  arenaColumnFluteDummy.rotation.set(0,-around,0);
+  arenaColumnFluteDummy.scale.set(1,1,1);
+  arenaColumnFluteDummy.updateMatrix();
+  arenaColumnFlutes.setMatrixAt(arenaColumnFluteIndex++,arenaColumnFluteDummy.matrix);
+ }
+}
+arenaColumnFlutes.instanceMatrix.needsUpdate=true;
+scene.add(arenaColumnFlutes);
 window.__chaos3dPhase='Weltaufbau: Materialbibliothek wird vorbereitet';
 /* COMPLETE ENVIRONMENT ART PASS — grounded fantasy sanctuary in a vast floating valley.
    The original circular combat platform and all fighter/gameplay code remain untouched. */
