@@ -2504,6 +2504,70 @@ for(let i=0;i<3;i++){
  await new Promise(resolve=>requestAnimationFrame(resolve));
 }
 window.__chaos3dPhase='Weltaufbau: Alpine Aussichtsbalkone abgeschlossen';
+
+/* ALPINE GORGE WALLS — paired fractured rock spurs, exposed strata, ledges and talus
+   connect the trail overlooks to the wider mountain geology. */
+window.__chaos3dPhase='Weltaufbau: Alpine Schluchtwände und Geröllfächer';
+const alpineGorgeGroups=[];
+const gorgeRockGeo=new THREE.DodecahedronGeometry(1,2);
+const gorgeDarkGeo=new THREE.DodecahedronGeometry(1,1);
+const gorgeStrataMat=mat(0x596760,.04,.98),gorgeLichenMat=mat(0x829078,.02,.98);
+for(let side of [-1,1]){
+ const gorge=new THREE.Group();scene.add(gorge);alpineGorgeGroups.push(gorge);
+ const u=side<0?.39:.68,base=alpineTrailCurve.getPointAt(u),t=alpineTrailCurve.getTangentAt(u);
+ const nx=t.z*side,nz=-t.x*side;
+ gorge.position.set(base.x+nx*6.4,base.y-.5,base.z+nz*6.4);
+ gorge.rotation.y=Math.atan2(t.x,t.z)+side*.22;
+ // Broken, rising cliff ribs with visible dark seams between the rock strata.
+ for(let tier=0;tier<5;tier++){
+  const z=(tier-2)*1.48,x=(tier%2?-.46:.42),height=.8+(tier%3)*.22;
+  const rib=new THREE.Mesh(gorgeRockGeo,tier%2?cliffButtressMat:rockLit);
+  rib.position.set(x,.55+tier*.52,z);rib.scale.set(1.05+(.5*(tier%2)),height,1.08+(tier%3)*.16);
+  rib.rotation.set(.12*tier,.38*tier,.16*(tier%2?1:-1));rib.castShadow=true;rib.receiveShadow=true;gorge.add(rib);
+  const seam=new THREE.Mesh(new THREE.BoxGeometry(1.9,.055,1.28),gorgeStrataMat);
+  seam.position.set(x,.18+tier*.52,z+.08);seam.rotation.z=.12*(tier%2?1:-1);gorge.add(seam);
+  if(tier%2===0){
+   const shelf=new THREE.Mesh(new THREE.BoxGeometry(2.35,.13,1.62),gorgeLichenMat);
+   shelf.position.set(x-.12,.42+tier*.52,z+.08);shelf.rotation.z=.08*(tier%2?1:-1);shelf.receiveShadow=true;gorge.add(shelf);
+  }
+  await new Promise(resolve=>requestAnimationFrame(resolve));
+ }
+ // Long mineral seams follow the broken face instead of forming a regular wall.
+ for(let vein=0;vein<3;vein++){
+  const zz=-2.7+vein*2.35;
+  const curve=new THREE.CatmullRomCurve3([
+   new THREE.Vector3(-.72,.05,zz),
+   new THREE.Vector3(-.24,.68,zz+.32),
+   new THREE.Vector3(.18,1.32,zz+.08),
+   new THREE.Vector3(.56,2.0,zz+.48)
+  ]);
+  const line=new THREE.Mesh(new THREE.TubeGeometry(curve,18,.035+(vein%2)*.018,5,false),gorgeStrataMat);
+  gorge.add(line);
+ }
+ // Instanced talus stones spread outward from the cliff toe.
+ const talus=new THREE.InstancedMesh(gorgeDarkGeo,rockLit,32);
+ talus.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+ const d=new THREE.Object3D();
+ for(let k=0;k<32;k++){
+  const row=Math.floor(k/8),col=k%8,spread=.55+col*.34;
+  d.position.set((col-3.5)*.34,-.16+row*.055,((k*7)%11-5)*.34);
+  d.scale.set(spread*.34,.13+(k%4)*.045,spread*.27);
+  d.rotation.set(k*.17,k*1.91,k*.23);d.updateMatrix();talus.setMatrixAt(k,d.matrix);
+ }
+ talus.castShadow=true;talus.receiveShadow=true;gorge.add(talus);
+ // Tough alpine shrubs cling to the sheltered shelves.
+ const shrubGeo=new THREE.ConeGeometry(.18,.62,5);
+ const shrubs=new THREE.InstancedMesh(shrubGeo,gorgeLichenMat,12);
+ for(let k=0;k<12;k++){
+  d.position.set((k%3-1)*.68,.56+Math.floor(k/3)*.45,(k-5.5)*.34);
+  d.scale.set(.65+(k%3)*.18,.7+(k%4)*.16,.65+(k%2)*.2);
+  d.rotation.set(.08*k,k*2.1,.12*Math.sin(k));d.updateMatrix();shrubs.setMatrixAt(k,d.matrix);
+ }
+ shrubs.castShadow=true;gorge.add(shrubs);
+}
+window.__chaos3dPhase='Weltaufbau: Alpine Schluchtwände abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
+
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
 window.__chaos3dPhase='Weltaufbau: Gletschersee abgeschlossen';
