@@ -4363,7 +4363,59 @@ for(let i=0;i<8;i++){const rr=causewayStart+2+i*3.85;for(let side of [-1,1]){con
 window.__chaos3dPhase='Weltaufbau: Monumentale Hauptbrücke – Vorplatz und Stufen';
 for(let step=0;step<4;step++){const rr=causewayStart-.45+step*.48,stair=new THREE.Mesh(new THREE.BoxGeometry(4.75+step*.22,.18,.52),stoneLight);stair.position.set(causewayUx*rr,causewayDeckY-.05-step*.055,causewayUz*rr);stair.rotation.y=causewayYaw;stair.receiveShadow=true;stair.castShadow=true;scene.add(stair)}
 for(let side of [-1,1]){const x=causewayUx*13.8+causewayNx*side*3.25,z=causewayUz*13.8+causewayNz*side*3.25,dais=new THREE.Mesh(new THREE.CylinderGeometry(.95,1.15,.42,8),causewayStone);dais.position.set(x,.22,z);dais.castShadow=true;dais.receiveShadow=true;scene.add(dais);const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.48,1),causewayCrystal);crystal.position.set(x,.95,z);crystal.scale.set(.72,1.65,.72);crystal.rotation.y=side*.4;scene.add(crystal);const rim=new THREE.Mesh(new THREE.TorusGeometry(.72,.055,6,24),causewayBronze);rim.rotation.x=Math.PI/2;rim.position.set(x,.45,z);scene.add(rim)}
-window.__chaos3dPhase='Weltaufbau: Monumentale Hauptbrücke abgeschlossen';await new Promise(resolve=>requestAnimationFrame(resolve));
+window.__chaos3dPhase='Weltaufbau: Monumentale Hauptbrücke abgeschlossen';
+/* HIGH PASS SANCTUARY GATE — the causeway now terminates in a monumental
+   twin-tower portal, giving the bridge a strong architectural destination. */
+window.__chaos3dPhase='Weltaufbau: Hochpassportal – Tortürme';
+const passGateStone=mat(0xaaa596,.1,.78),passGateShadow=mat(0x505b56,.12,.9),passGateGold=mat(0xb3945e,.62,.4);
+const passGateBlue=new THREE.MeshStandardMaterial({color:0x5bcff4,emissive:0x167da8,emissiveIntensity:1.35,roughness:.22,metalness:.16});
+const passGateR=31.25,passGateBaseY=causewayDeckY+.02,passGateTowerH=8.7,passGateTowerW=1.48;
+for(const side of [-1,1]){
+ const gx=causewayUx*passGateR+causewayNx*side*3.18,gz=causewayUz*passGateR+causewayNz*side*3.18;
+ const plinth=new THREE.Mesh(new THREE.BoxGeometry(2.15,.62,2.05),passGateShadow);
+ plinth.position.set(gx,passGateBaseY+.31,gz);plinth.rotation.y=causewayYaw;plinth.castShadow=true;plinth.receiveShadow=true;scene.add(plinth);
+ const base=new THREE.Mesh(new THREE.BoxGeometry(1.86,.42,1.78),passGateStone);
+ base.position.set(gx,passGateBaseY+.78,gz);base.rotation.y=causewayYaw;base.castShadow=true;scene.add(base);
+ const shaft=new THREE.Mesh(new THREE.BoxGeometry(passGateTowerW,6.45,passGateTowerW),passGateStone);
+ shaft.position.set(gx,passGateBaseY+4.18,gz);shaft.rotation.y=causewayYaw;shaft.castShadow=true;shaft.receiveShadow=true;scene.add(shaft);
+ for(const y of [1.18,7.36]){
+  const band=new THREE.Mesh(new THREE.BoxGeometry(1.94,.18,1.94),passGateGold);
+  band.position.set(gx,passGateBaseY+y,gz);band.rotation.y=causewayYaw;band.castShadow=true;scene.add(band);
+ }
+ const crown=new THREE.Mesh(new THREE.BoxGeometry(2.08,.56,2.08),passGateShadow);
+ crown.position.set(gx,passGateBaseY+7.82,gz);crown.rotation.y=causewayYaw;crown.castShadow=true;scene.add(crown);
+ const cap=new THREE.Mesh(new THREE.ConeGeometry(1.28,.92,4),passGateStone);
+ cap.position.set(gx,passGateBaseY+8.54,gz);cap.rotation.y=Math.PI/4+causewayYaw;cap.castShadow=true;scene.add(cap);
+ const frontX=gx+causewayUx*.77,frontZ=gz+causewayUz*.77;
+ const inset=new THREE.Mesh(new THREE.BoxGeometry(.78,2.45,.055),passGateShadow);
+ inset.position.set(frontX,passGateBaseY+4.2,frontZ);inset.rotation.y=causewayYaw;scene.add(inset);
+ const rune=new THREE.Mesh(new THREE.OctahedronGeometry(.34,1),passGateBlue);
+ rune.position.set(frontX,passGateBaseY+4.35,frontZ+.025);rune.scale.set(.72,1.35,.42);scene.add(rune);
+ const runeFrame=new THREE.Mesh(new THREE.TorusGeometry(.48,.055,7,4),passGateGold);
+ runeFrame.position.set(frontX,passGateBaseY+4.35,frontZ+.06);runeFrame.rotation.set(Math.PI/2,0,causewayYaw);scene.add(runeFrame);
+ const crownCrystal=new THREE.Mesh(new THREE.OctahedronGeometry(.32,1),passGateBlue);
+ crownCrystal.position.set(gx,passGateBaseY+9.22,gz);crownCrystal.scale.set(.7,1.55,.7);scene.add(crownCrystal);
+ // Slim ceremonial banners hang from the outer face of each tower.
+ const banner=new THREE.Mesh(new THREE.PlaneGeometry(.9,2.05),new THREE.MeshStandardMaterial({color:side<0?0x244d68:0x263e59,roughness:.82,side:THREE.DoubleSide}));
+ banner.position.set(gx+causewayUx*.84,passGateBaseY+6.05,gz+causewayUz*.84);banner.rotation.y=causewayYaw;scene.add(banner);
+ const bannerBar=new THREE.Mesh(new THREE.BoxGeometry(1.08,.09,.11),passGateGold);
+ bannerBar.position.set(gx+causewayUx*.87,passGateBaseY+7.12,gz+causewayUz*.87);bannerBar.rotation.y=causewayYaw;scene.add(bannerBar);
+}
+window.__chaos3dPhase='Weltaufbau: Hochpassportal – Gewölbebogen';
+const passArchPoints=[];
+for(let i=0;i<=28;i++){const t=i/28,x=-3.18+6.36*t,y=7.65+Math.sin(t*Math.PI)*2.15;passArchPoints.push(new THREE.Vector3(causewayUx*passGateR+causewayNx*x,passGateBaseY+y,causewayUz*passGateR+causewayNz*x))}
+const passArchCurve=new THREE.CatmullRomCurve3(passArchPoints);
+const passArch=new THREE.Mesh(new THREE.TubeGeometry(passArchCurve,56,.34,12,false),passGateStone);passArch.castShadow=true;passArch.receiveShadow=true;scene.add(passArch);
+const passArchTrim=new THREE.Mesh(new THREE.TubeGeometry(passArchCurve,56,.095,8,false),passGateGold);passArchTrim.position.y=.12;scene.add(passArchTrim);
+const passKeystone=new THREE.Mesh(new THREE.OctahedronGeometry(.48,1),passGateBlue);
+passKeystone.position.set(causewayUx*passGateR,passGateBaseY+9.95,causewayUz*passGateR);passKeystone.scale.set(.8,1.35,.8);scene.add(passKeystone);
+for(const side of [-1,1]){
+ const shoulder=new THREE.Mesh(new THREE.BoxGeometry(.42,.52,1.85),passGateGold);
+ shoulder.position.set(causewayUx*passGateR+causewayNx*side*2.35,passGateBaseY+7.35,causewayUz*passGateR+causewayNz*side*2.35);shoulder.rotation.y=causewayYaw;scene.add(shoulder);
+}
+window.__chaos3dPhase='Weltaufbau: Hochpassportal abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
+await new Promise(resolve=>requestAnimationFrame(resolve));
 
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
