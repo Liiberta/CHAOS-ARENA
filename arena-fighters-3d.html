@@ -127,8 +127,34 @@ const waterMat=new THREE.MeshPhysicalMaterial({color:0x72c8df,metalness:.08,roug
 const leaves=[mat(0x496e55,.02,.9),mat(0x668d68,.02,.88),mat(0x8eaa7a,.01,.9),mat(0xc18a9a,.02,.85)];
 window.__chaos3dPhase='Arena-Basis: Materialien und Texturen werden erstellt';
 /* High-frequency hand-built material textures: stone, moss and weathered paving. */
-function makeSurfaceTexture(base,accent,seed,repeat=4){const size=1024,cv=document.createElement('canvas');cv.width=cv.height=size;const cx=cv.getContext('2d');cx.fillStyle=base;cx.fillRect(0,0,size,size);let n=seed;const rand=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296};for(let i=0;i<52000;i++){const v=rand(),alpha=.025+rand()*.16;cx.fillStyle=v>.5?'rgba(255,255,255,'+alpha+')':'rgba(0,0,0,'+alpha+')';const s=.7+rand()*4;cx.fillRect(rand()*size,rand()*size,s,s)}cx.strokeStyle=accent;cx.globalAlpha=.19;for(let i=0;i<110;i++){cx.lineWidth=.6+rand()*2;cx.beginPath();const x=rand()*size,y=rand()*size;cx.moveTo(x,y);cx.lineTo(x+(rand()-.5)*120,y+(rand()-.5)*120);cx.stroke()}const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(repeat,repeat);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;return t}
-const stoneTex=makeSurfaceTexture('#77766d','#d5c7a6',73,5),grassTex=makeSurfaceTexture('#526b4c','#b2c18a',91,8),cliffTex=makeSurfaceTexture('#454f4c','#a0a49a',27,5),pavingTex=makeSurfaceTexture('#a6a394','#e5d7b6',18,7);
+function makeSurfaceTexture(base,accent,seed,repeat=4){
+ const size=1024,cv=document.createElement('canvas');cv.width=cv.height=size;
+ const cx=cv.getContext('2d',{alpha:false}),pixels=cx.createImageData(size,size),data=pixels.data;
+ const color=parseInt(base.slice(1),16),br=(color>>16)&255,bg=(color>>8)&255,bb=color&255;
+ let n=seed;const rand=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296};
+ // Keep full 1024px texture detail, but write the grain in one pixel-buffer pass
+ // instead of issuing more than 50,000 individual canvas draw calls per material.
+ for(let p=0;p<data.length;p+=4){
+  const grain=(rand()-.5)*27,shade=Math.round(grain);
+  data[p]=Math.max(0,Math.min(255,br+shade));
+  data[p+1]=Math.max(0,Math.min(255,bg+shade));
+  data[p+2]=Math.max(0,Math.min(255,bb+shade));
+  data[p+3]=255;
+ }
+ cx.putImageData(pixels,0,0);
+ cx.strokeStyle=accent;cx.globalAlpha=.19;
+ for(let i=0;i<110;i++){cx.lineWidth=.6+rand()*2;cx.beginPath();const x=rand()*size,y=rand()*size;cx.moveTo(x,y);cx.lineTo(x+(rand()-.5)*120,y+(rand()-.5)*120);cx.stroke()}
+ const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(repeat,repeat);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;return t
+}
+window.__chaos3dPhase='Materialtexturen: Steinoberfläche wird erzeugt';
+const stoneTex=makeSurfaceTexture('#77766d','#d5c7a6',73,5);
+window.__chaos3dPhase='Materialtexturen: Vegetation wird erzeugt';
+const grassTex=makeSurfaceTexture('#526b4c','#b2c18a',91,8);
+window.__chaos3dPhase='Materialtexturen: Felsoberfläche wird erzeugt';
+const cliffTex=makeSurfaceTexture('#454f4c','#a0a49a',27,5);
+window.__chaos3dPhase='Materialtexturen: Pflaster wird erzeugt';
+const pavingTex=makeSurfaceTexture('#a6a394','#e5d7b6',18,7);
+window.__chaos3dPhase='Materialtexturen: Oberflächen werden zugewiesen';
 stone.map=stoneTex;stone.bumpMap=stoneTex;stone.bumpScale=.12;stoneLight.map=pavingTex;stoneLight.bumpMap=pavingTex;stoneLight.bumpScale=.055;darkStone.map=cliffTex;darkStone.bumpMap=cliffTex;darkStone.bumpScale=.22;
 
 // Preserve the original circular combat platform and its clear central fighting space.
