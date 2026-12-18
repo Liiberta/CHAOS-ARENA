@@ -4941,6 +4941,46 @@ window.__chaos3dPhase='Weltaufbau: Frostwacht-Bastion als begehbares Kampfplatea
 await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
 window.__chaos3dPhase='Weltaufbau: Frostwacht-Bastion abgeschlossen';
 
+
+/* FROSTWATCH CAUSEWAY — a continuous, terrain-following route from the
+   sheltered rest station to the bastion's southern stair. The broad paving
+   and staggered retaining stones make both landmarks read as one level. */
+window.__chaos3dPhase='Weltaufbau: Frostwacht-Verbindungsweg';
+const fcStone=mat(0x78817b,.12,.92),fcEdge=mat(0x4b5652,.1,.97),fcInlay=mat(0xb2aa91,.22,.78);
+const fcCurve=new THREE.CatmullRomCurve3([
+ new THREE.Vector3(26.25,0,49.05),
+ new THREE.Vector3(25.95,0,50.35),
+ new THREE.Vector3(26.2,0,51.7),
+ new THREE.Vector3(26.85,0,53.05),
+ new THREE.Vector3(27.35,0,54.35),
+ new THREE.Vector3(27.4,0,56.0)
+]);
+const fcBedPts=fcCurve.getPoints(48).map(p=>new THREE.Vector3(p.x,outerValleyHeight(p.x,p.z)+.24,p.z));
+const fcBedCurve=new THREE.CatmullRomCurve3(fcBedPts);
+const fcBed=new THREE.Mesh(new THREE.TubeGeometry(fcBedCurve,64,.92,7,false),fcEdge);fcBed.receiveShadow=true;scene.add(fcBed);
+const fcDummy=new THREE.Object3D();
+for(let i=0;i<34;i++){
+ const u=(i+.5)/34,p=fcCurve.getPointAt(u),t=fcCurve.getTangentAt(u),y=outerValleyHeight(p.x,p.z)+.48;
+ const slab=new THREE.Mesh(new THREE.BoxGeometry(2.15,.18,.54+(i%3)*.1),i%5===0?fcInlay:fcStone);
+ slab.position.set(p.x,y,p.z);slab.rotation.y=Math.atan2(t.x,t.z)+(i%2?.025:-.025);slab.rotation.x=.025*Math.sin(i*.7);slab.rotation.z=.018*Math.cos(i*.9);slab.castShadow=true;slab.receiveShadow=true;scene.add(slab);
+ if(i%2===0){
+  for(const side of [-1,1]){
+   const q=p.clone().add(new THREE.Vector3(t.z*side*1.25,0,-t.x*side*1.25));
+   const h=outerValleyHeight(q.x,q.z);
+   const edge=new THREE.Mesh(new THREE.DodecahedronGeometry(.34+(i%3)*.08,0),fcEdge);
+   edge.position.set(q.x,h+.36,q.z);edge.scale.set(1.35,.8,1);edge.rotation.y=i*.63;edge.castShadow=true;edge.receiveShadow=true;scene.add(edge);
+  }
+ }
+}
+for(let i=0;i<5;i++){
+ const u=.12+i*.19,p=fcCurve.getPointAt(u),t=fcCurve.getTangentAt(u);
+ const marker=new THREE.Group();marker.position.set(p.x,outerValleyHeight(p.x,p.z)+.58,p.z);marker.rotation.y=Math.atan2(t.x,t.z);scene.add(marker);
+ const plinth=new THREE.Mesh(new THREE.CylinderGeometry(.3,.4,.34,7),fcEdge);plinth.position.y=.12;plinth.castShadow=true;marker.add(plinth);
+ const rune=new THREE.Mesh(new THREE.OctahedronGeometry(.22,1),fcInlay);rune.position.y=.52;rune.scale.set(.72,1.35,.5);marker.add(rune);
+}
+await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
+window.__chaos3dPhase='Weltaufbau: Frostwacht-Verbindungsweg abgeschlossen';
+
 /* SILVERPINE GROVE — a substantial woodland shoulder above Stonebridge.
    Layered fir crowns, mossy roots, fallen trunks, fern beds and dusk fireflies
    create a natural transition from the hamlet into the high alpine forest. */
