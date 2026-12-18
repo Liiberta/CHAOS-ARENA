@@ -9116,6 +9116,49 @@ for(let i=0;i<32;i++){
 }
 arenaFoundation.add(concourseNodes);
 window.__chaos3dPhase='Weltabschluss: Bodenleitsystem, Energieringe und 32 Signalpunkte abgeschlossen';
+ 
+/* QUANTUM SHIELD GENERATORS — four monumental, serviceable pylons tie the
+   floor circuits to the suspended holo-crown. Repeated parts are instanced. */
+window.__chaos3dPhase='Weltabschluss: vier Quanten-Schildgeneratoren';
+const shieldBaseMat=new THREE.MeshStandardMaterial({color:0x182b38,metalness:.86,roughness:.27});
+const shieldArmorMat=new THREE.MeshStandardMaterial({color:0x526875,metalness:.82,roughness:.24});
+const shieldCoreMat=new THREE.MeshStandardMaterial({color:0x8beeff,emissive:0x13bde8,emissiveIntensity:2.1,metalness:.24,roughness:.18});
+const shieldTrimMat=new THREE.MeshStandardMaterial({color:0xc9f7ff,emissive:0x4bdcff,emissiveIntensity:1.55,metalness:.35,roughness:.2});
+const shieldBases=new THREE.InstancedMesh(new THREE.BoxGeometry(1.7,.48,1.7),shieldBaseMat,4);
+const shieldBodies=new THREE.InstancedMesh(new THREE.BoxGeometry(.92,4.15,.92),shieldArmorMat,4);
+const shieldCrowns=new THREE.InstancedMesh(new THREE.BoxGeometry(1.28,.34,1.28),shieldBaseMat,4);
+const shieldCores=new THREE.InstancedMesh(new THREE.OctahedronGeometry(.48,1),shieldCoreMat,4);
+const shieldRails=new THREE.InstancedMesh(new THREE.BoxGeometry(.075,3.35,.075),shieldTrimMat,16);
+const shieldRings=new THREE.InstancedMesh(new THREE.TorusGeometry(.78,.075,8,32),shieldTrimMat,4);
+const shieldDummy=new THREE.Object3D();
+for(let i=0;i<4;i++){
+ const a=Math.PI/4+i*Math.PI/2,x=Math.cos(a)*16.15,z=Math.sin(a)*16.15,rot=-a+Math.PI/2;
+ shieldDummy.position.set(x,.22,z);shieldDummy.rotation.set(0,rot,0);shieldDummy.scale.set(1,1,1);shieldDummy.updateMatrix();shieldBases.setMatrixAt(i,shieldDummy.matrix);
+ shieldDummy.position.y=2.48;shieldDummy.scale.set(1,1,1);shieldDummy.updateMatrix();shieldBodies.setMatrixAt(i,shieldDummy.matrix);
+ shieldDummy.position.y=4.72;shieldDummy.scale.set(1,1,1);shieldDummy.updateMatrix();shieldCrowns.setMatrixAt(i,shieldDummy.matrix);
+ shieldDummy.position.y=4.48;shieldDummy.rotation.set(0,rot,Math.PI/4);shieldDummy.scale.set(1,1,1);shieldDummy.updateMatrix();shieldCores.setMatrixAt(i,shieldDummy.matrix);
+ shieldDummy.rotation.set(0,rot,0);
+ for(let side=0;side<4;side++){
+  const q=rot+side*Math.PI/2;
+  shieldDummy.position.set(x+Math.cos(q)*.49,2.38,z+Math.sin(q)*.49);
+  shieldDummy.scale.set(1,1,1);shieldDummy.updateMatrix();shieldRails.setMatrixAt(i*4+side,shieldDummy.matrix);
+ }
+ shieldDummy.position.set(x,4.98,z);shieldDummy.rotation.set(Math.PI/2,0,rot);shieldDummy.scale.set(1,1,1);shieldDummy.updateMatrix();shieldRings.setMatrixAt(i,shieldDummy.matrix);
+}
+arenaFoundation.add(shieldBases,shieldBodies,shieldCrowns,shieldCores,shieldRails,shieldRings);
+const shieldInwardPanels=new THREE.InstancedMesh(new THREE.BoxGeometry(.42,2.45,.055),shieldCoreMat,4);
+for(let i=0;i<4;i++){
+ const a=Math.PI/4+i*Math.PI/2,x=Math.cos(a)*16.15,z=Math.sin(a)*16.15,inward=a+Math.PI;
+ shieldDummy.position.set(x+Math.cos(inward)*.49,2.5,z+Math.sin(inward)*.49);
+ shieldDummy.rotation.set(0,inward+Math.PI/2,0);shieldDummy.scale.set(1,1,1);shieldDummy.updateMatrix();shieldInwardPanels.setMatrixAt(i,shieldDummy.matrix);
+}
+arenaFoundation.add(shieldInwardPanels);
+for(let i=0;i<4;i++){
+ const a=Math.PI/4+i*Math.PI/2,light=new THREE.PointLight(0x35cfff,1.05,9,2);
+ light.position.set(Math.cos(a)*16.15,4.15,Math.sin(a)*16.15);arenaFoundation.add(light);
+}
+window.__chaos3dPhase='Weltabschluss: vier Schildgeneratoren mit instanzierten Panzersegmenten abgeschlossen';
+
 
 
 
