@@ -2716,6 +2716,57 @@ for(let i=0;i<summitPeaks.length;i++){
 window.__chaos3dPhase='Weltaufbau: Gipfelwand – Bergmassive abgeschlossen';
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
+
+/* STRATIFIED CLIFF FACES & SCREE FANS — visible geological bands cut across
+   the summit shoulders, with talus fans descending toward the outer valley. */
+window.__chaos3dPhase='Weltaufbau: Bergflanken – Gesteinsschichten';
+const cliffBandDark=mat(0x394845,.035,.99),cliffBandMid=mat(0x74776d,.045,.97),cliffBandPale=mat(0xaaa18a,.07,.93);
+const cliffRoutes=[
+ [[-53,-18],[-50,-13],[-47,-7],[-44,0],[-41,7]],
+ [[-32,-45],[-25,-48],[-17,-50],[-9,-51],[-1,-51]],
+ [[34,-43],[39,-38],[44,-32],[48,-25],[51,-18]],
+ [[-34,43],[-27,47],[-19,50],[-10,52],[-1,52]]
+];
+for(let ci=0;ci<cliffRoutes.length;ci++){
+ const points=cliffRoutes[ci].map(([x,z])=>new THREE.Vector3(x,outerValleyHeight(x,z),z));
+ const route=new THREE.CatmullRomCurve3(points);
+ for(let layer=0;layer<3;layer++){
+  const elevated=route.points.map((p,j)=>new THREE.Vector3(p.x,p.y+3.1+layer*1.35+.24*Math.sin(j*1.7+ci),p.z));
+  const bandCurve=new THREE.CatmullRomCurve3(elevated);
+  const band=new THREE.Mesh(new THREE.TubeGeometry(bandCurve,42,.16+layer*.045,6,false),layer===0?cliffBandDark:layer===1?cliffBandMid:cliffBandPale);
+  band.castShadow=true;band.receiveShadow=true;scene.add(band);
+ }
+ // Short transverse fissures break the regularity of the strata.
+ for(let k=1;k<5;k++){
+  const p=route.getPointAt(k/5),t=route.getTangentAt(k/5);
+  const fissure=new THREE.Mesh(new THREE.DodecahedronGeometry(.55+(k%2)*.24,1),cliffBandDark);
+  fissure.position.set(p.x+t.z*.42,p.y+4.1,p.z-t.x*.42);fissure.scale.set(1.7,.32,.72);fissure.rotation.set(.16,Math.atan2(t.x,t.z),.1);fissure.castShadow=true;scene.add(fissure);
+ }
+ window.__chaos3dPhase='Weltaufbau: Bergflanken – Schicht '+(ci+1)+' von 4';
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+window.__chaos3dPhase='Weltaufbau: Bergflanken – Geröllfächer';
+const talusGeo=new THREE.DodecahedronGeometry(1,0),talusMat=mat(0x666d66,.045,.98),talusShadowMat=mat(0x454f4c,.035,.99);
+const talusRocks=new THREE.InstancedMesh(talusGeo,talusMat,156),talusShadows=new THREE.InstancedMesh(talusGeo,talusShadowMat,156),talusDummy=new THREE.Object3D();
+let talusCount=0;
+for(let fan=0;fan<6;fan++){
+ const angle=fan*Math.PI/3+.23,centerR=48.2+(fan%2)*1.6;
+ for(let j=0;j<26;j++){
+  const spread=(ecotoneRand?0:0); 
+  const side=(ecotoneNoise(j+fan*37)-.5)*.8;
+  const r=centerR+(j%7)*.82,x=Math.cos(angle+side)*r,z=Math.sin(angle+side)*r;
+  const y=outerValleyHeight(x,z),sc=.22+((j*7+fan)%8)*.075;
+  talusDummy.position.set(x,y+.13,z);talusDummy.scale.set(sc*1.65,sc*.68,sc);talusDummy.rotation.set(.12*Math.sin(j),angle+j*.37,.1*Math.cos(j));talusDummy.updateMatrix();talusRocks.setMatrixAt(talusCount,talusDummy.matrix);
+  talusDummy.position.set(x+.17,y+.035,z-.13);talusDummy.scale.set(sc*1.28,sc*.32,sc*.9);talusDummy.rotation.y=angle+j*.37;talusDummy.updateMatrix();talusShadows.setMatrixAt(talusCount,talusDummy.matrix);
+  talusCount++;
+ }
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+talusRocks.count=talusCount;talusShadows.count=talusCount;
+talusRocks.castShadow=true;talusRocks.receiveShadow=true;talusShadows.receiveShadow=true;scene.add(talusRocks);scene.add(talusShadows);
+window.__chaos3dPhase='Weltaufbau: Bergflanken – abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
+
 /* OUTER ALPINE HORIZON — a broken ring of distant ridgelines gives the new valley
    a readable horizon instead of an abrupt terrain edge. */
 window.__chaos3dPhase='Weltaufbau: Äußerer Gebirgshorizont';
