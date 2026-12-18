@@ -3719,6 +3719,66 @@ await new Promise(resolve=>requestAnimationFrame(resolve));
 
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
+/* FOREST-VALLEY TRANSITIONS — broad, softly graded meadow shelves carry the
+   forest slopes down into the open valley instead of leaving a hard biome edge. */
+window.__chaos3dPhase='Weltaufbau: Waldtal – Übergangsterrassen';
+const valleyTransitionMat=new THREE.MeshStandardMaterial({color:0x78836a,roughness:.98,metalness:0});
+const valleyTransitionRockMat=mat(0x687066,.02,.99),valleyTransitionShadowMat=mat(0x414a43,.01,1);
+const valleyTransitionGrassMat=new THREE.MeshStandardMaterial({color:0x8b956e,roughness:1});
+const valleyTransitionRockGeo=new THREE.DodecahedronGeometry(1,0);
+const valleyTransitionGrassGeo=new THREE.ConeGeometry(.105,.48,5);
+const valleyTransitionRocks=new THREE.InstancedMesh(valleyTransitionRockGeo,valleyTransitionRockMat,160);
+const valleyTransitionShadows=new THREE.InstancedMesh(valleyTransitionRockGeo,valleyTransitionShadowMat,160);
+const valleyTransitionGrass=new THREE.InstancedMesh(valleyTransitionGrassGeo,valleyTransitionGrassMat,192);
+const valleyTransitionDummy=new THREE.Object3D();let valleyTransitionRockCount=0,valleyTransitionGrassCount=0;
+const valleyTransitionRoutes=[
+ [[-21,-34],[-15,-30],[-9,-26],[-2,-23]],
+ [[18,-46],[15,-38],[11,-31],[6,-24]],
+ [[-7,42],[-11,35],[-9,29],[-4,23]],
+ [[10,45],[15,38],[13,31],[8,24]]
+];
+for(let ri=0;ri<valleyTransitionRoutes.length;ri++){
+ const pts=valleyTransitionRoutes[ri].map(([x,z])=>new THREE.Vector3(x,outerValleyHeight(x,z),z));
+ const curve=new THREE.CatmullRomCurve3(pts);
+ const positions=[],uvs=[],indices=[],steps=32,across=8;
+ for(let i=0;i<=steps;i++){
+  const t=i/steps,p=curve.getPointAt(t),tan=curve.getTangentAt(t),nx=-tan.z,nz=tan.x;
+  const width=2.8+Math.sin(t*Math.PI)*2.25;
+  for(let j=0;j<=across;j++){
+   const q=j/across*2-1,x=p.x+nx*width*q,z=p.z+nz*width*q;
+   const edgeLift=.035+.045*(1-Math.abs(q));
+   positions.push(x,outerValleyHeight(x,z)+edgeLift,z);uvs.push(j/across*2,t*5);
+  }
+ }
+ for(let i=0;i<steps;i++)for(let j=0;j<across;j++){
+  const a=i*(across+1)+j,b=a+across+1;indices.push(a,b,a+1,a+1,b,b+1);
+ }
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));geo.setIndex(indices);geo.computeVertexNormals();
+ const shelf=new THREE.Mesh(geo,valleyTransitionMat);shelf.receiveShadow=true;scene.add(shelf);
+ for(let i=0;i<20;i++){
+  const t=.06+i*.046,p=curve.getPointAt(t),tan=curve.getTangentAt(t),nx=-tan.z,nz=tan.x;
+  for(const side of [-1,1]){
+   const jitter=(underRand()-.5)*.8,offset=2.7+underRand()*1.7,x=p.x+nx*(side*offset+jitter),z=p.z+nz*(side*offset+jitter);
+   const y=outerValleyHeight(x,z),scale=.22+underRand()*.36;
+   valleyTransitionDummy.position.set(x,y+.08,z);valleyTransitionDummy.rotation.set(underRand()*.25,underRand()*Math.PI,underRand()*.22);valleyTransitionDummy.scale.set(scale*1.35,scale*.72,scale);valleyTransitionDummy.updateMatrix();
+   valleyTransitionRocks.setMatrixAt(valleyTransitionRockCount,valleyTransitionDummy.matrix);
+   valleyTransitionDummy.position.y=y+.015;valleyTransitionDummy.scale.set(scale*1.65,.12,scale*1.3);valleyTransitionDummy.updateMatrix();valleyTransitionShadows.setMatrixAt(valleyTransitionRockCount++,valleyTransitionDummy.matrix);
+  }
+ }
+ for(let i=0;i<22;i++){
+  const t=.08+(i/22)*.84,p=curve.getPointAt(t),tan=curve.getTangentAt(t),nx=-tan.z,nz=tan.x;
+  const side=i%2?1:-1,offset=(underRand()-.5)*5.4,x=p.x+nx*offset,z=p.z+nz*offset;
+  valleyTransitionDummy.position.set(x,outerValleyHeight(x,z)+.22,z);valleyTransitionDummy.rotation.set((underRand()-.5)*.25,underRand()*Math.PI,(underRand()-.5)*.22);const sc=.65+underRand()*.7;valleyTransitionDummy.scale.set(sc,sc,sc);valleyTransitionDummy.updateMatrix();valleyTransitionGrass.setMatrixAt(valleyTransitionGrassCount++,valleyTransitionDummy.matrix);
+ }
+ window.__chaos3dPhase='Weltaufbau: Waldtal – Übergang '+(ri+1)+' von 4';
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+valleyTransitionRocks.count=valleyTransitionRockCount;valleyTransitionShadows.count=valleyTransitionRockCount;valleyTransitionGrass.count=valleyTransitionGrassCount;
+valleyTransitionRocks.castShadow=true;valleyTransitionRocks.receiveShadow=true;valleyTransitionGrass.castShadow=true;
+scene.add(valleyTransitionShadows);scene.add(valleyTransitionRocks);scene.add(valleyTransitionGrass);
+window.__chaos3dPhase='Weltaufbau: Waldtal – Übergangsterrassen abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
+
 window.__chaos3dPhase='Weltaufbau: Großes Tal abgeschlossen';
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
