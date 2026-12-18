@@ -3484,6 +3484,60 @@ riversideStones.count=riversideCount;riversideDark.count=riversideCount;riversid
 riversideStones.castShadow=true;riversideStones.receiveShadow=true;riversideDark.receiveShadow=true;riversideGrass.castShadow=true;riversideHerbs.castShadow=true;
 scene.add(riversideDark);scene.add(riversideStones);scene.add(riversideGrass);scene.add(riversideHerbs);
 window.__chaos3dPhase='Weltaufbau: Uferterrassen – abgeschlossen';
+
+/* FOREST-TO-MEADOW UNDERSTOREY — layered fern beds, low shrubs and
+   weathered fallen trunks soften the boundary of the outer pine belts. */
+window.__chaos3dPhase='Weltaufbau: Waldsäume – Unterholz und Totholz';
+const forestEdgeRoutes=[
+ [[-48,-18],[-44,-23],[-39,-27],[-33,-30],[-27,-32],[-21,-34]],
+ [[18,-46],[24,-43],[30,-39],[36,-34],[41,-28],[45,-21]],
+ [[-43,27],[-37,31],[-30,35],[-23,38],[-15,40],[-7,42]],
+ [[10,45],[18,43],[26,40],[33,36],[39,31],[44,25]]
+];
+const underFernGeo=new THREE.ConeGeometry(.16,.78,6);
+const underFernMat=new THREE.MeshStandardMaterial({color:0x526d50,roughness:1});
+const underFernLightMat=new THREE.MeshStandardMaterial({color:0x788866,roughness:1});
+const underShrubGeo=new THREE.IcosahedronGeometry(1,1);
+const underShrubMat=new THREE.MeshStandardMaterial({color:0x405b43,roughness:1});
+const underLogGeo=new THREE.CylinderGeometry(.13,.19,1,7,1);
+const underLogMat=mat(0x55483a,.03,.99);
+const underFerns=new THREE.InstancedMesh(underFernGeo,underFernMat,360);
+const underFernsLight=new THREE.InstancedMesh(underFernGeo,underFernLightMat,240);
+const underShrubs=new THREE.InstancedMesh(underShrubGeo,underShrubMat,180);
+const underLogs=new THREE.InstancedMesh(underLogGeo,underLogMat,72);
+const underDummy=new THREE.Object3D();let underFernCount=0,underLightCount=0,underShrubCount=0,underLogCount=0;
+const underRand=n=>{const v=Math.sin(n*78.233+19.19)*43758.5453;return v-Math.floor(v)};
+for(let fi=0;fi<forestEdgeRoutes.length;fi++){
+ const curve=new THREE.CatmullRomCurve3(forestEdgeRoutes[fi].map(([x,z])=>new THREE.Vector3(x,outerValleyHeight(x,z),z)));
+ for(let j=0;j<30;j++){
+  const p=curve.getPointAt((j+.4)/30),t=curve.getTangentAt((j+.4)/30),len=Math.hypot(t.x,t.z)||1;
+  for(let side of [-1,1]){
+   const nx=t.z/len*side,nz=-t.x/len*side;
+   const offset=1.3+underRand(j+fi*101+side*7)*3.1;
+   const x=p.x+nx*offset,z=p.z+nz*offset,y=outerValleyHeight(x,z);
+   const scale=.62+underRand(j+fi*137+side*13)*.75;
+   underDummy.position.set(x,y+.22*scale,z);underDummy.scale.set(.75*scale,scale,.75*scale);underDummy.rotation.set(.16*Math.sin(j),underRand(j+fi*173)*Math.PI*2,.12*Math.cos(j+fi));underDummy.updateMatrix();
+   if((j+fi)%3===0)underFernsLight.setMatrixAt(underLightCount++,underDummy.matrix);else underFerns.setMatrixAt(underFernCount++,underDummy.matrix);
+   if((j+fi)%4===0){
+    const sh=.5+underRand(j+fi*211)*.42;
+    underDummy.position.set(x+nx*.32,y+.28,z+nz*.32);underDummy.scale.set(sh*1.35,sh*.8,sh);underDummy.rotation.set(.1,j*.41,.08);underDummy.updateMatrix();underShrubs.setMatrixAt(underShrubCount++,underDummy.matrix);
+   }
+  }
+  if(j%6===2){
+   const x=p.x+(underRand(j+fi*251)-.5)*2,z=p.z+(underRand(j+fi*271)-.5)*2,y=outerValleyHeight(x,z);
+   const angle=Math.atan2(t.x,t.z)+.4*(underRand(j+fi*293)-.5),length=1.8+underRand(j+fi*307)*1.6;
+   underDummy.position.set(x,y+.24,z);underDummy.scale.set(.85,length,.85);underDummy.rotation.set(Math.PI/2+.12,angle,.1);underDummy.updateMatrix();underLogs.setMatrixAt(underLogCount++,underDummy.matrix);
+  }
+ }
+ window.__chaos3dPhase='Weltaufbau: Waldsäume – Abschnitt '+(fi+1)+' von 4';
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+underFerns.count=underFernCount;underFernsLight.count=underLightCount;underShrubs.count=underShrubCount;underLogs.count=underLogCount;
+underFerns.castShadow=true;underFernsLight.castShadow=true;underShrubs.castShadow=true;underLogs.castShadow=true;underLogs.receiveShadow=true;
+scene.add(underFerns);scene.add(underFernsLight);scene.add(underShrubs);scene.add(underLogs);
+window.__chaos3dPhase='Weltaufbau: Waldsäume – abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
+
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
 await new Promise(resolve=>requestAnimationFrame(resolve));
