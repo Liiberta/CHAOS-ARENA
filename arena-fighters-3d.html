@@ -1013,6 +1013,16 @@ for(const side of [-1,1]){
  const planters=[];
  const planterBasinGeo=new THREE.BoxGeometry(1.35,.42,.62);
  const planterSoilGeo=new THREE.BoxGeometry(1.13,.08,.42);
+ const planterSoilLayers=new THREE.InstancedMesh(planterSoilGeo,mossDark,2);
+ const soilLayerDummy=new THREE.Object3D();
+ for(let soilIndex=0;soilIndex<2;soilIndex++){
+  soilLayerDummy.position.set(0,.47,[-1.22,1.22][soilIndex]);
+  soilLayerDummy.updateMatrix();
+  planterSoilLayers.setMatrixAt(soilIndex,soilLayerDummy.matrix);
+ }
+ planterSoilLayers.instanceMatrix.needsUpdate=true;
+ planterSoilLayers.receiveShadow=true;
+ court.add(planterSoilLayers);
  const planterStemGeo=new THREE.ConeGeometry(.12,.66,6);
  const planterBlossomGeo=new THREE.SphereGeometry(.12,8,7);
  const planterPetalGeo=new THREE.SphereGeometry(.075,8,6);
@@ -1030,19 +1040,7 @@ for(const side of [-1,1]){
   window.__chaos3dPhase=bedLabel+' – Erdschicht: Gefäß einsetzen';
   planter.add(basin);
   await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
-  window.__chaos3dPhase=bedLabel+' – Erdschicht: Bodenplatte erzeugen';
-  let soil;
-  try{
-   if(!planterSoilGeo||!mossDark) throw new Error('Bodenplatten-Geometrie oder Erdmaterial fehlt');
-   soil=new THREE.Mesh(planterSoilGeo,mossDark);
-  }catch(error){
-   window.__chaos3dPhase=bedLabel+' – Erdschicht: FEHLER beim Erzeugen – '+(error&&error.message?error.message:String(error));
-   throw error;
-  }
-  window.__chaos3dPhase=bedLabel+' – Erdschicht: Bodenplatte positionieren';
-  soil.position.y=.47;
-  window.__chaos3dPhase=bedLabel+' – Erdschicht: Bodenplatte einsetzen';
-  planter.add(soil);
+  window.__chaos3dPhase=bedLabel+' – Erdschicht: Instanz-Bodenplatte vorbereiten';
   await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
   window.__chaos3dPhase=bedLabel+' – Instanzpflanzen';
   const stems=new THREE.InstancedMesh(planterStemGeo,leaves,5);
