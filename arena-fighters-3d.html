@@ -4484,6 +4484,55 @@ for(let i=0;i<17;i++){
  slab.position.set(x,y+.22,z);slab.scale.set(1.55,.42,1.02);slab.rotation.set(.08*Math.sin(i),i*.41,.12*Math.cos(i));slab.castShadow=true;slab.receiveShadow=true;scene.add(slab);
 }
 
+
+/* GLASSMERE–HOLLOW CROWN PILGRIM WAY — a continuous high-alpine approach
+   from the tarn's north-east shore, across the glacier forefield, to the cave. */
+window.__chaos3dPhase='Weltaufbau: Pilgersteig vom Glasgrund zur Hohlkrone';
+const mapPilgrimBed=mat(0x46534f,.08,.94),mapPilgrimStone=mat(0xa6ada5,.16,.82),mapPilgrimSnow=mat(0xe4ece8,.88,.08),mapPilgrimIron=mat(0x596c6d,.32,.58);
+const mapPilgrimPoints=[[15.2,53.1],[17.6,54.8],[20.7,55.8],[23.8,55.9],[26.5,54.9],[29.1,53.2],[31.1,51.2],[32,49.85]];
+const mapPilgrimCurve=new THREE.CatmullRomCurve3(mapPilgrimPoints.map(([x,z])=>new THREE.Vector3(x,outerValleyHeight(x,z)+.2,z)),false,'centripetal');
+const mapPilgrimBedMesh=new THREE.Mesh(new THREE.TubeGeometry(mapPilgrimCurve,180,.48,9,false),mapPilgrimBed);mapPilgrimBedMesh.receiveShadow=true;scene.add(mapPilgrimBedMesh);
+// Individually set flagstones form a gently winding, readable route over the moraine.
+for(let i=0;i<76;i++){
+ const u=(i+.5)/76,p=mapPilgrimCurve.getPointAt(u),t=mapPilgrimCurve.getTangentAt(u),w=.86+(i%5)*.11;
+ const slab=new THREE.Mesh(new THREE.BoxGeometry(w,.16,.72+(i%3)*.1),i%7===0?mapPilgrimSnow:mapPilgrimStone);
+ slab.position.set(p.x,outerValleyHeight(p.x,p.z)+.31,p.z);slab.rotation.y=Math.atan2(t.x,t.z);slab.rotation.z=.025*Math.sin(i*1.3);slab.castShadow=true;slab.receiveShadow=true;scene.add(slab);
+ if(i%11===5){
+  const side=i%22===5?-1:1,normal=new THREE.Vector3(t.z,0,-t.x).multiplyScalar(side),x=p.x+normal.x*1.05,z=p.z+normal.z*1.05,y=outerValleyHeight(x,z);
+  const cairn=new THREE.Group();cairn.position.set(x,y,z);cairn.rotation.y=Math.atan2(t.x,t.z);scene.add(cairn);
+  for(let k=0;k<3;k++){const stone=new THREE.Mesh(new THREE.DodecahedronGeometry(.34-k*.065,1),mapPilgrimStone);stone.position.y=.2+k*.31;stone.scale.set(1.25,.68,.94);stone.rotation.y=k*.7;cairn.add(stone)}
+  const rune=new THREE.Mesh(new THREE.OctahedronGeometry(.105,0),farPassGlowMat);rune.position.y=1.18;cairn.add(rune);
+ }
+}
+// Low iron-and-rope guide rails protect the exposed outer bends without enclosing the path.
+for(let i=0;i<9;i++){
+ const u=.18+i*.075,p=mapPilgrimCurve.getPointAt(u),t=mapPilgrimCurve.getTangentAt(u),side=i%2?1:-1;
+ const nx=t.z*side,nz=-t.x*side,x=p.x+nx*1.32,z=p.z+nz*1.32,y=outerValleyHeight(x,z);
+ const post=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,.82,7),mapPilgrimIron);post.position.set(x,y+.41,z);post.castShadow=true;scene.add(post);
+ const cap=new THREE.Mesh(new THREE.SphereGeometry(.09,8,7),mapPilgrimStone);cap.position.set(x,y+.86,z);scene.add(cap);
+ if(i<8){
+  const q=mapPilgrimCurve.getPointAt(.18+(i+1)*.075),qx=q.x+t.z*side*1.32,qz=q.z-t.x*side*1.32,qy=outerValleyHeight(qx,qz);
+  const a=new THREE.Vector3(x,y+.68,z),b=new THREE.Vector3(qx,qy+.68,qz),mid=a.clone().add(b).multiplyScalar(.5),delta=b.clone().sub(a);
+  const rope=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,delta.length(),6),mapPilgrimIron);rope.position.copy(mid);rope.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());scene.add(rope);
+ }
+}
+// A broad resting shelf marks the transition from dark moraine to blue glacier ice.
+const mapPilgrimRest=new THREE.Group();mapPilgrimRest.position.set(25.1,outerValleyHeight(25.1,55.8)+.22,55.8);mapPilgrimRest.rotation.y=-.28;scene.add(mapPilgrimRest);
+const mapPilgrimTerrace=new THREE.Mesh(new THREE.CylinderGeometry(2.35,2.55,.38,10),mapPilgrimStone);mapPilgrimTerrace.position.y=.18;mapPilgrimTerrace.scale.set(1,.7,1);mapPilgrimTerrace.castShadow=true;mapPilgrimTerrace.receiveShadow=true;mapPilgrimRest.add(mapPilgrimTerrace);
+const mapPilgrimSeat=new THREE.Mesh(new THREE.BoxGeometry(2.25,.2,.48),gmWoodMat);mapPilgrimSeat.position.set(0,.63,-.82);mapPilgrimSeat.castShadow=true;mapPilgrimRest.add(mapPilgrimSeat);
+for(let side of [-1,1]){
+ const support=new THREE.Mesh(new THREE.BoxGeometry(.16,.62,.16),gmWoodMat);support.position.set(side*.82,.42,-.82);mapPilgrimRest.add(support);
+ const marker=new THREE.Mesh(new THREE.DodecahedronGeometry(.34,1),mapPilgrimStone);marker.position.set(side*1.72,.49,.3);marker.scale.set(1,.72,.9);mapPilgrimRest.add(marker);
+}
+// Snow drifts and blue ice splinters blend the trail edges into the glacier field.
+for(let i=0;i<34;i++){
+ const u=(i+.35)/34,p=mapPilgrimCurve.getPointAt(u),t=mapPilgrimCurve.getTangentAt(u),side=i%2?1:-1;
+ const x=p.x+t.z*side*(1.15+(i%3)*.24),z=p.z-t.x*side*(1.15+(i%3)*.24),y=outerValleyHeight(x,z);
+ const drift=new THREE.Mesh(new THREE.DodecahedronGeometry(.42+(i%4)*.13,1),i%3===0?mapPilgrimStone:mapPilgrimSnow);
+ drift.position.set(x,y+.12,z);drift.scale.set(1.6,.38,.9);drift.rotation.y=i*.63;drift.receiveShadow=true;scene.add(drift);
+ if(i%4===1){const shard=new THREE.Mesh(new THREE.ConeGeometry(.19,.85+(i%3)*.22,5),bcFrostMat);shard.position.set(x+.22,y+.48,z-.18);shard.rotation.z=.12*Math.sin(i);shard.castShadow=true;scene.add(shard)}
+}
+
 /* SILVERPINE GROVE — a substantial woodland shoulder above Stonebridge.
    Layered fir crowns, mossy roots, fallen trunks, fern beds and dusk fireflies
    create a natural transition from the hamlet into the high alpine forest. */
