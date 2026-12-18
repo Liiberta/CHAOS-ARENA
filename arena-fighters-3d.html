@@ -3237,6 +3237,60 @@ for(let ri=0;ri<refugeSpecs.length;ri++){
 }
 window.__chaos3dPhase='Weltaufbau: Drei Hochgebirgshütten abgeschlossen';
 
+/* REFUGE COURTYARDS — stone forecourts, trail signs, benches and stacked firewood
+   make each shelter read as a lived-in mountain waypoint rather than a lone prop. */
+window.__chaos3dPhase='Weltaufbau: Rastplätze und Wegweiser';
+const refugePavingGeo=new THREE.BoxGeometry(1,.16,1);
+const refugeWallGeo=new THREE.BoxGeometry(1,.62,.48);
+const refugeBenchGeo=new THREE.BoxGeometry(1,.14,.38);
+const refugeLogGeo=new THREE.CylinderGeometry(.09,.09,1,7);
+const refugeSignMat=new THREE.MeshStandardMaterial({color:0x493a2e,roughness:.9});
+const refugeSignFaceMat=new THREE.MeshStandardMaterial({color:0x9a8058,roughness:.88});
+const refugeCourtyardStone=new THREE.MeshStandardMaterial({color:0x858579,roughness:.97});
+const refugeCourtyards=[];
+for(let ri=0;ri<alpineRefuges.length;ri++){
+ const hut=alpineRefuges[ri].hut,ground=new THREE.Group();ground.position.copy(hut.position);ground.rotation.y=hut.rotation.y;scene.add(ground);
+ // A broad flagstone apron meets the hut's front step and gives the doorway a clear arrival space.
+ for(let row=0;row<3;row++)for(let col=-2;col<=2;col++){
+  const slab=new THREE.Mesh(refugePavingGeo,((row+col+ri)%4===0)?refugeCourtyardStone:stoneLight);
+  slab.position.set(col*.92,.11,2.7+row*.88);slab.scale.set(.9,1,.84);slab.rotation.y=.035*Math.sin(col*2+row+ri);slab.castShadow=true;slab.receiveShadow=true;ground.add(slab);
+ }
+ // Low dry-stone edging and corner piers hold the terrace against the slope.
+ for(let side of [-1,1]){
+  for(let n=0;n<4;n++){
+   const wall=new THREE.Mesh(refugeWallGeo,refugeStoneMat);wall.position.set(side*2.85,.29,2.25+n*.92);wall.scale.set(.72,1,1);wall.castShadow=true;wall.receiveShadow=true;ground.add(wall);
+  }
+  const pier=new THREE.Mesh(new THREE.BoxGeometry(.62,.86,.62),refugeCourtyardStone);pier.position.set(side*2.9,.43,4.95);pier.castShadow=true;ground.add(pier);
+  const pierCap=new THREE.Mesh(new THREE.BoxGeometry(.78,.14,.78),warmStone);pierCap.position.set(side*2.9,.92,4.95);ground.add(pierCap);
+ }
+ // Two timber benches face the valley from the edge of the paved forecourt.
+ for(let side of [-1,1]){
+  const bench=new THREE.Group();bench.position.set(side*1.95,.22,4.45);bench.rotation.y=side*.16;ground.add(bench);
+  const seat=new THREE.Mesh(refugeBenchGeo,refugeTimberMat);seat.scale.set(1.35,1,1);seat.position.y=.55;seat.castShadow=true;bench.add(seat);
+  for(const x of [-.52,.52]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.13,.5,.3),refugeTimberMat);leg.position.set(x,.26,0);bench.add(leg)}
+  const back=new THREE.Mesh(new THREE.BoxGeometry(1.34,.42,.12),refugeTimberMat);back.position.set(0,.92,-.13);back.castShadow=true;bench.add(back);
+ }
+ // Neatly stacked logs and a small chopping block add practical refuge detail.
+ const woodpile=new THREE.Group();woodpile.position.set(-2.15,.22,1.15);woodpile.rotation.y=.18;ground.add(woodpile);
+ for(let layer=0;layer<3;layer++)for(let n=0;n<3;n++){
+  const log=new THREE.Mesh(refugeLogGeo,refugeTimberMat);log.rotation.z=Math.PI/2;log.rotation.y=(layer%2)*.12;log.scale.setScalar(1);log.scale.y=1;log.position.set((n-1)*.23,.12+layer*.19,0);log.castShadow=true;woodpile.add(log);
+ }
+ const chopping=new THREE.Mesh(new THREE.CylinderGeometry(.28,.32,.55,8),refugeCourtyardStone);chopping.position.set(-2.18,.27,.25);chopping.castShadow=true;ground.add(chopping);
+ // A carved three-arm trail sign identifies the waypoint; no text texture is required.
+ const sign=new THREE.Group();sign.position.set(2.65,.18,2.1);sign.rotation.y=-.22;ground.add(sign);
+ const post=new THREE.Mesh(new THREE.CylinderGeometry(.085,.12,2.5,7),refugeTimberMat);post.position.y=1.25;post.castShadow=true;sign.add(post);
+ const cap=new THREE.Mesh(new THREE.ConeGeometry(.16,.28,4),refugeCourtyardStone);cap.position.y=2.62;cap.rotation.y=Math.PI/4;sign.add(cap);
+ for(let arm=0;arm<3;arm++){
+  const board=new THREE.Mesh(new THREE.BoxGeometry(1.18,.2,.13),refugeSignMat);board.position.set((arm-1)*.08,2.05-arm*.48,.02);board.rotation.y=(arm-1)*.22;board.rotation.z=(arm-1)*.08;board.castShadow=true;sign.add(board);
+  const inset=new THREE.Mesh(new THREE.BoxGeometry(.88,.035,.025),refugeSignFaceMat);inset.position.set((arm-1)*.08,2.05-arm*.48,.095);inset.rotation.y=(arm-1)*.22;inset.rotation.z=(arm-1)*.08;sign.add(inset);
+  const tip=new THREE.Mesh(new THREE.ConeGeometry(.13,.28,4),refugeSignFaceMat);tip.position.set((arm-1)*.08+.62,2.05-arm*.48,.02);tip.rotation.z=-Math.PI/2;sign.add(tip);
+ }
+ const marker=new THREE.Mesh(new THREE.OctahedronGeometry(.16,1),waystoneGlowMat);marker.position.set(0,2.88,0);sign.add(marker);
+ refugeCourtyards.push({ground,marker,phase:ri*1.6});
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+window.__chaos3dPhase='Weltaufbau: Drei Rastplätze abgeschlossen';
+
 /* SCULPTED RIDGE SPINES — layered, broken bedrock ribs rise from the valley floor
    and create intermediate silhouettes between the basin and distant alpine horizon. */
 window.__chaos3dPhase='Weltaufbau: Geologie – gestaffelte Felsrücken';
