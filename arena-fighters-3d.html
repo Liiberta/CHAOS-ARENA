@@ -6930,7 +6930,7 @@ for(let i=0;i<4;i++){
  const column=new THREE.Mesh(new THREE.CylinderGeometry(.27,.38,1.18,8),amStone);column.position.y=.84;g.add(column);
  const crown=new THREE.Mesh(new THREE.TorusGeometry(.38,.075,8,32),wtGold);crown.rotation.x=Math.PI/2;crown.position.y=1.48;g.add(crown);
  const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.3,1),wtCoreMat);crystal.position.y=1.62;g.add(crystal);
- const beam=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,1,8,1,true),new THREE.MeshBasicMaterial({color:0x70e4eb,transparent:true,opacity:.2,depthWrite:false,blending:THREE.AdditiveBlending}));beam.position.set(-x/2,1.98,-z/2);beam.rotation.z=Math.atan2(Math.hypot(x,z),2.65);beam.rotation.y=Math.atan2(-z,-x);wtEngine.add(beam);
+ const beam=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,1,8,1,true),new THREE.MeshBasicMaterial({color:0x70e4eb,transparent:true,opacity:.2,depthWrite:false,blending:THREE.AdditiveBlending}));beam.position.set(-x/2,2.135,-z/2);beam.scale.y=3.5;beam.rotation.z=Math.atan2(Math.hypot(x,z),2.65);beam.rotation.y=Math.atan2(-z,-x);wtEngine.add(beam);
  const spark=new THREE.Mesh(new THREE.SphereGeometry(.13,12,8),wtCoreMat);wtEngine.add(spark);
  wtRelays.push({g,crystal,crown,phase:i*1.57,x,z});wtBeams.push(beam);wtSparks.push(spark);
 }
