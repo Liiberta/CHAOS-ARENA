@@ -1031,7 +1031,14 @@ for(const side of [-1,1]){
   planter.add(basin);
   await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
   window.__chaos3dPhase=bedLabel+' – Erdschicht: Bodenplatte erzeugen';
-  const soil=new THREE.Mesh(planterSoilGeo,mossDark);
+  let soil;
+  try{
+   if(!planterSoilGeo||!mossDark) throw new Error('Bodenplatten-Geometrie oder Erdmaterial fehlt');
+   soil=new THREE.Mesh(planterSoilGeo,mossDark);
+  }catch(error){
+   window.__chaos3dPhase=bedLabel+' – Erdschicht: FEHLER beim Erzeugen – '+(error&&error.message?error.message:String(error));
+   throw error;
+  }
   window.__chaos3dPhase=bedLabel+' – Erdschicht: Bodenplatte positionieren';
   soil.position.y=.47;
   window.__chaos3dPhase=bedLabel+' – Erdschicht: Bodenplatte einsetzen';
