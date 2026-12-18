@@ -5127,6 +5127,64 @@ for(let side of [-1,1]){window.__chaos3dPhase='Mineraladern: '+(side<0?'linke':'
  vein.rotation.set(.18,angle,.12*(i%2?1:-1));scene.add(vein);
 }await new Promise(resolve=>requestAnimationFrame(resolve));}
 window.__chaos3dPhase='Geologische Landschaft abgeschlossen';await new Promise(resolve=>requestAnimationFrame(resolve));
+/* CONTINENTAL RIM ESCARPMENT — finish the playable world's outer silhouette with a continuous alpine rim, layered cliff crown and four distant meltwater spillways. */
+window.__chaos3dPhase='Weltabschluss: Äußerer Gebirgsrand – Felskrone';
+const rimRockMat=mat(0x626e68,.035,.97),rimShadowMat=mat(0x414d49,.025,.99),rimSnowMat=mat(0xc5d0ca,.025,.93);
+const rimRockGeo=new THREE.DodecahedronGeometry(1,1);
+const rimRockField=new THREE.InstancedMesh(rimRockGeo,rimRockMat,132);
+const rimShadowField=new THREE.InstancedMesh(rimRockGeo,rimShadowMat,84);
+const rimSnowField=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0),rimSnowMat,38);
+const rimDummy=new THREE.Object3D();
+for(let i=0;i<132;i++){
+ const a=i/132*Math.PI*2+(i%3)*.012;
+ const radius=56.35+(i%7)*.34+Math.sin(a*9)*.42;
+ const x=Math.cos(a)*radius,z=Math.sin(a)*radius,y=outerValleyHeight(x,z);
+ const h=2.1+(i%8)*.48,w=1.5+(i%5)*.43,d=1.7+(i%6)*.36;
+ rimDummy.position.set(x,y+h*.34,z);
+ rimDummy.scale.set(w,h,d);
+ rimDummy.rotation.set(.09*Math.sin(i*1.7),a+.4*Math.sin(i),.12*Math.cos(i*1.3));
+ rimDummy.updateMatrix();rimRockField.setMatrixAt(i,rimDummy.matrix);
+ if(i<84){
+  rimDummy.position.set(x+Math.cos(a)*.32,y+h*.13,z+Math.sin(a)*.32);
+  rimDummy.scale.set(w*.86,h*.48,d*.88);
+  rimDummy.rotation.set(.13*Math.cos(i),a,.11*Math.sin(i));
+  rimDummy.updateMatrix();rimShadowField.setMatrixAt(i,rimDummy.matrix);
+ }
+ if(i<38){
+  const capY=y+h*.76;
+  rimDummy.position.set(x,capY,z);
+  rimDummy.scale.set(w*.64,.22+(i%3)*.09,d*.62);
+  rimDummy.rotation.set(.08*Math.sin(i),a,.06*Math.cos(i));
+  rimDummy.updateMatrix();rimSnowField.setMatrixAt(i,rimDummy.matrix);
+ }
+ if(i%22===21)await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+rimRockField.castShadow=true;rimRockField.receiveShadow=true;
+rimShadowField.castShadow=true;rimSnowField.castShadow=true;
+scene.add(rimRockField,rimShadowField,rimSnowField);
+window.__chaos3dPhase='Weltabschluss: Äußerer Gebirgsrand – Schmelzwasserfälle';
+const rimFalls=[];
+for(let i=0;i<4;i++){
+ const a=Math.PI*.25+i*Math.PI*.5,x=Math.cos(a)*58.05,z=Math.sin(a)*58.05,y=outerValleyHeight(x,z);
+ const fallGroup=new THREE.Group();fallGroup.position.set(x,y-2.95,z);fallGroup.rotation.y=-a;scene.add(fallGroup);
+ const waterMat=new THREE.MeshPhysicalMaterial({color:0x8bcbd0,roughness:.18,metalness:.04,transparent:true,opacity:.62,clearcoat:1,side:THREE.DoubleSide});
+ const sheet=new THREE.Mesh(new THREE.PlaneGeometry(3.35,6.1,8,18),waterMat);
+ sheet.position.z=.04;sheet.castShadow=false;fallGroup.add(sheet);
+ const darkLip=new THREE.Mesh(new THREE.BoxGeometry(3.8,.34,.82),rimShadowMat);
+ darkLip.position.set(0,.15,.22);darkLip.castShadow=true;fallGroup.add(darkLip);
+ const poolMat=new THREE.MeshPhysicalMaterial({color:0x719b9c,roughness:.14,metalness:.08,transparent:true,opacity:.76,clearcoat:1});
+ const plunge=new THREE.Mesh(new THREE.CircleGeometry(1.75,32),poolMat);
+ plunge.rotation.x=-Math.PI/2;plunge.position.set(0,-6.12,.28);plunge.scale.set(1.65,.82,1);fallGroup.add(plunge);
+ const foam=new THREE.Mesh(new THREE.TorusGeometry(1.22,.075,6,36),rimSnowMat);
+ foam.rotation.x=Math.PI/2;foam.position.set(0,-6.04,.3);foam.scale.set(1.55,.82,1);fallGroup.add(foam);
+ for(let j=0;j<5;j++){
+  const shard=new THREE.Mesh(new THREE.DodecahedronGeometry(.42+(j%3)*.16,1),j%2?rimRockMat:rimShadowMat);
+  shard.position.set((j-2)*.92,-5.7+(j%2)*.35,-.18);shard.scale.set(1.2,.7,.9);shard.rotation.set(.2*j,j*.7,.13*j);shard.castShadow=true;fallGroup.add(shard);
+ }
+ rimFalls.push({sheet,waterMat,plunge,foam,phase:i*1.7});
+}
+window.__chaos3dPhase='Weltabschluss: Äußerer Gebirgsrand abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
 window.__chaos3dPhase='Welt fertig; Kämpfer und Arena werden initialisiert';
 const arenaRoot=new THREE.Group();scene.add(arenaRoot);
 const classes={brawler:{speed:7,power:20,color:0xff743b,scale:1.05},scout:{speed:9,power:14,color:0x35dfff,scale:.92},guardian:{speed:6.3,power:16,color:0xa78bfa,scale:1.13}};
