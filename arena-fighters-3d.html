@@ -285,14 +285,27 @@ window.__chaos3dPhase='Vorplatz: Warte auf ersten Steinplatten-Bauabschnitt';
 await yieldWorldBuild();
 const landingTileGeometry=new THREE.BoxGeometry(1.48,.055,1.34);
 const landingJointGeometry=new THREE.BoxGeometry(.035,.018,1.25);
+/* Use three instanced batches instead of 42 individual scene objects. */
+const landingTilesLight=new THREE.InstancedMesh(landingTileGeometry,stoneLight,21);
+const landingTilesWarm=new THREE.InstancedMesh(landingTileGeometry,warmStone,21);
+const landingJoints=new THREE.InstancedMesh(landingJointGeometry,bronze,21);
+landingTilesLight.count=0;landingTilesWarm.count=0;landingJoints.count=0;
+landingTilesLight.receiveShadow=true;landingTilesWarm.receiveShadow=true;
+const landingDummy=new THREE.Object3D();
+let lightTileIndex=0,warmTileIndex=0,jointIndex=0;
+sanctuaryLanding.add(landingTilesLight,landingTilesWarm,landingJoints);
 for(let row=0;row<3;row++){
- window.__chaos3dPhase='Vorplatz: Steinplatten Reihe '+(row+1)+'/3';
+ window.__chaos3dPhase='Vorplatz: Instanzierte Steinplatten Reihe '+(row+1)+'/3';
  for(let col=0;col<7;col++){
-  const tile=new THREE.Mesh(landingTileGeometry,((row+col)%3===0)?stoneLight:warmStone);
-  tile.position.set((col-3)*1.58,-.335,(row-1)*1.43);tile.receiveShadow=true;sanctuaryLanding.add(tile);
-  const joint=new THREE.Mesh(landingJointGeometry,bronze);
-  joint.position.set((col-3)*1.58+.76,-.302,(row-1)*1.43);sanctuaryLanding.add(joint);
+  landingDummy.position.set((col-3)*1.58,-.335,(row-1)*1.43);
+  landingDummy.updateMatrix();
+  if((row+col)%3===0)landingTilesLight.setMatrixAt(lightTileIndex++,landingDummy.matrix);
+  else landingTilesWarm.setMatrixAt(warmTileIndex++,landingDummy.matrix);
+  landingDummy.position.set((col-3)*1.58+.76,-.302,(row-1)*1.43);
+  landingDummy.updateMatrix();landingJoints.setMatrixAt(jointIndex++,landingDummy.matrix);
  }
+ landingTilesLight.count=lightTileIndex;landingTilesWarm.count=warmTileIndex;landingJoints.count=jointIndex;
+ landingTilesLight.instanceMatrix.needsUpdate=true;landingTilesWarm.instanceMatrix.needsUpdate=true;landingJoints.instanceMatrix.needsUpdate=true;
  await yieldWorldBuild();
 }
 window.__chaos3dPhase='Vorplatz: Balustraden und Geländer';
