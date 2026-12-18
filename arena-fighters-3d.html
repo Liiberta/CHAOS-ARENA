@@ -2725,8 +2725,18 @@ function jump(){if(player&&player.userData.alive&&player.position.y<.03){if(onli
  }
 function dashTrail(f){
  const u=f.userData,back=u.face.clone().multiplyScalar(-1),color=classes[u.kind].color;
+ const sideAxis=new THREE.Vector3(-u.face.z,0,u.face.x);
+ // Three short, tapered motion streaks make the dash readable at arena scale.
+ for(let i=0;i<3;i++){
+  const offset=(i-1)*.34,height=.72+i*.39,length=1.15+(2-Math.abs(i-1))*.28;
+  const start=f.position.clone().addScaledVector(sideAxis,offset).add(new THREE.Vector3(0,height,0));
+  const end=start.clone().addScaledVector(back,length);
+  const geo=new THREE.BufferGeometry().setFromPoints([start,end]);
+  const line=new THREE.Line(geo,new THREE.LineBasicMaterial({color,transparent:true,opacity:.82-i*.12,depthWrite:false}));
+  scene.add(line);effects.push({m:line,t:.18+i*.035,life:.27+i*.035,expand:true,expandSpeed:.65});
+ }
  for(let i=0;i<9;i++){
-  const side=new THREE.Vector3(-u.face.z,0,u.face.x).multiplyScalar((Math.random()-.5)*.72);
+  const side=sideAxis.clone().multiplyScalar((Math.random()-.5)*.72);
   const m=new THREE.Mesh(new THREE.IcosahedronGeometry(.045+Math.random()*.055,0),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.88,depthWrite:false}));
   m.position.copy(f.position).add(new THREE.Vector3(0,.72+Math.random()*1.25,0)).add(side);
   scene.add(m);
