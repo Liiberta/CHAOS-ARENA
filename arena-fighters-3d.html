@@ -3825,6 +3825,7 @@ const hcCrystalHalo=new THREE.PointLight(0x3cbbd7,1.1,11,2);hcCrystalHalo.positi
 window.__chaos3dPhase='Weltaufbau: Tempel der letzten Flut';
 const tlTemple=new THREE.Group(),tlX=hcX+.55,tlZ=hcZ-8.1,tlY=hcY-.04;tlTemple.position.set(tlX,tlY,tlZ);hcCave.add(tlTemple);
 const tlStone=mat(0x687d7c,.12,.92),tlDark=mat(0x354e53,.18,.86),tlGold=mat(0x9b8660,.68,.38),tlInlay=mat(0x69c4cb,.2,.44);
+const tlCrystalMats=[mat(0x62c8d2,.12,.28),mat(0x9be4e6,.1,.22),mat(0x477f96,.16,.34)];
 const tlPlatform=new THREE.Mesh(new THREE.CylinderGeometry(3.65,3.9,.34,64),tlDark);tlPlatform.position.y=.12;tlPlatform.receiveShadow=true;tlTemple.add(tlPlatform);
 const tlRim=new THREE.Mesh(new THREE.TorusGeometry(3.48,.105,8,72),tlGold);tlRim.rotation.x=Math.PI/2;tlRim.position.y=.32;tlTemple.add(tlRim);
 const tlInnerRing=new THREE.Mesh(new THREE.TorusGeometry(2.42,.055,7,64),tlInlay);tlInnerRing.rotation.x=Math.PI/2;tlInnerRing.position.y=.34;tlTemple.add(tlInnerRing);
