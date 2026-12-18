@@ -4148,8 +4148,8 @@ const finalFlowerMats=[
  new THREE.MeshStandardMaterial({color:0xd3b66f,roughness:.82}),
  new THREE.MeshStandardMaterial({color:0x9b9bb1,roughness:.84})
 ];
-const finalFlowerStems=new THREE.InstancedMesh(finalFlowerStemGeo,finalFlowerStemMat,144);
-const finalFlowerHeads=finalFlowerMats.map(m=>new THREE.InstancedMesh(finalFlowerHeadGeo,m,48));
+const finalFlowerStems=new THREE.InstancedMesh(finalFlowerStemGeo,finalFlowerStemMat,240);
+const finalFlowerHeads=finalFlowerMats.map(m=>new THREE.InstancedMesh(finalFlowerHeadGeo,m,80));
 const finalFlowerDummy=new THREE.Object3D();let finalFlowerStemCount=0,finalFlowerHeadCounts=[0,0,0];
 for(let ri=0;ri<finalLandformRoutes.length;ri++){
  const route=finalLandformRoutes[ri];
@@ -4167,6 +4167,21 @@ for(let ri=0;ri<finalLandformRoutes.length;ri++){
   finalFlowerHeads[variant].setMatrixAt(finalFlowerHeadCounts[variant]++,finalFlowerDummy.matrix);
  }
 }
+ // Four low meadow knolls receive small, irregular flower colonies on their crowns.
+ for(let hi=0;hi<forelandKnolls.length;hi++){
+  const [cx,cz,rx,rz]=forelandKnolls[hi];
+  for(let n=0;n<24;n++){
+   const a=underRand()*Math.PI*2,r=Math.sqrt(.12+underRand()*.72),dx=Math.cos(a)*r,dz=Math.sin(a)*r;
+   const x=cx+dx*rx*.78,z=cz+dz*rz*.78,fade=Math.max(0,1-dx*dx-dz*dz);
+   const groundY=outerValleyHeight(x,z)+.035+1.38*Math.pow(fade,1.72)+.12*Math.sin(dx*5+hi)*Math.sin(dz*4-hi)*fade;
+   const height=.58+underRand()*.48,lean=(underRand()-.5)*.2;
+   finalFlowerDummy.position.set(x,groundY+height*.5,z);finalFlowerDummy.rotation.set(lean,underRand()*Math.PI,lean*.6);finalFlowerDummy.scale.set(1,height/.24,1);finalFlowerDummy.updateMatrix();
+   finalFlowerStems.setMatrixAt(finalFlowerStemCount++,finalFlowerDummy.matrix);
+   const variant=(hi*24+n)%3;
+   finalFlowerDummy.position.set(x,groundY+height,z);finalFlowerDummy.rotation.set(underRand()*.18,underRand()*Math.PI,underRand()*.18);const bloomScale=.72+underRand()*.48;finalFlowerDummy.scale.set(bloomScale,bloomScale,bloomScale);finalFlowerDummy.updateMatrix();
+   finalFlowerHeads[variant].setMatrixAt(finalFlowerHeadCounts[variant]++,finalFlowerDummy.matrix);
+  }
+ }
 finalFlowerStems.count=finalFlowerStemCount;finalFlowerStems.castShadow=false;finalFlowerStems.receiveShadow=true;scene.add(finalFlowerStems);
 for(let i=0;i<finalFlowerHeads.length;i++){finalFlowerHeads[i].count=finalFlowerHeadCounts[i];finalFlowerHeads[i].castShadow=false;finalFlowerHeads[i].receiveShadow=true;scene.add(finalFlowerHeads[i]);}
 await new Promise(resolve=>requestAnimationFrame(resolve));
