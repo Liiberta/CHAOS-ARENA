@@ -3482,6 +3482,53 @@ for(let ci=0;ci<outerCascadeSets.length;ci++){
  }
  await new Promise(resolve=>requestAnimationFrame(resolve));
 }
+
+/* CASCADE ALLUVIAL FANS — broad, shallow gravel aprons spread below the
+   three falls and merge their channels into the open valley floor. */
+window.__chaos3dPhase='Weltaufbau: Kaskadentäler – Schwemmfächer';
+const fanGravelMat=new THREE.MeshStandardMaterial({color:0x77796a,roughness:.98,metalness:0,side:THREE.DoubleSide});
+const fanGravelLightMat=mat(0x92907a,.015,.99),fanGravelDarkMat=mat(0x4c554d,.01,1);
+const fanStoneGeo=new THREE.DodecahedronGeometry(1,0);
+const fanStones=new THREE.InstancedMesh(fanStoneGeo,fanGravelLightMat,144),fanStoneBases=new THREE.InstancedMesh(fanStoneGeo,fanGravelDarkMat,144);
+const fanDummy=new THREE.Object3D();let fanStoneCount=0;
+const fanOutlets=[[-31,-11],[27,-17],[-20,19]];
+for(let fi=0;fi<fanOutlets.length;fi++){
+ const [ox,oz]=fanOutlets[fi],rad=Math.hypot(ox,oz)||1,dx=-ox/rad,dz=-oz/rad,nx=-dz,nz=dx;
+ const positions=[],indices=[],uvs=[],steps=22,across=12;
+ for(let i=0;i<=steps;i++){
+  const t=i/steps,width=.65+t*5.7;
+  for(let j=0;j<=across;j++){
+   const q=j/across*2-1,x=ox+dx*(t*10.5)+nx*(q*width),z=oz+dz*(t*10.5)+nz*(q*width);
+   const ripple=Math.sin(t* Math.PI*4+q*3+fi)*.045;
+   positions.push(x,outerValleyHeight(x,z)+.075+ripple,z);uvs.push(j/across,t);
+  }
+ }
+ for(let i=0;i<steps;i++)for(let j=0;j<across;j++){
+  const a=i*(across+1)+j,b=a+across+1;indices.push(a,a+1,b,a+1,b+1,b);
+ }
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));geo.setIndex(indices);geo.computeVertexNormals();
+ const apron=new THREE.Mesh(geo,fanGravelMat);apron.receiveShadow=true;scene.add(apron);
+ // Curved depositional bars give each fan a visible layered sediment structure.
+ for(let bar=0;bar<3;bar++){
+  const t=.34+bar*.2,centerX=ox+dx*(t*10.5),centerZ=oz+dz*(t*10.5),width=.65+t*5.7;
+  const barPts=[];
+  for(let j=0;j<=12;j++){const q=j/12*2-1,x=centerX+nx*q*width*.78,z=centerZ+nz*q*width*.78;barPts.push(new THREE.Vector3(x,outerValleyHeight(x,z)+.115+Math.sin(j*.55+bar)*.025,z));}
+  const ridge=new THREE.CatmullRomCurve3(barPts);const seam=new THREE.Mesh(new THREE.TubeGeometry(ridge,24,.055,5,false),bar%2?fanGravelDarkMat:fanGravelLightMat);seam.castShadow=false;scene.add(seam);
+ }
+ for(let j=0;j<24;j++){
+  const t=.16+(j%8)*.095,q=((Math.floor(j/8)/2)-.5)*1.45+(j%3-1)*.12;
+  const width=.65+t*5.7,x=ox+dx*(t*10.5)+nx*(q*width),z=oz+dz*(t*10.5)+nz*(q*width),y=outerValleyHeight(x,z),sc=.16+(j%4)*.07;
+  fanDummy.position.set(x,y+.13,z);fanDummy.rotation.set(.1*Math.sin(j),j*.73+fi,.12*Math.cos(j));fanDummy.scale.set(sc*1.55,sc*.68,sc);fanDummy.updateMatrix();fanStones.setMatrixAt(fanStoneCount,fanDummy.matrix);
+  fanDummy.position.y=y+.018;fanDummy.scale.set(sc*1.8,.095,sc*1.2);fanDummy.updateMatrix();fanStoneBases.setMatrixAt(fanStoneCount++,fanDummy.matrix);
+ }
+ window.__chaos3dPhase='Weltaufbau: Kaskadentäler – Schwemmfächer '+(fi+1)+' von 3';
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+fanStones.count=fanStoneCount;fanStoneBases.count=fanStoneCount;fanStones.castShadow=true;fanStones.receiveShadow=true;
+scene.add(fanStoneBases);scene.add(fanStones);
+window.__chaos3dPhase='Weltaufbau: Kaskadentäler – Schwemmfächer abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
+
 window.__chaos3dPhase='Weltaufbau: Äußere Wasserfälle abgeschlossen';
 
 /* CASCADE GORGE SHOULDERS — layered rock shelves, broken ledges and
