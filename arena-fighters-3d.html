@@ -2766,6 +2766,49 @@ talusRocks.castShadow=true;talusRocks.receiveShadow=true;talusShadows.receiveSha
 window.__chaos3dPhase='Weltaufbau: Bergflanken – abgeschlossen';
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
+
+/* EROSION GULLIES — six branching cuts connect the high scree slopes to
+   the lower basin. Dark beds, broken shoulders and embedded stones give
+   the outer mountains a readable, weathered geological transition. */
+window.__chaos3dPhase='Weltaufbau: Erosionsrinnen – Felsbetten';
+const gullyBedMat=mat(0x343f3c,.025,.995),gullyShoulderMat=mat(0x535e59,.04,.99),gullyStoneMat=mat(0x77796f,.055,.96);
+const gullyRoutes=[
+ [[-52,-13],[-49,-8],[-46,-3],[-42,2],[-38,8],[-34,13]],
+ [[-39,-38],[-34,-34],[-29,-29],[-24,-24],[-19,-19],[-14,-14]],
+ [[-9,-52],[-5,-47],[0,-42],[5,-37],[10,-32],[15,-27]],
+ [[37,-39],[34,-33],[31,-27],[28,-21],[25,-15],[22,-9]],
+ [[51,13],[46,12],[41,11],[36,10],[31,9],[26,8]],
+ [[-39,35],[-34,32],[-29,29],[-24,26],[-19,23],[-14,20]]
+];
+const gullyPebbles=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0),gullyStoneMat,108);
+const gullyDummy=new THREE.Object3D();let gullyPebbleCount=0;
+for(let gi=0;gi<gullyRoutes.length;gi++){
+ const pts=gullyRoutes[gi].map(([x,z])=>new THREE.Vector3(x,outerValleyHeight(x,z)+.12,z));
+ const curve=new THREE.CatmullRomCurve3(pts);
+ const bed=new THREE.Mesh(new THREE.TubeGeometry(curve,48,.19,7,false),gullyBedMat);
+ bed.castShadow=true;bed.receiveShadow=true;scene.add(bed);
+ for(const side of [-1,1]){
+  const bankPts=curve.getPoints(32).map((p,j)=>{
+   const tangent=curve.getTangentAt(j/32),len=Math.hypot(tangent.x,tangent.z)||1;
+   const offset=.62*side;
+   const x=p.x+tangent.z/len*offset,z=p.z-tangent.x/len*offset;
+   return new THREE.Vector3(x,outerValleyHeight(x,z)+.22+Math.sin(j*.7+gi)*.09,z);
+  });
+  const bank=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(bankPts),40,.31,6,false),gullyShoulderMat);
+  bank.castShadow=true;bank.receiveShadow=true;scene.add(bank);
+ }
+ for(let k=0;k<18;k++){
+  const t=(k+.35)/18,p=curve.getPointAt(t),tan=curve.getTangentAt(t),side=(k%2?1:-1)*(.18+(k%4)*.12);
+  const x=p.x+tan.z*side,z=p.z-tan.x*side,sc=.18+(k%5)*.09;
+  gullyDummy.position.set(x,outerValleyHeight(x,z)+.2,z);gullyDummy.scale.set(sc*1.35,sc*.58,sc);gullyDummy.rotation.set(.1*k,Math.atan2(tan.x,tan.z)+k*.41,.08*Math.sin(k));gullyDummy.updateMatrix();gullyPebbles.setMatrixAt(gullyPebbleCount++,gullyDummy.matrix);
+ }
+ window.__chaos3dPhase='Weltaufbau: Erosionsrinnen – Talzug '+(gi+1)+' von 6';
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+gullyPebbles.count=gullyPebbleCount;gullyPebbles.castShadow=true;gullyPebbles.receiveShadow=true;scene.add(gullyPebbles);
+window.__chaos3dPhase='Weltaufbau: Erosionsrinnen – abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
+
 /* OUTER ALPINE HORIZON — a broken ring of distant ridgelines gives the new valley
    a readable horizon instead of an abrupt terrain edge. */
 window.__chaos3dPhase='Weltaufbau: Äußerer Gebirgshorizont';
