@@ -3749,66 +3749,6 @@ const sbAnimations={lights:sbLights,windows:sbWindows,smoke:sbSmoke,water:sbWell
 
 
 
-/* TEMPLE OF THE LAST TIDE — an ancient sanctuary built into the
-   crystal grotto, with an eight-pillar ring and a suspended relic. */
-window.__chaos3dPhase='Weltaufbau: Tempel der letzten Flut';
-const tlTemple=new THREE.Group(),tlX=hcX+.55,tlZ=hcZ-8.1,tlY=hcY-.04;tlTemple.position.set(tlX,tlY,tlZ);hcCave.add(tlTemple);
-const tlStone=mat(0x687d7c,.12,.92),tlDark=mat(0x354e53,.18,.86),tlGold=mat(0x9b8660,.68,.38),tlInlay=mat(0x69c4cb,.2,.44);
-const tlPlatform=new THREE.Mesh(new THREE.CylinderGeometry(3.65,3.9,.34,64),tlDark);tlPlatform.position.y=.12;tlPlatform.receiveShadow=true;tlTemple.add(tlPlatform);
-const tlRim=new THREE.Mesh(new THREE.TorusGeometry(3.48,.105,8,72),tlGold);tlRim.rotation.x=Math.PI/2;tlRim.position.y=.32;tlTemple.add(tlRim);
-const tlInnerRing=new THREE.Mesh(new THREE.TorusGeometry(2.42,.055,7,64),tlInlay);tlInnerRing.rotation.x=Math.PI/2;tlInnerRing.position.y=.34;tlTemple.add(tlInnerRing);
-for(let i=0;i<32;i++){
- const a=i/32*Math.PI*2,r=3.12,x=Math.cos(a)*r,z=Math.sin(a)*r;
- const tile=new THREE.Mesh(new THREE.BoxGeometry(.48,.045,.34),i%4===0?tlGold:tlStone);tile.position.set(x,.32,z);tile.rotation.y=-a;tlTemple.add(tile);
- const stud=new THREE.Mesh(new THREE.SphereGeometry(.055,8,6),tlInlay);stud.position.set(Math.cos(a)*3.48,.39,Math.sin(a)*3.48);tlTemple.add(stud);
-}
-// Eight fluted pillars with broad bases, carved collars and capitals.
-const tlColumns=[];
-for(let i=0;i<8;i++){
- const a=i/8*Math.PI*2+Math.PI/8,x=Math.cos(a)*2.78,z=Math.sin(a)*2.78,g=new THREE.Group();g.position.set(x,.32,z);g.rotation.y=-a;tlTemple.add(g);
- const base=new THREE.Mesh(new THREE.CylinderGeometry(.48,.58,.24,10),tlDark);base.position.y=.12;g.add(base);
- const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.31,.39,2.18,12,4),tlStone);shaft.position.y=1.32;shaft.castShadow=true;shaft.receiveShadow=true;g.add(shaft);
- for(let k=0;k<8;k++){const flute=new THREE.Mesh(new THREE.BoxGeometry(.045,1.78,.045),tlDark);const fa=k/8*Math.PI*2;flute.position.set(Math.cos(fa)*.315,1.32,Math.sin(fa)*.315);g.add(flute)}
- const collar=new THREE.Mesh(new THREE.CylinderGeometry(.43,.34,.15,10),tlGold);collar.position.y=2.45;g.add(collar);
- const cap=new THREE.Mesh(new THREE.BoxGeometry(.92,.22,.92),tlStone);cap.position.y=2.63;g.add(cap);
- const crown=new THREE.Mesh(new THREE.BoxGeometry(.72,.12,.72),tlGold);crown.position.y=2.79;g.add(crown);
- tlColumns.push(g);
-}
-// Lintel blocks join the pillars into a continuous octagonal crown.
-for(let i=0;i<8;i++){
- const a=(i+.5)/8*Math.PI*2+Math.PI/8,beam=new THREE.Mesh(new THREE.BoxGeometry(2.18,.32,.56),tlStone);beam.position.set(Math.cos(a)*2.78,3.13,Math.sin(a)*2.78);beam.rotation.y=-a;beam.castShadow=true;tlTemple.add(beam);
- const band=new THREE.Mesh(new THREE.BoxGeometry(1.95,.075,.59),tlGold);band.position.copy(beam.position);band.position.y=3.34;band.rotation.y=-a;tlTemple.add(band);
-}
-// Low altar, stepped pedestal and the luminous suspended heart.
-const tlAltar=new THREE.Group();tlAltar.position.y=.36;tlTemple.add(tlAltar);
-const altarBase=new THREE.Mesh(new THREE.BoxGeometry(1.72,.24,1.72),tlDark);altarBase.position.y=.18;tlAltar.add(altarBase);
-const altarStep=new THREE.Mesh(new THREE.BoxGeometry(1.34,.2,1.34),tlStone);altarStep.position.y=.39;tlAltar.add(altarStep);
-const altarStem=new THREE.Mesh(new THREE.CylinderGeometry(.42,.58,.82,8),tlStone);altarStem.position.y=.88;tlAltar.add(altarStem);
-const altarTop=new THREE.Mesh(new THREE.CylinderGeometry(.92,.72,.22,8),tlGold);altarTop.position.y=1.4;tlAltar.add(altarTop);
-const tlRelic=new THREE.Group();tlRelic.position.y=2.32;tlAltar.add(tlRelic);
-const relicCore=new THREE.Mesh(new THREE.OctahedronGeometry(.66,1),new THREE.MeshPhysicalMaterial({color:0x72d9e3,emissive:0x176c83,emissiveIntensity:1.15,roughness:.08,metalness:.22,clearcoat:1}));tlRelic.add(relicCore);
-const relicCage=new THREE.Mesh(new THREE.OctahedronGeometry(.94,0),tlGold);relicCage.material.wireframe=true;tlRelic.add(relicCage);
-const relicRingA=new THREE.Mesh(new THREE.TorusGeometry(1.13,.035,7,64),tlInlay);relicRingA.rotation.x=Math.PI/2;tlRelic.add(relicRingA);
-const relicRingB=new THREE.Mesh(new THREE.TorusGeometry(.88,.028,7,64),tlGold);relicRingB.rotation.set(.85,.2,.35);tlRelic.add(relicRingB);
-const tlHalo=new THREE.PointLight(0x48cde0,1.8,13,2);tlHalo.position.set(0,2.3,0);tlAltar.add(tlHalo);
-// Eight floor runes: angular engraved strokes and small crystal studs.
-const tlRunes=[];
-for(let i=0;i<8;i++){
- const a=i/8*Math.PI*2,rg=new THREE.Group();rg.position.set(Math.cos(a)*1.98,.37,Math.sin(a)*1.98);rg.rotation.y=-a;tlTemple.add(rg);
- const strokeMat=tlInlay;
- for(let j=0;j<3;j++){const stroke=new THREE.Mesh(new THREE.BoxGeometry(.055,.025,.42-j*.07),strokeMat);stroke.position.set((j-1)*.12,0,(j-1)*.055);stroke.rotation.y=(j-1)*.34;rg.add(stroke)}
- const runeGem=new THREE.Mesh(new THREE.OctahedronGeometry(.13,0),tlCrystalMats[i%3]);runeGem.position.y=.12;rg.add(runeGem);tlRunes.push(rg);
-}
-// Two shallow stair flights lead from the chamber waterline to the temple.
-for(let side of [-1,1])for(let i=0;i<4;i++){
- const step=new THREE.Mesh(new THREE.BoxGeometry(.78,.12,.38),i%2?tlStone:tlDark);step.position.set(side*(1.55+i*.12),.12+i*.105,3.18+i*.36);step.rotation.x=-.04;tlTemple.add(step);
-}
-const tlCeilingSigil=new THREE.Mesh(new THREE.TorusGeometry(1.12,.045,7,56),tlInlay);tlCeilingSigil.position.set(0,3.72,0);tlCeilingSigil.rotation.x=Math.PI/2;tlTemple.add(tlCeilingSigil);
-const tlSigilLines=[];for(let i=0;i<8;i++){const a=i/8*Math.PI*2,line=new THREE.Mesh(new THREE.BoxGeometry(.055,.04,1.12),tlGold);line.position.set(Math.cos(a)*.56,3.72,Math.sin(a)*.56);line.rotation.y=-a;tlTemple.add(line);tlSigilLines.push(line)}
-const tlMotesGeo=new THREE.BufferGeometry(),tlMotePos=new Float32Array(36*3),tlMoteBase=[];
-for(let i=0;i<36;i++){const a=i*2.399963,r=1.25+(i%7)*.29,y=1.1+(i%9)*.31;tlMotePos[i*3]=Math.cos(a)*r;tlMotePos[i*3+1]=y;tlMotePos[i*3+2]=Math.sin(a)*r;tlMoteBase.push([Math.cos(a)*r,y,Math.sin(a)*r,i*.61])}
-tlMotesGeo.setAttribute('position',new THREE.BufferAttribute(tlMotePos,3));const tlMotes=new THREE.Points(tlMotesGeo,new THREE.PointsMaterial({color:0x9cebf0,size:.075,transparent:true,opacity:.8,depthWrite:false}));tlTemple.add(tlMotes);
-
 /* THE HOLLOW CROWN — an accessible-looking ice cavern cut into the
    Bluecrown glacier, with a ribbed tunnel, crystal grotto and meltwater. */
 window.__chaos3dPhase='Weltaufbau: Eishöhle Hohlkrone';
@@ -3880,6 +3820,67 @@ for(let i=0;i<5;i++){
  const light=new THREE.PointLight(0x62c8df,.72,7,2);light.position.copy(glow.position);hcCave.add(light);hcLights.push({glow,light,phase:i*.9});
 }
 const hcCrystalHalo=new THREE.PointLight(0x3cbbd7,1.1,11,2);hcCrystalHalo.position.set(hcX+.55,hcY+1.45,hcZ-8.1);hcCave.add(hcCrystalHalo);
+/* TEMPLE OF THE LAST TIDE — an ancient sanctuary built into the
+   crystal grotto, with an eight-pillar ring and a suspended relic. */
+window.__chaos3dPhase='Weltaufbau: Tempel der letzten Flut';
+const tlTemple=new THREE.Group(),tlX=hcX+.55,tlZ=hcZ-8.1,tlY=hcY-.04;tlTemple.position.set(tlX,tlY,tlZ);hcCave.add(tlTemple);
+const tlStone=mat(0x687d7c,.12,.92),tlDark=mat(0x354e53,.18,.86),tlGold=mat(0x9b8660,.68,.38),tlInlay=mat(0x69c4cb,.2,.44);
+const tlPlatform=new THREE.Mesh(new THREE.CylinderGeometry(3.65,3.9,.34,64),tlDark);tlPlatform.position.y=.12;tlPlatform.receiveShadow=true;tlTemple.add(tlPlatform);
+const tlRim=new THREE.Mesh(new THREE.TorusGeometry(3.48,.105,8,72),tlGold);tlRim.rotation.x=Math.PI/2;tlRim.position.y=.32;tlTemple.add(tlRim);
+const tlInnerRing=new THREE.Mesh(new THREE.TorusGeometry(2.42,.055,7,64),tlInlay);tlInnerRing.rotation.x=Math.PI/2;tlInnerRing.position.y=.34;tlTemple.add(tlInnerRing);
+for(let i=0;i<32;i++){
+ const a=i/32*Math.PI*2,r=3.12,x=Math.cos(a)*r,z=Math.sin(a)*r;
+ const tile=new THREE.Mesh(new THREE.BoxGeometry(.48,.045,.34),i%4===0?tlGold:tlStone);tile.position.set(x,.32,z);tile.rotation.y=-a;tlTemple.add(tile);
+ const stud=new THREE.Mesh(new THREE.SphereGeometry(.055,8,6),tlInlay);stud.position.set(Math.cos(a)*3.48,.39,Math.sin(a)*3.48);tlTemple.add(stud);
+}
+// Eight fluted pillars with broad bases, carved collars and capitals.
+const tlColumns=[];
+for(let i=0;i<8;i++){
+ const a=i/8*Math.PI*2+Math.PI/8,x=Math.cos(a)*2.78,z=Math.sin(a)*2.78,g=new THREE.Group();g.position.set(x,.32,z);g.rotation.y=-a;tlTemple.add(g);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.48,.58,.24,10),tlDark);base.position.y=.12;g.add(base);
+ const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.31,.39,2.18,12,4),tlStone);shaft.position.y=1.32;shaft.castShadow=true;shaft.receiveShadow=true;g.add(shaft);
+ for(let k=0;k<8;k++){const flute=new THREE.Mesh(new THREE.BoxGeometry(.045,1.78,.045),tlDark);const fa=k/8*Math.PI*2;flute.position.set(Math.cos(fa)*.315,1.32,Math.sin(fa)*.315);g.add(flute)}
+ const collar=new THREE.Mesh(new THREE.CylinderGeometry(.43,.34,.15,10),tlGold);collar.position.y=2.45;g.add(collar);
+ const cap=new THREE.Mesh(new THREE.BoxGeometry(.92,.22,.92),tlStone);cap.position.y=2.63;g.add(cap);
+ const crown=new THREE.Mesh(new THREE.BoxGeometry(.72,.12,.72),tlGold);crown.position.y=2.79;g.add(crown);
+ tlColumns.push(g);
+}
+// Lintel blocks join the pillars into a continuous octagonal crown.
+for(let i=0;i<8;i++){
+ const a=(i+.5)/8*Math.PI*2+Math.PI/8,beam=new THREE.Mesh(new THREE.BoxGeometry(2.18,.32,.56),tlStone);beam.position.set(Math.cos(a)*2.78,3.13,Math.sin(a)*2.78);beam.rotation.y=-a;beam.castShadow=true;tlTemple.add(beam);
+ const band=new THREE.Mesh(new THREE.BoxGeometry(1.95,.075,.59),tlGold);band.position.copy(beam.position);band.position.y=3.34;band.rotation.y=-a;tlTemple.add(band);
+}
+// Low altar, stepped pedestal and the luminous suspended heart.
+const tlAltar=new THREE.Group();tlAltar.position.y=.36;tlTemple.add(tlAltar);
+const altarBase=new THREE.Mesh(new THREE.BoxGeometry(1.72,.24,1.72),tlDark);altarBase.position.y=.18;tlAltar.add(altarBase);
+const altarStep=new THREE.Mesh(new THREE.BoxGeometry(1.34,.2,1.34),tlStone);altarStep.position.y=.39;tlAltar.add(altarStep);
+const altarStem=new THREE.Mesh(new THREE.CylinderGeometry(.42,.58,.82,8),tlStone);altarStem.position.y=.88;tlAltar.add(altarStem);
+const altarTop=new THREE.Mesh(new THREE.CylinderGeometry(.92,.72,.22,8),tlGold);altarTop.position.y=1.4;tlAltar.add(altarTop);
+const tlRelic=new THREE.Group();tlRelic.position.y=2.32;tlAltar.add(tlRelic);
+const relicCore=new THREE.Mesh(new THREE.OctahedronGeometry(.66,1),new THREE.MeshPhysicalMaterial({color:0x72d9e3,emissive:0x176c83,emissiveIntensity:1.15,roughness:.08,metalness:.22,clearcoat:1}));tlRelic.add(relicCore);
+const relicCage=new THREE.Mesh(new THREE.OctahedronGeometry(.94,0),tlGold);relicCage.material.wireframe=true;tlRelic.add(relicCage);
+const relicRingA=new THREE.Mesh(new THREE.TorusGeometry(1.13,.035,7,64),tlInlay);relicRingA.rotation.x=Math.PI/2;tlRelic.add(relicRingA);
+const relicRingB=new THREE.Mesh(new THREE.TorusGeometry(.88,.028,7,64),tlGold);relicRingB.rotation.set(.85,.2,.35);tlRelic.add(relicRingB);
+const tlHalo=new THREE.PointLight(0x48cde0,1.8,13,2);tlHalo.position.set(0,2.3,0);tlAltar.add(tlHalo);
+// Eight floor runes: angular engraved strokes and small crystal studs.
+const tlRunes=[];
+for(let i=0;i<8;i++){
+ const a=i/8*Math.PI*2,rg=new THREE.Group();rg.position.set(Math.cos(a)*1.98,.37,Math.sin(a)*1.98);rg.rotation.y=-a;tlTemple.add(rg);
+ const strokeMat=tlInlay;
+ for(let j=0;j<3;j++){const stroke=new THREE.Mesh(new THREE.BoxGeometry(.055,.025,.42-j*.07),strokeMat);stroke.position.set((j-1)*.12,0,(j-1)*.055);stroke.rotation.y=(j-1)*.34;rg.add(stroke)}
+ const runeGem=new THREE.Mesh(new THREE.OctahedronGeometry(.13,0),tlCrystalMats[i%3]);runeGem.position.y=.12;rg.add(runeGem);tlRunes.push(rg);
+}
+// Two shallow stair flights lead from the chamber waterline to the temple.
+for(let side of [-1,1])for(let i=0;i<4;i++){
+ const step=new THREE.Mesh(new THREE.BoxGeometry(.78,.12,.38),i%2?tlStone:tlDark);step.position.set(side*(1.55+i*.12),.12+i*.105,3.18+i*.36);step.rotation.x=-.04;tlTemple.add(step);
+}
+const tlCeilingSigil=new THREE.Mesh(new THREE.TorusGeometry(1.12,.045,7,56),tlInlay);tlCeilingSigil.position.set(0,3.72,0);tlCeilingSigil.rotation.x=Math.PI/2;tlTemple.add(tlCeilingSigil);
+const tlSigilLines=[];for(let i=0;i<8;i++){const a=i/8*Math.PI*2,line=new THREE.Mesh(new THREE.BoxGeometry(.055,.04,1.12),tlGold);line.position.set(Math.cos(a)*.56,3.72,Math.sin(a)*.56);line.rotation.y=-a;tlTemple.add(line);tlSigilLines.push(line)}
+const tlMotesGeo=new THREE.BufferGeometry(),tlMotePos=new Float32Array(36*3),tlMoteBase=[];
+for(let i=0;i<36;i++){const a=i*2.399963,r=1.25+(i%7)*.29,y=1.1+(i%9)*.31;tlMotePos[i*3]=Math.cos(a)*r;tlMotePos[i*3+1]=y;tlMotePos[i*3+2]=Math.sin(a)*r;tlMoteBase.push([Math.cos(a)*r,y,Math.sin(a)*r,i*.61])}
+tlMotesGeo.setAttribute('position',new THREE.BufferAttribute(tlMotePos,3));const tlMotes=new THREE.Points(tlMotesGeo,new THREE.PointsMaterial({color:0x9cebf0,size:.075,transparent:true,opacity:.8,depthWrite:false}));tlTemple.add(tlMotes);
+
+
 
 /* BLUECROWN GLACIER — a broad high-altitude icefield with crevasses,
    wind-carved seracs, a frozen cascade and snow-loaded moraine ridges. */
