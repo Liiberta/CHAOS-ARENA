@@ -4243,6 +4243,37 @@ for(let i=0;i<4;i++){
  marker.position.set(x,y,z);marker.rotation.y=.2*Math.sin(i);scene.add(marker);
 }
 window.__chaos3dPhase='Weltaufbau: Südlicher Gletschersee – Holzsteg abgeschlossen';
+/* WESTERN TARN APPROACH — a winding flagstone path links the moraine meadow
+   to the new lakeside boardwalk, with low marker stones and a landing. */
+window.__chaos3dPhase='Weltaufbau: Gletschersee – westlicher Uferpfad';
+const tarnApproachStoneMat=mat(0x85877b,.035,.96),tarnApproachDarkMat=mat(0x4c5751,.02,.99);
+const tarnApproachBronzeMat=new THREE.MeshStandardMaterial({color:0x9b865b,roughness:.58,metalness:.42});
+const tarnApproachRoute=[[-17,42],[-14.5,44],[-12.5,46.5],[-10.5,48.5],[-8.8,50.2],[-7.6,52.1]];
+const tarnApproachCurve=new THREE.CatmullRomCurve3(tarnApproachRoute.map(p=>new THREE.Vector3(p[0],0,p[1])));
+const tarnApproachDummy=new THREE.Object3D();
+const tarnApproachSlabs=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),tarnApproachStoneMat,24);
+const tarnApproachBases=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),tarnApproachDarkMat,24);
+for(let i=0;i<24;i++){
+ const t=i/23,p=tarnApproachCurve.getPoint(t),tan=tarnApproachCurve.getTangent(t),width=.9+(i%4)*.16;
+ const x=p.x+Math.sin(i*2.13)*.38,z=p.z+Math.cos(i*1.71)*.28,y=outerValleyHeight(x,z);
+ tarnApproachDummy.position.set(x,y+.13,z);tarnApproachDummy.rotation.set(.025*Math.sin(i),Math.atan2(tan.x,tan.z)+.035*Math.sin(i*1.4),.025*Math.cos(i));
+ tarnApproachDummy.scale.set(width,.22,.78+(i%3)*.13);tarnApproachDummy.updateMatrix();tarnApproachSlabs.setMatrixAt(i,tarnApproachDummy.matrix);
+ tarnApproachDummy.position.y=y+.025;tarnApproachDummy.scale.set(width*1.22,.075,.94);tarnApproachDummy.updateMatrix();tarnApproachBases.setMatrixAt(i,tarnApproachDummy.matrix);
+}
+tarnApproachSlabs.castShadow=true;tarnApproachSlabs.receiveShadow=true;tarnApproachBases.receiveShadow=true;scene.add(tarnApproachBases);scene.add(tarnApproachSlabs);
+// A small widened landing gives the path a clear arrival point at the water.
+const tarnLanding=new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.9,.24,10),tarnApproachStoneMat);
+tarnLanding.position.set(-7.55,outerValleyHeight(-7.55,52.1)+.16,52.1);tarnLanding.rotation.y=.18;tarnLanding.castShadow=true;tarnLanding.receiveShadow=true;scene.add(tarnLanding);
+for(let i=0;i<5;i++){
+ const t=.18+i*.16,p=tarnApproachCurve.getPoint(t),tan=tarnApproachCurve.getTangent(t),side=i%2?1:-1;
+ const x=p.x-tan.z*1.18*side,z=p.z+tan.x*1.18*side,y=outerValleyHeight(x,z);
+ const marker=new THREE.Mesh(new THREE.DodecahedronGeometry(.28+(i%2)*.08,0),tarnApproachStoneMat);
+ marker.position.set(x,y+.22,z);marker.scale.set(.9,1.25,.85);marker.castShadow=true;scene.add(marker);
+ const inset=new THREE.Mesh(new THREE.BoxGeometry(.09,.025,.12),tarnApproachBronzeMat);inset.position.set(x,y+.51,z);inset.rotation.y=Math.atan2(tan.x,tan.z);scene.add(inset);
+}
+window.__chaos3dPhase='Weltaufbau: Gletschersee – westlicher Uferpfad abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
+
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
 window.__chaos3dPhase='Weltaufbau: Großes Tal abgeschlossen';
