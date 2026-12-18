@@ -310,20 +310,38 @@ for(let row=0;row<3;row++){
 }
 window.__chaos3dPhase='Vorplatz: Balustraden und Geländer';
 await yieldWorldBuild();
+/* Instanced sanctuary balustrades: preserve detail while reducing draw calls. */
+const railBaseGeo=new THREE.BoxGeometry(.38,.28,4.3);
+const railTopGeo=new THREE.BoxGeometry(.42,.2,4.35);
+const balusterGeo=new THREE.CylinderGeometry(.075,.12,.92,8);
+const finialGeo=new THREE.SphereGeometry(.14,8,6);
+const pierGeo=new THREE.BoxGeometry(.62,1.52,.62);
+const crownGeo=new THREE.BoxGeometry(.78,.22,.78);
+const railBaseBatch=new THREE.InstancedMesh(railBaseGeo,rockLit,2);
+const railTopBatch=new THREE.InstancedMesh(railTopGeo,carved,2);
+const balusterBatch=new THREE.InstancedMesh(balusterGeo,bronze,12);
+const finialBatch=new THREE.InstancedMesh(finialGeo,portalEdgeMat,12);
+const pierBatch=new THREE.InstancedMesh(pierGeo,carved,4);
+const crownBatch=new THREE.InstancedMesh(crownGeo,portalBronzeMat,4);
+const railDummy=new THREE.Object3D();
+let bi=0;
 for(const side of [-1,1]){
- const rail=new THREE.Group();rail.position.set(side*5.48,-.3,0);sanctuaryLanding.add(rail);
- const baseRail=new THREE.Mesh(new THREE.BoxGeometry(.38,.28,4.3),rockLit);baseRail.position.y=.12;rail.add(baseRail);
- const topRail=new THREE.Mesh(new THREE.BoxGeometry(.42,.2,4.35),carved);topRail.position.y=1.18;rail.add(topRail);
+ const x=side*5.48;
+ railDummy.position.set(x,-.18,0);railDummy.updateMatrix();railBaseBatch.setMatrixAt(side===-1?0:1,railDummy.matrix);
+ railDummy.position.set(x,.88,0);railDummy.updateMatrix();railTopBatch.setMatrixAt(side===-1?0:1,railDummy.matrix);
  for(let k=0;k<6;k++){
   const z=-1.85+k*.74;
-  const baluster=new THREE.Mesh(new THREE.CylinderGeometry(.075,.12,.92,8),bronze);baluster.position.set(0,.64,z);rail.add(baluster);
-  const finial=new THREE.Mesh(new THREE.SphereGeometry(.14,8,6),portalEdgeMat);finial.position.set(0,1.25,z);rail.add(finial);
+  railDummy.position.set(x,.34,z);railDummy.updateMatrix();balusterBatch.setMatrixAt(bi,railDummy.matrix);
+  railDummy.position.set(x,.95,z);railDummy.updateMatrix();finialBatch.setMatrixAt(bi,railDummy.matrix);bi++;
  }
  for(const z of [-2.05,2.05]){
-  const pier=new THREE.Mesh(new THREE.BoxGeometry(.62,1.52,.62),carved);pier.position.set(0,.48,z);rail.add(pier);
-  const crown=new THREE.Mesh(new THREE.BoxGeometry(.78,.22,.78),portalBronzeMat);crown.position.set(0,1.35,z);rail.add(crown);
+  const index=(side===-1?0:2)+(z>0?1:0);
+  railDummy.position.set(x,.18,z);railDummy.updateMatrix();pierBatch.setMatrixAt(index,railDummy.matrix);
+  railDummy.position.set(x,1.05,z);railDummy.updateMatrix();crownBatch.setMatrixAt(index,railDummy.matrix);
  }
 }
+for(const batch of [railBaseBatch,railTopBatch,balusterBatch,finialBatch,pierBatch,crownBatch]){batch.instanceMatrix.needsUpdate=true;batch.castShadow=true;batch.receiveShadow=true;sanctuaryLanding.add(batch);}
+await yieldWorldBuild();
 const landingMedallion=new THREE.Mesh(new THREE.TorusGeometry(.78,.065,10,56),portalBronzeMat);landingMedallion.rotation.x=Math.PI/2;landingMedallion.position.set(0,-.26,.05);sanctuaryLanding.add(landingMedallion);
 const landingCenter=new THREE.Mesh(new THREE.CircleGeometry(.55,48),portalEdgeMat);landingCenter.rotation.x=-Math.PI/2;landingCenter.position.set(0,-.255,.05);sanctuaryLanding.add(landingCenter);
 window.__chaos3dPhase='Vorplatz: zentrales Medaillon';
