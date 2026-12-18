@@ -1159,6 +1159,24 @@ for(const side of [-1,1]){
   step.position.set(0,.08+n*.035,.65+n*.48);step.receiveShadow=true;connector.add(step);
  }
  const threshold=new THREE.Mesh(new THREE.BoxGeometry(1.68,.09,.22),portalBronzeMat);threshold.position.set(0,.29,.48);connector.add(threshold);
+ /* CYPRESS GARDEN SENTINELS — four clipped evergreen trees frame each shrine court. */
+ window.__chaos3dPhase='Schreingarten '+(side<0?'links':'rechts')+': Zypressen und Gartenrahmen';
+ const cypressGroup=new THREE.Group();court.add(cypressGroup);
+ const cypressTrunkGeo=new THREE.CylinderGeometry(.075,.12,1.35,8);
+ const cypressTierGeo=new THREE.ConeGeometry(.48,.92,9);
+ const cypressFootGeo=new THREE.CylinderGeometry(.32,.38,.16,12);
+ const cypressBandGeo=new THREE.TorusGeometry(.34,.025,6,16);
+ for(const x of [-2.72,2.72])for(const z of [-2.22,2.22]){
+  const tree=new THREE.Group();tree.position.set(x,0,z);cypressGroup.add(tree);
+  const foot=new THREE.Mesh(cypressFootGeo,rockLit);foot.position.y=.12;foot.castShadow=true;tree.add(foot);
+  const band=new THREE.Mesh(cypressBandGeo,portalBronzeMat);band.rotation.x=Math.PI/2;band.position.y=.22;tree.add(band);
+  const trunk=new THREE.Mesh(cypressTrunkGeo,warmStone);trunk.position.y=.88;trunk.castShadow=true;tree.add(trunk);
+  for(let tier=0;tier<3;tier++){
+   const crown=new THREE.Mesh(cypressTierGeo,leaves);crown.position.y=1.28+tier*.43;crown.scale.set(1-tier*.17,1,1-tier*.17);crown.castShadow=true;tree.add(crown);
+  }
+  const tip=new THREE.Mesh(new THREE.OctahedronGeometry(.095,0),waystoneGlowMat);tip.position.y=2.68;tree.add(tip);
+ }
+ await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
  shrineGardenCourts.push({group:court,planters,side});
 }
 window.__chaos3dPhase='Weltaufbau: Schreingärten abgeschlossen';
