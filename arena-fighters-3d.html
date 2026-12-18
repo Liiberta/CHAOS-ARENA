@@ -9309,8 +9309,8 @@ window.__chaos3dPhase='Weltabschluss: vier gerahmte taktische Displays mit Statu
    seating tiers. Two instanced draws keep the crowd inexpensive on mobile. */
 window.__chaos3dPhase='Weltabschluss: Tribünen mit Zuschauern beleben';
 const crowdCount=grandstandAngles.length*4;
-const crowdBodyMat=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.82,metalness:.12});
-const crowdHeadMat=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.72,metalness:.08});
+const crowdBodyMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.82,metalness:.12});
+const crowdHeadMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.72,metalness:.08});
 const crowdBodies=new THREE.InstancedMesh(new THREE.SphereGeometry(.22,8,6),crowdBodyMat,crowdCount);
 const crowdHeads=new THREE.InstancedMesh(new THREE.SphereGeometry(.145,8,6),crowdHeadMat,crowdCount);
 const crowdDummy=new THREE.Object3D();
@@ -9335,6 +9335,35 @@ if(crowdHeads.instanceColor)crowdHeads.instanceColor.needsUpdate=true;
 crowdBodies.castShadow=false;crowdBodies.receiveShadow=false;crowdHeads.castShadow=false;crowdHeads.receiveShadow=false;
 arenaGrandstand.add(crowdBodies,crowdHeads);
 window.__chaos3dPhase='Weltabschluss: '+crowdCount+' instanzierte Zuschauer auf vier Tribünenrängen platziert';
+ 
+/* FOUR GATE CANOPIES — each entrance receives a proper roof, outer supports
+   and continuous illuminated edge trim to complete the architectural gateway. */
+window.__chaos3dPhase='Weltabschluss: vier überdachte Zugangstore';
+const gateCanopyMetal=new THREE.MeshStandardMaterial({color:0x263c49,metalness:.88,roughness:.26});
+const gateCanopyGlow=new THREE.MeshStandardMaterial({color:0x8beeff,emissive:0x20bfe8,emissiveIntensity:1.9,metalness:.25,roughness:.18});
+const gateCanopies=new THREE.InstancedMesh(new THREE.BoxGeometry(6.5,.28,2.85),gateCanopyMetal,4);
+const gateCanopySupports=new THREE.InstancedMesh(new THREE.BoxGeometry(.42,5.05,.48),gateCanopyMetal,8);
+const gateCanopyEdgeLong=new THREE.InstancedMesh(new THREE.BoxGeometry(6.18,.065,.075),gateCanopyGlow,8);
+const gateCanopyEdgeSide=new THREE.InstancedMesh(new THREE.BoxGeometry(.075,.065,2.55),gateCanopyGlow,8);
+const gateCanopyDummy=new THREE.Object3D();
+for(let i=0;i<4;i++){
+ const a=i*Math.PI/2,rot=Math.PI/2-a,x=Math.cos(a)*18.45,z=Math.sin(a)*18.45;
+ gateCanopyDummy.position.set(x,5.18,z);gateCanopyDummy.rotation.set(0,rot,0);gateCanopyDummy.scale.set(1,1,1);gateCanopyDummy.updateMatrix();gateCanopies.setMatrixAt(i,gateCanopyDummy.matrix);
+ for(let side=0;side<2;side++){
+  const lateral=side===0?-2.92:2.92,px=x+Math.cos(rot)*lateral+Math.sin(rot)*1.12,pz=z-Math.sin(rot)*lateral+Math.cos(rot)*1.12;
+  gateCanopyDummy.position.set(px,2.62,pz);gateCanopyDummy.rotation.set(0,rot,0);gateCanopyDummy.updateMatrix();gateCanopySupports.setMatrixAt(i*2+side,gateCanopyDummy.matrix);
+  gateCanopyDummy.position.set(x+Math.cos(rot)*lateral,5.34,z-Math.sin(rot)*lateral);
+  gateCanopyDummy.scale.set(1,1,1);gateCanopyDummy.updateMatrix();gateCanopyEdgeSide.setMatrixAt(i*2+side,gateCanopyDummy.matrix);
+ }
+ for(let side=0;side<2;side++){
+  const radialOffset=side===0?-1.34:1.34;
+  gateCanopyDummy.position.set(x+Math.sin(rot)*radialOffset,5.34,z+Math.cos(rot)*radialOffset);
+  gateCanopyDummy.rotation.set(0,rot,0);gateCanopyDummy.scale.set(1,1,1);gateCanopyDummy.updateMatrix();gateCanopyEdgeLong.setMatrixAt(i*2+side,gateCanopyDummy.matrix);
+ }
+}
+arenaFoundation.add(gateCanopies,gateCanopySupports,gateCanopyEdgeLong,gateCanopyEdgeSide);
+window.__chaos3dPhase='Weltabschluss: vier überdachte Tore mit tragenden Stützen und Lichtkanten fertiggestellt';
+
 
 
 
