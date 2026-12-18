@@ -237,20 +237,20 @@ window.__chaos3dPhase='Materialtexturen: Felsmaterial wird konfiguriert';
 darkStone.map=cliffTex;darkStone.bumpMap=cliffTex;darkStone.bumpScale=.22;
 // Shared bronze trim must exist before the arena fascia creates its first rivet.
 const portalEdgeMat=mat(0xc0ad82,.48,.48);
-await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
+await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
 
 // Preserve the original circular combat platform and its clear central fighting space.
 window.__chaos3dPhase='Arena-Basis: Tragende Rundplattform wird erstellt';
 const platform=new THREE.Mesh(new THREE.CylinderGeometry(11,11.5,1.2,96),stone);platform.position.y=-.7;platform.receiveShadow=true;platform.castShadow=true;scene.add(platform);
-await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
+await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
 window.__chaos3dPhase='Arena-Basis: Kampfbelag wird eingesetzt';
 const floor=new THREE.Mesh(new THREE.CylinderGeometry(10.85,10.85,.13,96),stoneLight);floor.position.y=-.04;floor.receiveShadow=true;scene.add(floor);
-await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
+await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
 window.__chaos3dPhase='Arena-Basis: Kreisförmige Bodenlinien werden verlegt';
 for(let r=2.5;r<=10;r+=2.5){const ring=new THREE.Mesh(new THREE.TorusGeometry(r,.035,6,128),mat(0x777b70,.12,.78));ring.rotation.x=Math.PI/2;ring.position.y=.035;scene.add(ring)}
 for(let i=0;i<32;i++){const a=i*Math.PI/16,m=new THREE.Mesh(new THREE.BoxGeometry(.8,.025,.045),mat(0xb8a77d,.25,.58));m.position.set(Math.cos(a)*10.15,.045,Math.sin(a)*10.15);m.rotation.y=-a;scene.add(m)}
 const rim=new THREE.Mesh(new THREE.TorusGeometry(10.55,.105,10,128),mat(0xc5b58c,.28,.48));rim.rotation.x=Math.PI/2;rim.position.y=.035;scene.add(rim);
-await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
+await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
 window.__chaos3dPhase='Arena-Basis: Äußerer Plattformrand wird verziert';
 /* OUTER ARENA FASCIA — carved retaining blocks and bronze plaques dress the vertical platform edge, leaving the fighting surface unobstructed. */
 const arenaFasciaStone=mat(0x747a73,.12,.88),arenaFasciaBronze=mat(0x9b8051,.68,.34);
@@ -273,11 +273,11 @@ for(let i=0;i<24;i++){
   const rivet=new THREE.Mesh(fasciaRivetGeo,portalEdgeMat);rivet.position.set(0,.11,.17);rivet.rotation.z=Math.PI/4;segment.add(rivet);
  }
  arenaFascia.push(segment);
- if(i%4===3) await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
+ if(i%4===3) await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
 }
 /* Arena floor art direction: individually laid radial stone courses and a restrained
    central wayfinder engraving. These are flush inlays, never gameplay obstacles. */
-await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
+await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
 window.__chaos3dPhase='Arena-Basis: Radiale Pflastersteine werden vorbereitet';
 const tileMats=[mat(0xaaa99b,.08,.82),mat(0x92968d,.1,.86),mat(0xb7b09b,.12,.78)];
 function annularTile(r0,r1,a0,a1,y,material){
@@ -291,12 +291,12 @@ window.__chaos3dPhase='Arena-Basis: Zentrale Bronzeintarsien werden erstellt';
 const inlayMat=mat(0x8c8065,.58,.38);
 for(let radius of [1.65,1.9,2.18]){const line=new THREE.Mesh(new THREE.TorusGeometry(radius,.025,6,96),inlayMat);line.rotation.x=Math.PI/2;line.position.y=.064;scene.add(line)}
 for(let i=0;i<12;i++){const a=i*Math.PI/6,mark=new THREE.Mesh(new THREE.BoxGeometry(i%3===0?.52:.25,.025,.055),inlayMat);mark.position.set(Math.cos(a)*2.02,.067,Math.sin(a)*2.02);mark.rotation.y=-a;scene.add(mark)}
-await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
+await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
 window.__chaos3dPhase='Arena-Basis: Zentrales Wegweisersiegel wird modelliert';
 const centerSeal=new THREE.Mesh(new THREE.CircleGeometry(.62,48),mat(0x858879,.14,.72));centerSeal.rotation.x=-Math.PI/2;centerSeal.position.y=.061;scene.add(centerSeal);
 const sealRing=new THREE.Mesh(new THREE.TorusGeometry(.78,.045,8,64),inlayMat);sealRing.rotation.x=Math.PI/2;sealRing.position.y=.07;scene.add(sealRing);
 /* TWELVE ARENA WAYFINDER SIGILS — flush bronze-and-stone emblems mark the outer fighting course without creating collision obstacles. */
-await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
+await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
 window.__chaos3dPhase='Arena-Basis: Zwölf Bodensigillen werden vorbereitet';
 const arenaSigilGlowMat=new THREE.MeshBasicMaterial({color:0xb8e6d6,transparent:true,opacity:.48});
 const arenaSigilMetalMat=mat(0x9b8051,.68,.34);
@@ -1514,7 +1514,7 @@ for(const side of [-1,1]){
  }
  window.__chaos3dPhase='Schreingarten '+(side<0?'links':'rechts')+': Pflanztröge – Geometrien vorbereiten';
  // Shared geometry and instancing keep the detailed planting light on mobile GPUs.
- await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
+ await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
  const planters=[];
  const planterBasinGeo=new THREE.BoxGeometry(1.35,.42,.62);
  const planterSoilGeo=new THREE.BoxGeometry(1.13,.08,.42);
@@ -1598,16 +1598,16 @@ for(const side of [-1,1]){
   const bedLabel='Schreingarten '+(side<0?'links':'rechts')+': Pflanztröge – Beet '+(z<0?'1':'2');
   window.__chaos3dPhase=bedLabel+' – Pflanzgefäß';
   const planter=new THREE.Group();planter.position.set(0,.24,z);court.add(planter);
-  await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
+  await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
   window.__chaos3dPhase=bedLabel+' – Erdschicht: Gefäßgeometrie';
   const basin=new THREE.Mesh(planterBasinGeo,rockLit);
   window.__chaos3dPhase=bedLabel+' – Erdschicht: Gefäß positionieren';
   basin.position.y=.22;
   window.__chaos3dPhase=bedLabel+' – Erdschicht: Gefäß einsetzen';
   planter.add(basin);
-  await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
+  await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
   window.__chaos3dPhase=bedLabel+' – Erdschicht: Instanz-Bodenplatte vorbereiten';
-  await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
+  await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
   window.__chaos3dPhase=bedLabel+' – Instanzpflanzen';
   const stems=new THREE.InstancedMesh(planterStemGeo,leaves,5);
   for(let n=0;n<5;n++){
@@ -1634,7 +1634,7 @@ for(const side of [-1,1]){
    foliage.setMatrixAt(foliageIndex++,planterDummy.matrix);
   }
   foliage.instanceMatrix.needsUpdate=true;foliage.castShadow=true;planter.add(foliage);
-  await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
+  await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
   window.__chaos3dPhase=bedLabel+' – Blütenblätter';
   const petals=new THREE.InstancedMesh(planterPetalGeo,warmStone,25);
   const flowerCores=new THREE.InstancedMesh(planterFlowerCoreGeo,waystoneGlowMat,5);
@@ -1654,7 +1654,7 @@ for(const side of [-1,1]){
   }
   petals.instanceMatrix.needsUpdate=true;petals.castShadow=true;planter.add(petals);
   flowerCores.instanceMatrix.needsUpdate=true;planter.add(flowerCores);
-  await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
+  await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
  }
  window.__chaos3dPhase='Schreingarten '+(side<0?'links':'rechts')+': Verbindungsstufen';
  // A short stepped connector turns the garden into a usable continuation of the covered cloister.
@@ -1681,7 +1681,7 @@ for(const side of [-1,1]){
   }
   const tip=new THREE.Mesh(new THREE.OctahedronGeometry(.095,0),waystoneGlowMat);tip.position.y=2.68;tree.add(tip);
  }
- await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
+ await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
  shrineGardenCourts.push({group:court,planters,side});
 }
 window.__chaos3dPhase='Weltaufbau: Schreingärten abgeschlossen';
