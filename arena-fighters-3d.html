@@ -2995,6 +2995,47 @@ for(let i=0;i<34;i++){
   for(let tier=0;tier<3;tier++){const crown=new THREE.Mesh(new THREE.ConeGeometry(.58-tier*.1,.95,7),southRidgePineMats[(i+tier)%southRidgePineMats.length]);crown.position.y=1.05+tier*.55;crown.castShadow=true;pine.add(crown)}
  }
 }
+
+/* SOUTHERN PILGRIM GATE — a substantial stone threshold gives the southern
+   ridge circuit a clear entrance, sheltered pause and readable trail marker. */
+window.__chaos3dPhase='Weltaufbau: Südliches Pilgertor';
+const spGatePoint=southRidgeCurve.getPointAt(.19),spGateTangent=southRidgeCurve.getTangentAt(.19);
+const spGate=new THREE.Group();
+spGate.position.set(spGatePoint.x,outerValleyHeight(spGatePoint.x,spGatePoint.z)+.16,spGatePoint.z);
+spGate.rotation.y=Math.atan2(spGateTangent.x,spGateTangent.z);scene.add(spGate);
+const spGateStone=mat(0x77796f,.12,.92),spGateCap=mat(0xb7ad98,.14,.82),spGateShadow=mat(0x414c48,.05,.98),spGateBronze=mat(0x92774f,.58,.48);
+const spGateGlow=new THREE.MeshStandardMaterial({color:0xd9e8d0,emissive:0x9cbd91,emissiveIntensity:.85,roughness:.3});
+const spGateBox=(w,h,d,x,y,z,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;spGate.add(o);return o};
+for(const side of [-1,1]){
+ spGateBox(1.05,.48,1.15,side*2.35,.24,0,spGateShadow);
+ spGateBox(.82,2.7,.86,side*2.35,1.78,0,spGateStone);
+ spGateBox(1.12,.24,1.12,side*2.35,3.18,0,spGateCap);
+ spGateBox(.18,1.2,.96,side*2.35,1.86,.47,spGateCap);
+ const inset=spGateBox(.34,.62,.08,side*2.35,2.12,.49,spGateShadow);
+ const rune=new THREE.Mesh(new THREE.OctahedronGeometry(.16,1),spGateGlow);rune.position.set(side*2.35,2.2,.58);spGate.add(rune);
+ const lantern=new THREE.Group();lantern.position.set(side*2.35,2.75,.72);spGate.add(lantern);
+ const bracket=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.48),spGateBronze);bracket.position.y=.12;lantern.add(bracket);
+ const lamp=new THREE.Mesh(new THREE.IcosahedronGeometry(.18,1),spGateGlow);lamp.position.set(0,-.12,.22);lantern.add(lamp);
+}
+spGateBox(5.35,.82,1.02,0,3.32,0,spGateStone);
+spGateBox(5.55,.2,1.18,0,3.84,0,spGateCap);
+spGateBox(1.15,.42,.18,0,3.3,.57,spGateBronze);
+const gateCrest=new THREE.Mesh(new THREE.OctahedronGeometry(.38,1),spGateGlow);gateCrest.position.set(0,4.12,.12);spGate.add(gateCrest);
+for(let step=0;step<4;step++){
+ const z=1.05+step*.72;
+ const stair=spGateBox(4.15,.16,.78,0,-.02-step*.025,z,step%2?spGateCap:spGateStone);
+ stair.rotation.x=-.025;
+}
+const spGateBench=new THREE.Group();spGateBench.position.set(-4.2,outerValleyHeight(spGatePoint.x-4.2,spGatePoint.z)+.16-spGate.position.y,1.25);spGate.add(spGateBench);
+const spBenchSeat=new THREE.Mesh(new THREE.BoxGeometry(1.85,.16,.48),southRidgeWood);spBenchSeat.position.y=.58;spGateBench.add(spBenchSeat);
+for(const x of [-.68,.68]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.14,.55,.16),southRidgeWood);leg.position.set(x,.28,0);spGateBench.add(leg)}
+const spGateMarker=new THREE.Group();spGateMarker.position.set(4.1,outerValleyHeight(spGatePoint.x+4.1,spGatePoint.z)+.16-spGate.position.y,1.15);spGate.add(spGateMarker);
+const spMarkerFoot=new THREE.Mesh(new THREE.CylinderGeometry(.48,.62,.34,8),spGateShadow);spMarkerFoot.position.y=.17;spGateMarker.add(spMarkerFoot);
+const spMarkerPost=new THREE.Mesh(new THREE.BoxGeometry(.62,1.48,.24),spGateStone);spMarkerPost.position.y=1.02;spGateMarker.add(spMarkerPost);
+const spMarkerFace=new THREE.Mesh(new THREE.BoxGeometry(.68,.62,.08),spGateBronze);spMarkerFace.position.set(0,1.14,.16);spGateMarker.add(spMarkerFace);
+const spMarkerRune=new THREE.Mesh(new THREE.OctahedronGeometry(.19,1),spGateGlow);spMarkerRune.position.set(0,1.18,.24);spGateMarker.add(spMarkerRune);
+await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
+
 window.__chaos3dPhase='Weltaufbau: Südlicher Höhenweg abgeschlossen';
 await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
 
