@@ -3076,7 +3076,7 @@ for(const side of [-1,1]){
 const spFordFlowPoints=[];
 for(let i=0;i<=12;i++){
  const x=-8+i*16/12,z=Math.sin(i*.48)*.35;
- spFordFlowPoints.push(new THREE.Vector3(x,outerValleyHeight(spFordPoint.x+Math.cos(spFord.rotation.y)*x,spFordPoint.z-Math.sin(spFord.rotation.y)*x)-.12,z));
+ spFordFlowPoints.push(new THREE.Vector3(x,outerValleyHeight(spFordPoint.x+Math.cos(spFord.rotation.y)*x,spFordPoint.z-Math.sin(spFord.rotation.y)*x)-spFord.position.y-.12,z));
 }
 const spFordFlow=new THREE.CatmullRomCurve3(spFordFlowPoints);
 const spFordWaterMesh=new THREE.Mesh(new THREE.TubeGeometry(spFordFlow,48,.24,8,false),spFordWater);
