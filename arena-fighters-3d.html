@@ -2970,6 +2970,7 @@ for(let routeIndex=0;routeIndex<linkTrailRoutes.length;routeIndex++){
   cairn.position.set(p.x,outerValleyHeight(p.x,p.z)+.2,p.z);cairn.rotation.y=Math.atan2(t.x,t.z);scene.add(cairn);
   for(let layer=0;layer<3;layer++){const stone=new THREE.Mesh(new THREE.CylinderGeometry(.28-layer*.055,.38-layer*.05,.25,7),layer===2?linkTrailPaleMat:linkTrailEdgeMat);stone.position.y=.12+layer*.23;stone.rotation.y=layer*.7;cairn.add(stone)}
   const plate=new THREE.Mesh(new THREE.BoxGeometry(.38,.22,.07),portalBronzeMat);plate.position.set(0,.65,.29);cairn.add(plate);
+const farPassGlowMat=new THREE.MeshBasicMaterial({color:0xb8e6d9});
   const rune=new THREE.Mesh(new THREE.OctahedronGeometry(.095,0),farPassGlowMat);rune.position.set(0,.67,.34);cairn.add(rune);
  }
 }
@@ -4832,7 +4833,7 @@ farCirqueRocks.castShadow=false;farCirqueFaces.castShadow=false;farCirqueSnow.ca
 scene.add(farCirqueRocks,farCirqueFaces,farCirqueSnow);
 // Four distant pass beacons give the enclosing mountain wall scale and orientation.
 const farPassBeaconMat=new THREE.MeshStandardMaterial({color:0x9b8967,roughness:.72,metalness:.22});
-const farPassGlowMat=new THREE.MeshBasicMaterial({color:0xb8e6d9});
+
 for(let i=0;i<4;i++){
  const a=i*Math.PI/2+Math.PI/4,r=69,x=Math.cos(a)*r,z=Math.sin(a)*r;
  const beacon=new THREE.Group();beacon.position.set(x,outerValleyHeight(Math.cos(a)*59,Math.sin(a)*59)+2,z);beacon.rotation.y=-a;scene.add(beacon);
