@@ -1844,6 +1844,29 @@ for(const side of [-1,1]){
     mountainLookouts.push({deck,marker,phase:side+n*1.7});
   }
 }
+// ANCIENT PASS GATES — monumental paired gateways crown both switchback routes.
+const alpinePassGates=[];
+for(const side of [-1,1]){
+  const road=mountainRoads.find(r=>r.side===side),p=road.route.getPoint(.91),tan=road.route.getTangent(.91);
+  const gate=new THREE.Group();gate.position.copy(p);gate.position.y+=.12;gate.rotation.y=Math.atan2(tan.x,tan.z);scene.add(gate);
+  const span=3.45;
+  for(const x of [-span/2,span/2]){
+    const plinth=new THREE.Mesh(new THREE.BoxGeometry(1.05,.48,1.05),rockMat);plinth.position.set(x,.24,0);plinth.castShadow=true;plinth.receiveShadow=true;gate.add(plinth);
+    const shaft=new THREE.Mesh(new THREE.BoxGeometry(.72,3.55,.72),carved);shaft.position.set(x,2.18,0);shaft.castShadow=true;shaft.receiveShadow=true;gate.add(shaft);
+    const inset=new THREE.Mesh(new THREE.BoxGeometry(.42,2.45,.055),cliffShadowMat);inset.position.set(x,2.18,.39);gate.add(inset);
+    for(const y of [.82,3.48]){const band=new THREE.Mesh(new THREE.BoxGeometry(.96,.18,.94),portalBronzeMat);band.position.set(x,y,0);gate.add(band)}
+    const capital=new THREE.Mesh(new THREE.BoxGeometry(1.12,.34,1.08),warmStone);capital.position.set(x,4.02,0);capital.castShadow=true;gate.add(capital);
+    const lamp=new THREE.Group();lamp.position.set(x,4.35,.04);gate.add(lamp);
+    const cup=new THREE.Mesh(new THREE.CylinderGeometry(.19,.28,.3,8),bronze);cup.position.y=.12;lamp.add(cup);
+    const flame=new THREE.Mesh(new THREE.IcosahedronGeometry(.16,1),lanternGlowMat);flame.position.y=.43;lamp.add(flame);
+    alpinePassGates.push({flame,phase:side+x});
+  }
+  const lintel=new THREE.Mesh(new THREE.BoxGeometry(4.5,.62,.94),warmStone);lintel.position.y=4.36;lintel.castShadow=true;lintel.receiveShadow=true;gate.add(lintel);
+  const crown=new THREE.Mesh(new THREE.BoxGeometry(3.35,.22,.72),portalBronzeMat);crown.position.set(0,4.8,0);gate.add(crown);
+  const crest=new THREE.Mesh(new THREE.OctahedronGeometry(.62,1),waystoneGlowMat);crest.position.set(0,5.48,.08);gate.add(crest);
+  const seal=new THREE.Mesh(new THREE.TorusGeometry(.78,.09,9,40),bronze);seal.position.set(0,4.42,.51);gate.add(seal);
+  for(let i=0;i<5;i++){const rune=new THREE.Mesh(new THREE.OctahedronGeometry(.105,0),waystoneGlowMat);rune.position.set(-1.1+i*.55,4.4,.53);gate.add(rune)}
+}
 // Small side chapels with layered roofs, open shadowed doors and carved lintels.
 for(let side of [-1,1]){
   const chapel=new THREE.Group();chapel.position.set(side*21,.1,-17);chapel.rotation.y=side*.18;scene.add(chapel);
