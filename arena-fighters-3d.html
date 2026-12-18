@@ -2697,6 +2697,46 @@ for(let side of [-1,1]){
  for(let post=0;post<5;post++){const pier=new THREE.Mesh(new THREE.BoxGeometry(.46,.92,.46),passStoneMat);pier.position.set(side*2.08,.48,-3.15+post*1.575);pier.castShadow=true;outerPassBridge.add(pier)}
 }
 window.__chaos3dPhase='Weltaufbau: Talpass abgeschlossen';
+
+/* OUTER VALLEY CASCADES — three tributary waterfalls cut through the new basin slopes,
+   joining the lower streams in natural rock pools with broken banks and spray foam. */
+window.__chaos3dPhase='Weltaufbau: Äußere Wasserfälle – Kaskaden';
+const outerCascadeWaterMat=new THREE.MeshPhysicalMaterial({color:0x9bc2bd,roughness:.13,metalness:.06,transparent:true,opacity:.76,clearcoat:1,clearcoatRoughness:.08,side:THREE.DoubleSide});
+const outerCascadeFoamMat=new THREE.MeshBasicMaterial({color:0xe4eee4,transparent:true,opacity:.66});
+const outerCascadeRockMat=mat(0x59645f,.04,.97),outerCascadePoolMat=new THREE.MeshPhysicalMaterial({color:0x527f80,roughness:.18,metalness:.08,transparent:true,opacity:.84,clearcoat:1});
+const outerCascadeSets=[
+ [[-43,-30],[-40,-25],[-37,-20],[-34,-15],[-31,-11]],
+ [[43,-36],[39,-31],[35,-26],[31,-21],[27,-17]],
+ [[-39,39],[-34,34],[-29,29],[-24,24],[-20,19]]
+];
+for(let ci=0;ci<outerCascadeSets.length;ci++){
+ window.__chaos3dPhase='Weltaufbau: Äußere Wasserfälle – Kaskade '+(ci+1)+' von 3';
+ const pts=outerCascadeSets[ci].map(([x,z],k)=>new THREE.Vector3(x,outerValleyHeight(x,z)+.16-(k===2?.18:0),z));
+ const cascadeCurve=new THREE.CatmullRomCurve3(pts);
+ const cascadeBed=new THREE.Mesh(new THREE.TubeGeometry(cascadeCurve,54,.43,8,false),outerCascadeRockMat);
+ cascadeBed.receiveShadow=true;scene.add(cascadeBed);
+ const cascadeSheet=new THREE.Mesh(new THREE.TubeGeometry(cascadeCurve,54,.24,10,false),outerCascadeWaterMat);
+ cascadeSheet.castShadow=false;scene.add(cascadeSheet);
+ const end=cascadeCurve.getPointAt(1),pool=new THREE.Mesh(new THREE.CylinderGeometry(1.9,2.2,.12,32),outerCascadePoolMat);
+ pool.position.set(end.x,outerValleyHeight(end.x,end.z)+.06,end.z);pool.scale.set(1.35,1,1);pool.receiveShadow=true;scene.add(pool);
+ // Pale broken foam arcs around the receiving pool.
+ for(let f=0;f<12;f++){
+  const a=f/12*Math.PI*2,foam=new THREE.Mesh(new THREE.SphereGeometry(.11+(f%3)*.035,8,6),outerCascadeFoamMat);
+  foam.position.set(end.x+Math.cos(a)*(1.55+(f%2)*.22),pool.position.y+.1,end.z+Math.sin(a)*(1.12+(f%3)*.12));
+  foam.scale.set(1.7,.42,1);scene.add(foam);
+ }
+ // Angular boulders and mossy banks hold the watercourse in the slope.
+ for(let bank=0;bank<10;bank++){
+  const p=cascadeCurve.getPointAt((bank+.5)/10),t=cascadeCurve.getTangentAt((bank+.5)/10),side=bank%2?1:-1;
+  const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.42+(bank%4)*.14,1),bank%3?outerCascadeRockMat:rockLit);
+  rock.position.set(p.x+t.z*side*.68,p.y-.18,p.z-t.x*side*.68);
+  rock.scale.set(1.45,.78,1.12);rock.rotation.set(.13*bank,bank*.81,.1*side);rock.castShadow=true;rock.receiveShadow=true;scene.add(rock);
+ }
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+window.__chaos3dPhase='Weltaufbau: Äußere Wasserfälle abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
+
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
 window.__chaos3dPhase='Weltaufbau: Großes Tal abgeschlossen';
