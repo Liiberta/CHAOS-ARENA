@@ -2933,6 +2933,47 @@ for(let sector=0;sector<4;sector++){
  await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
 }
 
+
+/* CONNECTED VALLEY TRAILS — stone routes tie the western forest, northern slopes
+   and eastern overlooks into the existing pilgrim road and pass. */
+window.__chaos3dPhase='Weltaufbau: Verbindungswege durch das Hochtal';
+const linkTrailBedMat=mat(0x424b45,.04,.98),linkTrailStoneMat=mat(0x9a9583,.08,.92);
+const linkTrailPaleMat=mat(0xbab39e,.12,.86),linkTrailEdgeMat=mat(0x566158,.04,.98);
+const linkTrailStoneGeo=new THREE.BoxGeometry(1,1,1),linkTrailDummy=new THREE.Object3D();
+const linkTrailRoutes=[
+ [[-48,-18],[-42,-26],[-33,-31],[-23,-32],[-14,-28],[-7,-21],[2,-16],[12,-15],[22,-18],[33,-23],[44,-25]],
+ [[-48,24],[-40,18],[-31,12],[-22,7],[-12,3],[-2,4],[8,10],[17,18],[26,25],[36,29],[46,27]]
+];
+for(let routeIndex=0;routeIndex<linkTrailRoutes.length;routeIndex++){
+ const points=linkTrailRoutes[routeIndex].map(([x,z])=>new THREE.Vector3(x,outerValleyHeight(x,z)+.13,z));
+ const curve=new THREE.CatmullRomCurve3(points,false,'centripetal');
+ const bed=new THREE.Mesh(new THREE.TubeGeometry(curve,150,.29,7,false),linkTrailBedMat);bed.receiveShadow=true;scene.add(bed);
+ const stoneCount=62,stones=new THREE.InstancedMesh(linkTrailStoneGeo,linkTrailStoneMat,stoneCount);
+ const paleStones=new THREE.InstancedMesh(linkTrailStoneGeo,linkTrailPaleMat,Math.floor(stoneCount/6));
+ for(let i=0;i<stoneCount;i++){
+  const u=(i+.5)/stoneCount,p=curve.getPointAt(u),t=curve.getTangentAt(u);
+  linkTrailDummy.position.set(p.x,outerValleyHeight(p.x,p.z)+.23,p.z);
+  linkTrailDummy.scale.set(.72+(i%4)*.12,.12,.78+(i%5)*.11);
+  linkTrailDummy.rotation.set(.012*Math.sin(i*1.7),Math.atan2(t.x,t.z)+.035*Math.sin(i*2.1),.018*Math.cos(i));
+  linkTrailDummy.updateMatrix();
+  if(i%6===0)paleStones.setMatrixAt(Math.floor(i/6),linkTrailDummy.matrix);
+  else stones.setMatrixAt(i-Math.ceil(i/6),linkTrailDummy.matrix);
+ }
+ stones.castShadow=true;stones.receiveShadow=true;paleStones.castShadow=true;paleStones.receiveShadow=true;scene.add(stones,paleStones);
+ for(const side of [-1,1]){
+  const curbPoints=[];
+  for(let j=0;j<=70;j++){const p=curve.getPointAt(j/70),t=curve.getTangentAt(j/70),x=p.x+side*t.z*.78,z=p.z-side*t.x*.78;curbPoints.push(new THREE.Vector3(x,outerValleyHeight(x,z)+.2,z))}
+  const curb=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curbPoints),100,.075,5,false),linkTrailEdgeMat);curb.receiveShadow=true;scene.add(curb);
+ }
+ for(let k=0;k<5;k++){
+  const p=curve.getPointAt(.1+k*.2),t=curve.getTangentAt(.1+k*.2),cairn=new THREE.Group();
+  cairn.position.set(p.x,outerValleyHeight(p.x,p.z)+.2,p.z);cairn.rotation.y=Math.atan2(t.x,t.z);scene.add(cairn);
+  for(let layer=0;layer<3;layer++){const stone=new THREE.Mesh(new THREE.CylinderGeometry(.28-layer*.055,.38-layer*.05,.25,7),layer===2?linkTrailPaleMat:linkTrailEdgeMat);stone.position.y=.12+layer*.23;stone.rotation.y=layer*.7;cairn.add(stone)}
+  const plate=new THREE.Mesh(new THREE.BoxGeometry(.38,.22,.07),portalBronzeMat);plate.position.set(0,.65,.29);cairn.add(plate);
+  const rune=new THREE.Mesh(new THREE.OctahedronGeometry(.095,0),farPassGlowMat);rune.position.set(0,.67,.34);cairn.add(rune);
+ }
+}
+
 /* OLD STONE CROSSINGS — three traversable-looking masonry bridges link the forest paths
    across the existing alpine streams. Each bridge follows its stream's local direction,
    with a shallow raised crown, segmented parapets, worn approach flags and warm lanterns. */
