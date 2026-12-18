@@ -3600,6 +3600,62 @@ forelandGrass.count=forelandGrassCount;forelandGrassLight.count=forelandLightCou
 forelandRocks.castShadow=true;forelandRocks.receiveShadow=true;
 scene.add(forelandRockShadows);scene.add(forelandRocks);scene.add(forelandGrass);scene.add(forelandGrassLight);
 window.__chaos3dPhase='Weltaufbau: Vorland – Geländerücken abgeschlossen';
+
+/* BRAIDED FOOTHILL RUNOFF — narrow water threads descend the new meadow
+   knolls and fan aprons, joining the waterfall outwash into one landscape. */
+window.__chaos3dPhase='Weltaufbau: Vorland – verzweigte Schmelzwasserläufe';
+const braidBedMat=mat(0x46534e,.015,.98);
+const braidWaterMat=new THREE.MeshPhysicalMaterial({color:0x8bb8b2,roughness:.13,metalness:.035,transparent:true,opacity:.76,clearcoat:1,clearcoatRoughness:.08,side:THREE.DoubleSide});
+addChaosWaterShimmer(braidWaterMat);
+const braidBankMat=mat(0x686f63,.02,.99),braidDarkMat=mat(0x414b45,.01,1);
+const braidStoneGeo=new THREE.DodecahedronGeometry(1,0);
+const braidStones=new THREE.InstancedMesh(braidStoneGeo,braidBankMat,144);
+const braidShadows=new THREE.InstancedMesh(braidStoneGeo,braidDarkMat,144);
+const braidDummy=new THREE.Object3D();let braidStoneCount=0;
+const braidRoutes=[
+ [[-31,-11],[-29,-8],[-27,-5],[-25,-2],[-23,1],[-21,4]],
+ [[27,-17],[24,-15],[22,-12],[20,-9],[18,-6],[16,-3]],
+ [[-20,19],[-18,16],[-16,13],[-14,10],[-12,7],[-10,4]]
+];
+for(let ri=0;ri<braidRoutes.length;ri++){
+ const curve=new THREE.CatmullRomCurve3(braidRoutes[ri].map(([x,z],i)=>new THREE.Vector3(x,outerValleyHeight(x,z)+.12,z)));
+ const bed=new THREE.Mesh(new THREE.TubeGeometry(curve,64,.43,8,false),braidBedMat);
+ bed.castShadow=true;bed.receiveShadow=true;scene.add(bed);
+ const water=new THREE.Mesh(new THREE.TubeGeometry(curve,64,.255,10,false),braidWaterMat);
+ water.position.y=.12;scene.add(water);
+ // Smaller side channels create a braided, shallow delta rather than three isolated pipes.
+ for(let branch=0;branch<2;branch++){
+  const side=branch===0?-1:1,pts=[];
+  for(let k=0;k<=12;k++){
+   const t=k/12,p=curve.getPointAt(.18+t*.72),tan=curve.getTangentAt(.18+t*.72);
+   const spread=Math.sin(t*Math.PI)*(.5+ri*.06)*side;
+   const x=p.x+tan.z*spread,z=p.z-tan.x*spread;
+   pts.push(new THREE.Vector3(x,outerValleyHeight(x,z)+.16,z));
+  }
+  const sideCurve=new THREE.CatmullRomCurve3(pts);
+  const sideBed=new THREE.Mesh(new THREE.TubeGeometry(sideCurve,28,.16,6,false),braidBedMat);scene.add(sideBed);
+  const sideWater=new THREE.Mesh(new THREE.TubeGeometry(sideCurve,28,.095,7,false),braidWaterMat);sideWater.position.y=.11;scene.add(sideWater);
+ }
+ for(let j=0;j<24;j++){
+  const p=curve.getPointAt(.07+(j/24)*.86),tan=curve.getTangentAt(.07+(j/24)*.86),side=j%2?1:-1;
+  const x=p.x+tan.z*side*(.48+(j%4)*.13),z=p.z-tan.x*side*(.48+(j%4)*.13),y=outerValleyHeight(x,z);
+  const sc=.13+(j%5)*.045;
+  braidDummy.position.set(x,y+.12,z);braidDummy.rotation.set(.1*j,j*.73,.12*j);braidDummy.scale.set(sc*1.5,sc*.7,sc);braidDummy.updateMatrix();braidStones.setMatrixAt(braidStoneCount,braidDummy.matrix);
+  braidDummy.position.y=y+.015;braidDummy.scale.set(sc*1.8,.07,sc*1.3);braidDummy.updateMatrix();braidShadows.setMatrixAt(braidStoneCount++,braidDummy.matrix);
+ }
+ const end=curve.getPointAt(1),pool=new THREE.Mesh(new THREE.CircleGeometry(1.05,32),braidWaterMat);
+ pool.rotation.x=-Math.PI/2;pool.position.set(end.x,outerValleyHeight(end.x,end.z)+.18,end.z);pool.scale.set(1.45,.72,1);scene.add(pool);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(1.13,.075,7,36),braidBankMat);
+ rim.rotation.x=Math.PI/2;rim.position.set(end.x,pool.position.y-.035,end.z);rim.scale.set(1.38,.72,1);scene.add(rim);
+ window.__chaos3dPhase='Weltaufbau: Vorland – Schmelzwasserlauf '+(ri+1)+' von 3';
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+braidStones.count=braidStoneCount;braidShadows.count=braidStoneCount;
+braidStones.castShadow=true;braidStones.receiveShadow=true;
+scene.add(braidShadows);scene.add(braidStones);
+window.__chaos3dPhase='Weltaufbau: Vorland – verzweigte Schmelzwasserläufe abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
+
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
 await new Promise(resolve=>requestAnimationFrame(resolve));
