@@ -1023,6 +1023,34 @@ for(const side of [-1,1]){
  planterSoilLayers.instanceMatrix.needsUpdate=true;
  planterSoilLayers.receiveShadow=true;
  court.add(planterSoilLayers);
+ // Carved coping stones finish the planter rims; bronze corner studs tie them into the shrine metalwork.
+ const planterLongRimGeo=new THREE.BoxGeometry(1.43,.075,.09);
+ const planterEndRimGeo=new THREE.BoxGeometry(.09,.075,.62);
+ const planterRimRails=new THREE.InstancedMesh(planterLongRimGeo,stoneLight,4);
+ const planterEndRails=new THREE.InstancedMesh(planterEndRimGeo,stoneLight,4);
+ const planterRimStudGeo=new THREE.SphereGeometry(.045,8,6);
+ const planterRimStuds=new THREE.InstancedMesh(planterRimStudGeo,portalBronzeMat,8);
+ let rimLongIndex=0,rimEndIndex=0,rimStudIndex=0;
+ for(const z of [-1.22,1.22]){
+  for(const dz of [-.265,.265]){
+   soilLayerDummy.position.set(0,.70,z+dz);soilLayerDummy.updateMatrix();
+   planterRimRails.setMatrixAt(rimLongIndex++,soilLayerDummy.matrix);
+  }
+  for(const x of [-.67,.67]){
+   soilLayerDummy.position.set(x,.70,z);soilLayerDummy.updateMatrix();
+   planterEndRails.setMatrixAt(rimEndIndex++,soilLayerDummy.matrix);
+  }
+  for(const x of [-.65,.65])for(const dz of [-.265,.265]){
+   soilLayerDummy.position.set(x,.755,z+dz);soilLayerDummy.updateMatrix();
+   planterRimStuds.setMatrixAt(rimStudIndex++,soilLayerDummy.matrix);
+  }
+ }
+ planterRimRails.instanceMatrix.needsUpdate=true;
+ planterEndRails.instanceMatrix.needsUpdate=true;
+ planterRimStuds.instanceMatrix.needsUpdate=true;
+ planterRimRails.castShadow=true;planterRimRails.receiveShadow=true;
+ planterEndRails.castShadow=true;planterEndRails.receiveShadow=true;
+ court.add(planterRimRails,planterEndRails,planterRimStuds);
  const planterStemGeo=new THREE.ConeGeometry(.12,.66,6);
  const planterBlossomGeo=new THREE.SphereGeometry(.12,8,7);
  const planterPetalGeo=new THREE.SphereGeometry(.075,8,6);
