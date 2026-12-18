@@ -97,7 +97,7 @@ input:focus{border-color:#d6bd8b!important;box-shadow:0 0 0 2px #d6bd8b33}
 </script>
 <script type="module">
 window.__chaos3dModuleStarted=true;
-window.__chaos3dBuild='safari-first-frame-watchdog-18dec26-e';
+window.__chaos3dBuild='arena-boundary-and-high-density-render-19dec26-a';
 window.__chaos3dPhase='Three.js wird von unpkg geladen';
 let THREE;
 const timedImport=(url,label)=>Promise.race([
@@ -136,7 +136,7 @@ window.__chaos3dPhase='Kamera erstellt; WebGL-Renderer wird gestartet';
 let renderer;
 try{renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:'high-performance',precision:isMobile?'mediump':'highp'});}catch(rendererError){const message='WebGL-Renderer konnte nicht erstellt werden: '+(rendererError&&rendererError.message||rendererError);window.__chaos3dPhase=message;const info=document.getElementById('netInfo');if(info){info.textContent='3D-Startfehler: '+message;info.style.color='#ffb6a8';}throw rendererError;}
 window.__chaos3dPhase='WebGL-Renderer erstellt; Grafikfläche wird eingerichtet';
-const graphicsBasePixelRatio=Math.min(window.devicePixelRatio||1,isMobile?1.25:2.5);
+const graphicsBasePixelRatio=Math.min(window.devicePixelRatio||1,isMobile?2:2.5);
 let graphicsScale=1,graphicsFrameTotal=0,graphicsFrameCount=0,graphicsWindowStart=performance.now(),graphicsLastChange=graphicsWindowStart,graphicsAverageMs=0;
 function applyGraphicsScale(){
  const ratio=Math.max(.72,Math.min(1,graphicsScale))*graphicsBasePixelRatio;
@@ -8449,8 +8449,16 @@ function updateF(f,dt,move,bot=false){const u=f.userData;if(!u.alive)return;u.co
 }
 if(move&&move.lengthSq()>0){u.face.copy(move).normalize();if(!online||f!==player)f.position.addScaledVector(move,classes[u.kind].speed*dt)}
 f.position.addScaledVector(u.vel,dt);u.vel.multiplyScalar(Math.pow(.08,dt));u.vel.y-=20*dt;f.position.y+=u.vel.y*dt;if(f.position.y<0){f.position.y=0;u.vel.y=0}
-if(Math.hypot(f.position.x,f.position.z)>10.9){u.hp-=dt*45;if(u.hp<=0){u.alive=false;f.visible=false;if(f===player){running=false;document.querySelector('#intro').style.display='grid';document.querySelector('#card p').textContent='Du bist aus der Arena gefallen. Siege: '+wins+'. Starte einen neuen Kampf.'}}}
-f.position.x=THREE.MathUtils.clamp(f.position.x,-11.8,11.8);f.position.z=THREE.MathUtils.clamp(f.position.z,-11.8,11.8);
+const arenaDistance=Math.hypot(f.position.x,f.position.z);
+// Keep every fighter on the circular combat platform. The old square clamp allowed
+// corner positions outside the disc, where the fall timer ended the local match.
+if(arenaDistance>10.35){
+ const nx=f.position.x/arenaDistance,nz=f.position.z/arenaDistance;
+ f.position.x=nx*10.35;f.position.z=nz*10.35;
+ const outward=u.vel.x*nx+u.vel.z*nz;
+ if(outward>0){u.vel.x-=nx*outward;u.vel.z-=nz*outward;}
+}
+f.position.x=THREE.MathUtils.clamp(f.position.x,-10.35,10.35);f.position.z=THREE.MathUtils.clamp(f.position.z,-10.35,10.35);
 const walking=move&&move.lengthSq()>.01;poseFighter(f,dt,walking);f.rotation.y=Math.atan2(u.face.x,u.face.z);u.shadow.scale.setScalar(1+f.position.y*.08)}
 function start(){if(running)return;online=false;running=true;document.querySelector('#intro').style.display='none';player=fighter(chosen);bots=['brawler','scout','guardian'].map((k,i)=>fighter(k,true,i));energy=100;round++}
 document.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{chosen=b.dataset.class;document.querySelectorAll('.pick').forEach(x=>x.classList.toggle('active',x===b))});window.__chaos3dPhase='Kampfsystem bereit; Animation wird vorbereitet';
