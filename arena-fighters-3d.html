@@ -5475,6 +5475,85 @@ await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;
 window.__chaos3dPhase='Weltaufbau: Aschenwacht-Südbastion abgeschlossen';
 
 
+/* ASHENWATCH WESTERN QUARRY COURT — a connected secondary arena beyond the
+   bastion. A broad paved yard, raised firing gallery, cistern, broken walls
+   and a stone approach create a distinct flank district. */
+window.__chaos3dPhase='Weltaufbau: Aschenwacht-Westbruchhof';
+const aqX=-26.3,aqZ=42.3,aqY=outerValleyHeight(aqX,aqZ)+.72;
+const aqCourt=new THREE.Group();aqCourt.position.set(aqX,aqY,aqZ);scene.add(aqCourt);
+const aqStone=mat(0x747c75,.12,.94),aqPale=mat(0xb4ad98,.14,.86),aqDark=mat(0x414d49,.08,.98),aqBronze=mat(0x927c58,.56,.48),aqWater=new THREE.MeshPhysicalMaterial({color:0x719b9a,roughness:.18,metalness:.06,transparent:true,opacity:.76,clearcoat:.85});
+const aqBox=(w,h,d,x,y,z,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;aqCourt.add(o);return o};
+aqBox(11.8,.5,9.2,0,0,0,aqDark);
+// Instanced paving keeps the broad floor to a small number of draw calls.
+const aqTileGeo=new THREE.BoxGeometry(.94,.105,.87),aqTiles=new THREE.InstancedMesh(aqTileGeo,aqStone,99),aqDummy=new THREE.Object3D();let aqN=0;
+for(let row=0;row<9;row++)for(let col=0;col<11;col++){
+ const x=-5.0+col*.99+(row%2)*.035,z=-3.85+row*.96;
+ aqDummy.position.set(x,.3,z);aqDummy.rotation.set(0,((row*5+col*3)%9-4)*.013,0);aqDummy.scale.set(1,1,1);aqDummy.updateMatrix();aqTiles.setMatrixAt(aqN,aqDummy.matrix);
+ if((row*7+col*11)%23===0)aqTiles.setColorAt(aqN,new THREE.Color(0xb4ad98));
+ aqN++;
+}
+aqTiles.count=aqN;aqTiles.castShadow=true;aqTiles.receiveShadow=true;aqCourt.add(aqTiles);
+// A raised northern gallery overlooks the main court.
+aqBox(4.5,.48,2.85,-3.35,.53,-2.95,aqDark);
+const aqGallery=new THREE.InstancedMesh(new THREE.BoxGeometry(.98,.11,.86),aqPale,12);let aqG=0;
+for(let r=0;r<3;r++)for(let c=0;c<4;c++){
+ aqDummy.position.set(-5.0+c*1.04,.84,-3.85+r*.9);aqDummy.rotation.set(0,(c%2?.02:-.015),0);aqDummy.scale.set(1,1,1);aqDummy.updateMatrix();aqGallery.setMatrixAt(aqG++,aqDummy.matrix);
+}
+aqGallery.castShadow=true;aqGallery.receiveShadow=true;aqCourt.add(aqGallery);
+for(let k=0;k<4;k++)aqBox(1.05,.17,.68,-3.35,.36+k*.11,-1.05+k*.62,aqPale);
+// Broken ramparts deliberately preserve three broad routes through the yard.
+for(const [x,z,w,d] of [[-4.65,-4.25,2.2,.42],[0,-4.25,1.8,.42],[4.65,-4.25,2.2,.42],[-5.65,-2.5,.42,1.55],[-5.65,2.45,.42,1.6],[5.65,-2.5,.42,1.5],[5.65,2.5,.42,1.5],[-4.25,4.25,2.0,.42],[4.15,4.25,2.1,.42]]){
+ aqBox(w,.78,d,x,.53,z,aqStone);aqBox(w+.12,.13,d+.12,x,.99,z,aqPale);
+}
+// Four offset cover blocks shape several distinct sightlines.
+for(const [x,z,rot] of [[-1.6,-.4,.2],[2.0,.8,-.18],[-4.2,1.45,-.12],[4.25,-1.55,.16]]){
+ const c=aqBox(1.12,1.55,.72,x,1.02,z,aqDark);c.rotation.y=rot;
+ const cap=aqBox(1.3,.15,.86,x,1.87,z,aqPale);cap.rotation.y=rot;
+}
+// An old dry cistern with a shallow reflective water surface.
+const aqCistern=new THREE.Group();aqCistern.position.set(3.35,0,2.55);aqCourt.add(aqCistern);
+const aqRim=new THREE.Mesh(new THREE.CylinderGeometry(1.32,1.22,.72,12),aqPale);aqRim.position.y=.48;aqRim.castShadow=true;aqRim.receiveShadow=true;aqCistern.add(aqRim);
+const aqBowl=new THREE.Mesh(new THREE.CylinderGeometry(1.08,1.0,.22,12),aqDark);aqBowl.position.y=.72;aqCistern.add(aqBowl);
+const aqSurface=new THREE.Mesh(new THREE.CircleGeometry(.99,32),aqWater);aqSurface.rotation.x=-Math.PI/2;aqSurface.position.y=.85;aqCistern.add(aqSurface);
+const aqRing=new THREE.Mesh(new THREE.TorusGeometry(1.34,.075,7,32),aqBronze);aqRing.rotation.x=Math.PI/2;aqRing.position.y=.88;aqCistern.add(aqRing);
+// A low northern gate marks the gallery entrance.
+for(const x of [-2.15,2.15]){
+ const pier=aqBox(.72,2.55,.72,x,1.28,-4.0,aqDark);
+ aqBox(1.0,.2,1.0,x,2.62,-4.0,aqPale);
+ const fin=new THREE.Mesh(new THREE.OctahedronGeometry(.2,0),aqBronze);fin.position.set(x,2.88,-4.0);aqCourt.add(fin);
+}
+const aqLintel=new THREE.Mesh(new THREE.BoxGeometry(4.65,.3,.5),aqPale);aqLintel.position.set(0,2.58,-4.0);aqLintel.castShadow=true;aqCourt.add(aqLintel);
+// Curved stone throat joins the quarry court to the west gate of the bastion.
+const aqPath=new THREE.CatmullRomCurve3([
+ new THREE.Vector3(-15.75,outerValleyHeight(-15.75,42.75)+.32,42.75),
+ new THREE.Vector3(-17.05,outerValleyHeight(-17.05,42.55)+.32,42.55),
+ new THREE.Vector3(-18.55,outerValleyHeight(-18.55,42.35)+.32,42.35),
+ new THREE.Vector3(-20.0,outerValleyHeight(-20.0,42.3)+.32,42.3),
+ new THREE.Vector3(-20.55,outerValleyHeight(-20.55,42.3)+.32,42.3)
+]);
+const aqPathBed=new THREE.Mesh(new THREE.TubeGeometry(aqPath,56,.82,7,false),aqDark);aqPathBed.receiveShadow=true;scene.add(aqPathBed);
+const aqStepGeo=new THREE.BoxGeometry(2.15,.14,.72),aqSteps=new THREE.InstancedMesh(aqStepGeo,aqStone,32);
+for(let i=0;i<32;i++){
+ const u=(i+.5)/32,p=aqPath.getPointAt(u),t=aqPath.getTangentAt(u);
+ aqDummy.position.set(p.x,outerValleyHeight(p.x,p.z)+.4,p.z);aqDummy.rotation.set(0,Math.atan2(t.x,t.z),0);aqDummy.scale.set(1,1,1);aqDummy.updateMatrix();aqSteps.setMatrixAt(i,aqDummy.matrix);
+}
+aqSteps.castShadow=true;aqSteps.receiveShadow=true;scene.add(aqSteps);
+// Retaining shoulders and two gate markers make the link readable from either end.
+for(const side of [-1,1]){
+ const p=aqPath.getPointAt(.5),t=aqPath.getTangentAt(.5),x=p.x+side*t.z*1.25,z=p.z-side*t.x*1.25;
+ const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.5,0),aqDark);rock.position.set(x,outerValleyHeight(x,z)+.35,z);rock.scale.set(1.35,.8,.9);rock.castShadow=true;scene.add(rock);
+}
+for(const [x,z] of [[-16.0,42.75],[-20.45,42.3]]){
+ const marker=new THREE.Group();marker.position.set(x,outerValleyHeight(x,z),z);scene.add(marker);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.42,.5,.24,8),aqDark);base.position.y=.12;base.castShadow=true;marker.add(base);
+ const shaft=new THREE.Mesh(new THREE.BoxGeometry(.36,1.35,.32),aqStone);shaft.position.y=.91;shaft.castShadow=true;marker.add(shaft);
+ const cap=new THREE.Mesh(new THREE.BoxGeometry(.6,.15,.52),aqPale);cap.position.y=1.65;marker.add(cap);
+}
+await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
+window.__chaos3dPhase='Weltaufbau: Aschenwacht-Westbruchhof abgeschlossen';
+
+
+
 
 
 /* SILVERPINE GROVE — a substantial woodland shoulder above Stonebridge.
