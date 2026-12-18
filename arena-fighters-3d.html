@@ -2651,6 +2651,54 @@ for(let i=0;i<outerValleyStreams.length;i++){
  for(let k=1;k<7;k++){const p=curve.getPointAt(k/8),bank=new THREE.Mesh(new THREE.DodecahedronGeometry(.28+(k%3)*.1,1),k%2?outerValleyHeatherMat:carved);bank.position.set(p.x+.42,p.y-.06,p.z-.26);bank.scale.set(1.7,.32,.82);bank.rotation.y=k*.8;scene.add(bank)}
  await new Promise(resolve=>requestAnimationFrame(resolve));
 }
+
+/* OUTER ALPINE HORIZON — a broken ring of distant ridgelines gives the new valley
+   a readable horizon instead of an abrupt terrain edge. */
+window.__chaos3dPhase='Weltaufbau: Äußerer Gebirgshorizont';
+const horizonRockMat=mat(0x59645f,.04,.98),horizonShadowMat=mat(0x424e4b,.04,.99);
+const horizonRockGeo=new THREE.DodecahedronGeometry(1,2),horizonSnowGeo=new THREE.ConeGeometry(1,1,7);
+const horizonRocks=new THREE.InstancedMesh(horizonRockGeo,horizonRockMat,54);
+const horizonShadows=new THREE.InstancedMesh(horizonRockGeo,horizonShadowMat,54);
+const horizonSnow=new THREE.InstancedMesh(horizonSnowGeo,distantSnowMat,28);
+const horizonDummy=new THREE.Object3D();
+for(let i=0;i<54;i++){
+ const a=i/54*Math.PI*2+(i%3)*.035,rad=59+(i%5)*1.65,x=Math.cos(a)*rad,z=Math.sin(a)*rad;
+ const h=5.5+(i%7)*1.35,w=3.1+(i%4)*.72,depth=2.8+(i%3)*.65,y=outerValleyHeight(x,z);
+ horizonDummy.position.set(x,y+h*.34,z);horizonDummy.scale.set(w,h,depth);
+ horizonDummy.rotation.set(.08*Math.sin(i),a+.4*(i%2),.12*Math.cos(i));horizonDummy.updateMatrix();horizonRocks.setMatrixAt(i,horizonDummy.matrix);
+ horizonDummy.position.set(x+Math.cos(a)*1.1,y+h*.19,z+Math.sin(a)*1.1);horizonDummy.scale.set(w*.72,h*.68,depth*.72);
+ horizonDummy.rotation.set(.1*Math.cos(i),a+.7,.15*Math.sin(i));horizonDummy.updateMatrix();horizonShadows.setMatrixAt(i,horizonDummy.matrix);
+ if(i%2===0&&i<28){horizonDummy.position.set(x,y+h*.78,z);horizonDummy.scale.set(w*.38,1.3+(i%3)*.35,depth*.34);horizonDummy.rotation.set(0,a,0);horizonDummy.updateMatrix();horizonSnow.setMatrixAt(i/2,horizonDummy.matrix)}
+}
+horizonRocks.castShadow=true;horizonShadows.castShadow=true;horizonSnow.castShadow=true;scene.add(horizonRocks);scene.add(horizonShadows);scene.add(horizonSnow);
+await new Promise(resolve=>requestAnimationFrame(resolve));
+/* HIGH VALLEY PASS — a continuous stone road climbs across the lower basin and
+   crosses the southern stream on a compact masonry bridge. */
+window.__chaos3dPhase='Weltaufbau: Talpass – Serpentinenstraße';
+const valleyPassPoints=[
+ new THREE.Vector3(-49,outerValleyHeight(-49,25)+.2,25),new THREE.Vector3(-41,outerValleyHeight(-41,33)+.2,33),
+ new THREE.Vector3(-31,outerValleyHeight(-31,40)+.2,40),new THREE.Vector3(-18,outerValleyHeight(-18,45)+.2,45),
+ new THREE.Vector3(-4,outerValleyHeight(-4,46)+.2,46),new THREE.Vector3(12,outerValleyHeight(12,42)+.2,42),
+ new THREE.Vector3(27,outerValleyHeight(27,34)+.2,34),new THREE.Vector3(40,outerValleyHeight(40,23)+.2,23)
+];
+const valleyPassCurve=new THREE.CatmullRomCurve3(valleyPassPoints),passStoneMat=mat(0x8c8979,.08,.91),passEdgeMat=mat(0x5e6963,.05,.97);
+for(let i=0;i<48;i++){
+ const u=(i+.5)/48,p=valleyPassCurve.getPointAt(u),t=valleyPassCurve.getTangentAt(u),slab=new THREE.Mesh(new THREE.BoxGeometry(2.55+(i%4)*.12,.17,.82+(i%3)*.1),i%7===0?carved:passStoneMat);
+ slab.position.copy(p);slab.position.y=outerValleyHeight(p.x,p.z)+.24;slab.rotation.y=Math.atan2(t.x,t.z);slab.rotation.z=.018*Math.sin(i*1.7);slab.castShadow=true;slab.receiveShadow=true;scene.add(slab);
+ if(i%6===2)for(let side of [-1,1]){const edge=new THREE.Mesh(new THREE.BoxGeometry(.2,.34,1.15),passEdgeMat);edge.position.set(p.x+side*t.z*1.42,p.y+.13,p.z-side*t.x*1.42);edge.rotation.y=slab.rotation.y;scene.add(edge)}
+ if(i%12===11)await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+window.__chaos3dPhase='Weltaufbau: Talpass – Steinbrücke';
+const outerPassBridge=new THREE.Group();outerPassBridge.position.set(-39.1,outerValleyHeight(-39.1,34.4)+.48,34.4);outerPassBridge.rotation.y=.96;scene.add(outerPassBridge);
+const outerPassBridgeDeck=new THREE.Mesh(new THREE.BoxGeometry(4.6,.48,7.8),passStoneMat);outerPassBridgeDeck.castShadow=true;outerPassBridgeDeck.receiveShadow=true;outerPassBridge.add(outerPassBridgeDeck);
+const outerPassBridgeCap=new THREE.Mesh(new THREE.BoxGeometry(4.35,.13,7.55),carved);outerPassBridgeCap.position.y=.3;outerPassBridgeCap.receiveShadow=true;outerPassBridge.add(outerPassBridgeCap);
+for(let side of [-1,1]){
+ const parapet=new THREE.Mesh(new THREE.BoxGeometry(.34,.72,7.65),passEdgeMat);parapet.position.set(side*2.08,.48,0);parapet.castShadow=true;outerPassBridge.add(parapet);
+ for(let post=0;post<5;post++){const pier=new THREE.Mesh(new THREE.BoxGeometry(.46,.92,.46),passStoneMat);pier.position.set(side*2.08,.48,-3.15+post*1.575);pier.castShadow=true;outerPassBridge.add(pier)}
+}
+window.__chaos3dPhase='Weltaufbau: Talpass abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
+
 window.__chaos3dPhase='Weltaufbau: Großes Tal abgeschlossen';
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
