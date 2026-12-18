@@ -1814,6 +1814,39 @@ for(const side of [-1,1]){
     const rune=new THREE.Mesh(new THREE.OctahedronGeometry(.2,1),waystoneGlowMat);rune.position.y=1.62;g.add(rune);
     beacons.push({group:g,rune,phase:i*.9+side});
   }
+  // HIGH-PASS GATEHOUSES — monumental paired portals mark the summit entrances of both switchbacks.
+  {
+    const t=.965,p=route.getPoint(t),tan=route.getTangent(t);
+    const gate=new THREE.Group();gate.position.copy(p);gate.position.y+=.08;gate.rotation.y=Math.atan2(tan.x,tan.z);scene.add(gate);
+    for(const x of [-2.55,2.55]){
+      const footing=new THREE.Mesh(new THREE.BoxGeometry(1.05,.42,1.18),cliffShadowMat);footing.position.set(x,.22,0);footing.castShadow=true;footing.receiveShadow=true;gate.add(footing);
+      const pier=new THREE.Mesh(new THREE.BoxGeometry(.78,2.75,.82),rockLit);pier.position.set(x,1.78,0);pier.castShadow=true;pier.receiveShadow=true;gate.add(pier);
+      for(let k=0;k<3;k++){
+        const course=new THREE.Mesh(new THREE.BoxGeometry(.86,.12,.9),k===1?carved:stoneLight);course.position.set(x,1.02+k*.78,.015);gate.add(course);
+      }
+      const capital=new THREE.Mesh(new THREE.BoxGeometry(1.12,.28,1.08),carved);capital.position.set(x,3.22,0);capital.castShadow=true;gate.add(capital);
+      const crown=new THREE.Mesh(new THREE.OctahedronGeometry(.34,1),portalBronzeMat);crown.position.set(x,3.62,0);crown.scale.set(1,.82,1);gate.add(crown);
+      const sconce=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),waystoneGlowMat);sconce.position.set(x,2.72,.49);gate.add(sconce);
+    }
+    const archCurve=new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-2.58,3.18,0),new THREE.Vector3(-2.22,3.92,0),
+      new THREE.Vector3(-1.35,4.52,0),new THREE.Vector3(0,4.72,0),
+      new THREE.Vector3(1.35,4.52,0),new THREE.Vector3(2.22,3.92,0),
+      new THREE.Vector3(2.58,3.18,0)
+    ]);
+    const arch=new THREE.Mesh(new THREE.TubeGeometry(archCurve,48,.28,10,false),carved);arch.castShadow=true;arch.receiveShadow=true;gate.add(arch);
+    const innerArchCurve=new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-2.05,3.18,.08),new THREE.Vector3(-1.78,3.72,.08),
+      new THREE.Vector3(-1.05,4.18,.08),new THREE.Vector3(0,4.34,.08),
+      new THREE.Vector3(1.05,4.18,.08),new THREE.Vector3(1.78,3.72,.08),
+      new THREE.Vector3(2.05,3.18,.08)
+    ]);
+    const innerArch=new THREE.Mesh(new THREE.TubeGeometry(innerArchCurve,48,.075,8,false),portalBronzeMat);gate.add(innerArch);
+    const keystone=new THREE.Mesh(new THREE.OctahedronGeometry(.36,1),waystoneGlowMat);keystone.position.set(0,4.48,.2);gate.add(keystone);
+    const plaque=new THREE.Mesh(new THREE.BoxGeometry(1.45,.42,.13),portalBronzeMat);plaque.position.set(0,2.88,.49);gate.add(plaque);
+    const seal=new THREE.Mesh(new THREE.DodecahedronGeometry(.19,1),waystoneGlowMat);seal.position.set(0,2.9,.59);gate.add(seal);
+    const threshold=new THREE.Mesh(new THREE.BoxGeometry(4.55,.16,1.45),stoneLight);threshold.position.set(0,.12,0);threshold.receiveShadow=true;gate.add(threshold);
+  }
   mountainRoads.push({route,paving,beacons,side});
 }
 // HIGH-PASS LOOKOUTS — sheltered stone belvederes open the switchbacks toward the valley.
