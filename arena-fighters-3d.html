@@ -1014,6 +1014,8 @@ for(const side of [-1,1]){
  const planterSoilGeo=new THREE.BoxGeometry(1.13,.08,.42);
  const planterStemGeo=new THREE.ConeGeometry(.12,.66,6);
  const planterBlossomGeo=new THREE.SphereGeometry(.12,8,7);
+ const planterPetalGeo=new THREE.SphereGeometry(.075,8,6);
+ const planterFlowerCoreGeo=new THREE.SphereGeometry(.055,8,6);
  const planterDummy=new THREE.Object3D();
  for(const z of [-1.22,1.22]){
   const bedLabel='Schreingarten '+(side<0?'links':'rechts')+': Pflanztröge – Beet '+(z<0?'1':'2');
@@ -1035,9 +1037,25 @@ for(const side of [-1,1]){
   }
   stems.instanceMatrix.needsUpdate=true;stems.castShadow=true;planter.add(stems);
   await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
-  window.__chaos3dPhase=bedLabel+' – Blüte';
-  const blossom=new THREE.Mesh(planterBlossomGeo,waystoneGlowMat);blossom.position.set(0,1.05,0);planter.add(blossom);
-  planters.push(blossom);
+  window.__chaos3dPhase=bedLabel+' – Blütenblätter';
+  const petals=new THREE.InstancedMesh(planterPetalGeo,warmStone,25);
+  const flowerCores=new THREE.InstancedMesh(planterFlowerCoreGeo,waystoneGlowMat,5);
+  let petalIndex=0;
+  for(let n=0;n<5;n++){
+   const fx=(n-2)*.2,fz=(n%2-.5)*.12,fy=1.05+(n%2)*.05;
+   for(let p=0;p<5;p++){
+    const angle=p*Math.PI*2/5;
+    planterDummy.position.set(fx+Math.cos(angle)*.078,fy,fz+Math.sin(angle)*.078);
+    planterDummy.rotation.set(0,-angle,Math.PI*.5);
+    planterDummy.scale.set(.72,1.18,.62);planterDummy.updateMatrix();
+    petals.setMatrixAt(petalIndex++,planterDummy.matrix);
+   }
+   planterDummy.position.set(fx,fy+.025,fz);
+   planterDummy.rotation.set(0,0,0);planterDummy.scale.setScalar(1);
+   planterDummy.updateMatrix();flowerCores.setMatrixAt(n,planterDummy.matrix);
+  }
+  petals.instanceMatrix.needsUpdate=true;petals.castShadow=true;planter.add(petals);
+  flowerCores.instanceMatrix.needsUpdate=true;planter.add(flowerCores);
   await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
  }
  window.__chaos3dPhase='Schreingarten '+(side<0?'links':'rechts')+': Verbindungsstufen';
