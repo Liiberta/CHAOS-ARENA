@@ -2944,6 +2944,56 @@ for(let ri=0;ri<tributaryRoutes.length;ri++){
 window.__chaos3dPhase='Weltaufbau: Bachsystem abgeschlossen';
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
+
+/* ALPINE ECOTONE BELTS — a gradual vegetation gradient between open moraine,
+   damp stream margins and the outer pine slopes. Instancing keeps draw calls low. */
+window.__chaos3dPhase='Weltaufbau: Vegetationszonen – Übergangsbänder';
+const ecotoneGrassGeo=new THREE.ConeGeometry(.19,.82,5);
+const ecotoneTuftGeo=new THREE.ConeGeometry(.28,1.08,5);
+const ecotoneShrubGeo=new THREE.DodecahedronGeometry(1,1);
+const ecotoneRockGeo=new THREE.DodecahedronGeometry(1,0);
+const ecotoneGrassMats=[
+ new THREE.MeshStandardMaterial({color:0x71845d,roughness:.96}),
+ new THREE.MeshStandardMaterial({color:0x87916a,roughness:.96}),
+ new THREE.MeshStandardMaterial({color:0x536e56,roughness:.98})
+];
+const ecotoneShrubMats=[
+ new THREE.MeshStandardMaterial({color:0x496b4d,roughness:.94}),
+ new THREE.MeshStandardMaterial({color:0x6d8057,roughness:.96})
+];
+const ecotoneRockMat=mat(0x74776d,.03,.98);
+const ecotoneGrass=new THREE.InstancedMesh(ecotoneGrassGeo,ecotoneGrassMats[0],260);
+const ecotoneTufts=new THREE.InstancedMesh(ecotoneTuftGeo,ecotoneGrassMats[1],170);
+const ecotoneShrubs=new THREE.InstancedMesh(ecotoneShrubGeo,ecotoneShrubMats[0],112);
+const ecotoneDarkShrubs=new THREE.InstancedMesh(ecotoneShrubGeo,ecotoneShrubMats[1],76);
+const ecotoneRocks=new THREE.InstancedMesh(ecotoneRockGeo,ecotoneRockMat,84);
+const ecotoneDummy=new THREE.Object3D();
+let eg=0,et=0,es=0,ed=0,er=0;
+function ecotoneRand(n){const v=Math.sin(n*127.1+19.19)*43758.5453;return v-Math.floor(v)}
+for(let i=0;i<520;i++){
+ const sector=i%4,local=Math.floor(i/4),angle=sector*Math.PI/2+(ecotoneRand(i+3)-.5)*1.12;
+ const radius=31+ecotoneRand(i+91)*24,x=Math.sin(angle)*radius,z=Math.cos(angle)*radius;
+ const y=outerValleyHeight(x,z),nearSouth=Math.hypot(x-1.5,z-52),nearEast=Math.hypot(x-39.5,z-5.5),nearWest=Math.hypot(x+40,z-2);
+ if(nearSouth<9.2||nearEast<7.8||nearWest<6.2)continue;
+ const density=(radius-31)/24,scale=.48+ecotoneRand(i+211)*.9;
+ const type=i%7;
+ if(type<3&&eg<260){
+  ecotoneDummy.position.set(x,y+.28*scale,z);ecotoneDummy.scale.set(scale*.8,scale,scale*.8);ecotoneDummy.rotation.set(.08*Math.sin(i),ecotoneRand(i+31)*Math.PI*2,.08*Math.cos(i));ecotoneDummy.updateMatrix();ecotoneGrass.setMatrixAt(eg++,ecotoneDummy.matrix);
+ }else if(type<5&&et<170){
+  ecotoneDummy.position.set(x,y+.39*scale,z);ecotoneDummy.scale.set(scale,scale*1.1,scale);ecotoneDummy.rotation.set(.1*Math.sin(i),ecotoneRand(i+41)*Math.PI*2,.1*Math.cos(i));ecotoneDummy.updateMatrix();ecotoneTufts.setMatrixAt(et++,ecotoneDummy.matrix);
+ }else if(type===5&&es<112){
+  const bush=.42+ecotoneRand(i+51)*.65;ecotoneDummy.position.set(x,y+bush*.48,z);ecotoneDummy.scale.set(bush*1.25,bush*.72,bush);ecotoneDummy.rotation.set(.1*Math.sin(i),ecotoneRand(i+61)*6,.1*Math.cos(i));ecotoneDummy.updateMatrix();ecotoneShrubs.setMatrixAt(es++,ecotoneDummy.matrix);
+ }else if(type===6&&er<84){
+  const rock=.3+ecotoneRand(i+71)*.55;ecotoneDummy.position.set(x,y+rock*.42,z);ecotoneDummy.scale.set(rock*1.35,rock*.72,rock);ecotoneDummy.rotation.set(.12*Math.sin(i),ecotoneRand(i+81)*6,.1*Math.cos(i));ecotoneDummy.updateMatrix();ecotoneRocks.setMatrixAt(er++,ecotoneDummy.matrix);
+ }
+ if(i%130===129)await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+for(const group of [ecotoneGrass,ecotoneTufts,ecotoneShrubs,ecotoneDarkShrubs,ecotoneRocks]){
+ group.castShadow=true;group.receiveShadow=true;scene.add(group);
+}
+window.__chaos3dPhase='Weltaufbau: Vegetationszonen – Übergangsbänder abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
+
 const outerCascadeSets=[
  [[-43,-30],[-40,-25],[-37,-20],[-34,-15],[-31,-11]],
  [[43,-36],[39,-31],[35,-26],[31,-21],[27,-17]],
