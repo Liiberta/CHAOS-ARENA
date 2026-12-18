@@ -5330,6 +5330,75 @@ await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;
 window.__chaos3dPhase='Weltaufbau: Rimewatch-Westhochhof abgeschlossen';
 
 
+/* SOUTHERN PILGRIM DESCENT — a broad, stepped route ties the new western
+   high court directly into the southern ridge circuit. Four landings, retaining
+   shoulders and a monumental gate turn the connection into a playable approach. */
+window.__chaos3dPhase='Weltaufbau: Südlicher Pilgerabstieg';
+const pdStone=mat(0x7d8178,.12,.94),pdCap=mat(0xb2aa95,.14,.86),pdDark=mat(0x46514c,.08,.98),pdBronze=mat(0x927c58,.56,.5);
+const pdCurve=new THREE.CatmullRomCurve3([
+ new THREE.Vector3(14.2,outerValleyHeight(14.2,40.55)+.42,40.55),
+ new THREE.Vector3(13.1,outerValleyHeight(13.1,43.0)+.42,43.0),
+ new THREE.Vector3(11.25,outerValleyHeight(11.25,45.35)+.42,45.35),
+ new THREE.Vector3(9.15,outerValleyHeight(9.15,47.9)+.42,47.9),
+ new THREE.Vector3(7.45,outerValleyHeight(7.45,50.35)+.42,50.35),
+ new THREE.Vector3(6.75,outerValleyHeight(6.75,52.65)+.42,52.65),
+ new THREE.Vector3(7.15,outerValleyHeight(7.15,54.8)+.42,54.8),
+ new THREE.Vector3(8.0,outerValleyHeight(8.0,56.65)+.42,56.65)
+]);
+const pdBed=new THREE.Mesh(new THREE.TubeGeometry(pdCurve,96,1.12,8,false),pdDark);pdBed.receiveShadow=true;scene.add(pdBed);
+// 42 individually laid treads follow the terrain and turn with the switchback.
+for(let i=0;i<42;i++){
+ const u=(i+.5)/42,p=pdCurve.getPointAt(u),t=pdCurve.getTangentAt(u);
+ const slab=new THREE.Mesh(new THREE.BoxGeometry(2.35,.17,.76+(i%4)*.06),i%6===0?pdCap:pdStone);
+ slab.position.set(p.x,outerValleyHeight(p.x,p.z)+.49,p.z);
+ slab.rotation.y=Math.atan2(t.x,t.z);slab.rotation.z=-Math.atan2(t.y,1)*.12;
+ slab.castShadow=true;slab.receiveShadow=true;scene.add(slab);
+ if(i%3===0)for(const side of [-1,1]){
+  const ex=p.x+side*t.z*1.38,ez=p.z-side*t.x*1.38;
+  const edge=new THREE.Mesh(new THREE.DodecahedronGeometry(.34+(i%4)*.035,0),pdDark);
+  edge.position.set(ex,outerValleyHeight(ex,ez)+.3,ez);edge.scale.set(1.2,.72,.95);edge.castShadow=true;edge.receiveShadow=true;scene.add(edge);
+ }
+}
+// Four wider landings break the descent into readable traversable sections.
+for(const u of [.16,.39,.63,.84]){
+ const p=pdCurve.getPointAt(u),t=pdCurve.getTangentAt(u);
+ const landing=new THREE.Mesh(new THREE.BoxGeometry(3.35,.22,2.0),pdDark);
+ landing.position.set(p.x,outerValleyHeight(p.x,p.z)+.43,p.z);landing.rotation.y=Math.atan2(t.x,t.z);landing.castShadow=true;landing.receiveShadow=true;scene.add(landing);
+ for(let k=0;k<5;k++){
+  const tile=new THREE.Mesh(new THREE.BoxGeometry(.62,.11,1.84),k===2?pdCap:pdStone);
+  tile.position.set(p.x+(k-2)*.66,outerValleyHeight(p.x,p.z)+.57,p.z);tile.rotation.y=Math.atan2(t.x,t.z);tile.castShadow=true;tile.receiveShadow=true;scene.add(tile);
+ }
+}
+// Paired gate piers frame the descent at the high-court threshold.
+for(const side of [-1,1]){
+ const x=14.2+side*2.35,z=40.35,y=outerValleyHeight(x,z);
+ const pier=new THREE.Group();pier.position.set(x,y,z);scene.add(pier);
+ const foot=new THREE.Mesh(new THREE.BoxGeometry(1.05,.42,1.05),pdDark);foot.position.y=.21;foot.castShadow=true;pier.add(foot);
+ const shaft=new THREE.Mesh(new THREE.BoxGeometry(.68,2.65,.68),pdStone);shaft.position.y=1.72;shaft.castShadow=true;shaft.receiveShadow=true;pier.add(shaft);
+ const crown=new THREE.Mesh(new THREE.BoxGeometry(1.18,.24,1.18),pdCap);crown.position.y=3.12;crown.castShadow=true;pier.add(crown);
+ const fin=new THREE.Mesh(new THREE.OctahedronGeometry(.27,0),pdBronze);fin.position.y=3.42;pier.add(fin);
+}
+const pdLintel=new THREE.Mesh(new THREE.BoxGeometry(5.1,.38,.72),pdCap);pdLintel.position.set(14.2,outerValleyHeight(14.2,40.35)+3.22,40.35);pdLintel.castShadow=true;pdLintel.receiveShadow=true;scene.add(pdLintel);
+// Low retaining shoulders reinforce the exposed outer bends without closing the route.
+for(const u of [.28,.52,.76]){
+ const p=pdCurve.getPointAt(u),t=pdCurve.getTangentAt(u),side=1;
+ const x=p.x+side*t.z*2.0,z=p.z-side*t.x*2.0;
+ const wall=new THREE.Mesh(new THREE.BoxGeometry(3.2,.78,.42),pdDark);
+ wall.position.set(x,outerValleyHeight(x,z)+.48,z);wall.rotation.y=Math.atan2(t.x,t.z);wall.castShadow=true;wall.receiveShadow=true;scene.add(wall);
+ const coping=new THREE.Mesh(new THREE.BoxGeometry(3.28,.13,.5),pdCap);coping.position.set(x,outerValleyHeight(x,z)+.94,z);coping.rotation.y=wall.rotation.y;coping.castShadow=true;scene.add(coping);
+}
+// Waystones identify the lower junction with the southern ridge path.
+for(const [x,z] of [[7.05,54.9],[8.95,56.55]]){
+ const marker=new THREE.Group();marker.position.set(x,outerValleyHeight(x,z),z);scene.add(marker);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.42,.52,.28,8),pdDark);base.position.y=.14;base.castShadow=true;marker.add(base);
+ const stone=new THREE.Mesh(new THREE.BoxGeometry(.42,1.5,.34),pdStone);stone.position.y=.98;stone.rotation.z=.06;stone.castShadow=true;marker.add(stone);
+ const cap=new THREE.Mesh(new THREE.BoxGeometry(.62,.16,.52),pdCap);cap.position.y=1.78;marker.add(cap);
+}
+await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
+window.__chaos3dPhase='Weltaufbau: Südlicher Pilgerabstieg abgeschlossen';
+
+
+
 /* SILVERPINE GROVE — a substantial woodland shoulder above Stonebridge.
    Layered fir crowns, mossy roots, fallen trunks, fern beds and dusk fireflies
    create a natural transition from the hamlet into the high alpine forest. */
