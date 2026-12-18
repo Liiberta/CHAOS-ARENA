@@ -5185,6 +5185,49 @@ for(let i=0;i<4;i++){
  rimFalls.push({sheet,waterMat,plunge,foam,phase:i*1.7});
 }
 window.__chaos3dPhase='Weltabschluss: Äußerer Gebirgsrand abgeschlossen';
+
+/* CONTINENTAL SKYLINE — a complete mountain amphitheatre closes the horizon beyond the outer escarpment.
+   Each massif is a layered rock formation with secondary spires, snow crowns and exposed dark strata.
+   Shared high-detail geometries keep the continuous skyline cohesive without a texture-quality tradeoff. */
+window.__chaos3dPhase='Weltabschluss: Kontinentale Hochgebirgskette';
+const skylineRockMat=mat(0x59645f,.025,.98),skylineShadowMat=mat(0x35423e,.02,.99);
+const skylineGraniteMat=mat(0x788079,.04,.94);
+const skylineSnowMat=new THREE.MeshStandardMaterial({color:0xd5ded9,roughness:.94,metalness:.01});
+const skylineIceMat=new THREE.MeshPhysicalMaterial({color:0x9abfc0,roughness:.22,metalness:.04,transparent:true,opacity:.76,clearcoat:.85});
+const skylineMassGeo=new THREE.ConeGeometry(1,1,11,4);
+const skylineSpireGeo=new THREE.ConeGeometry(1,1,8,3);
+const skylineBaseGeo=new THREE.DodecahedronGeometry(1,2);
+const skylineRanges=[];
+for(let i=0;i<16;i++){
+ const a=i/16*Math.PI*2+.11,rad=73+(i%3)*2.1;
+ const x=Math.cos(a)*rad,z=Math.sin(a)*rad;
+ const range=new THREE.Group();range.position.set(x,-8.6,z);range.rotation.y=-a+.22;scene.add(range);
+ const width=8.2+(i%4)*1.15,height=19+(i%5)*2.7;
+ const body=new THREE.Mesh(skylineMassGeo,skylineRockMat);
+ body.position.set(0,height*.43,0);body.scale.set(width,height,width*.73);body.rotation.z=(i%2?.09:-.07);body.castShadow=true;body.receiveShadow=true;range.add(body);
+ const shoulder=new THREE.Mesh(skylineBaseGeo,skylineShadowMat);
+ shoulder.position.set(-width*.56,2.1,width*.12);shoulder.scale.set(width*.68,5.1,width*.56);shoulder.rotation.set(.08,.4*i,.12);shoulder.castShadow=true;shoulder.receiveShadow=true;range.add(shoulder);
+ const shoulder2=new THREE.Mesh(skylineBaseGeo,skylineGraniteMat);
+ shoulder2.position.set(width*.57,1.5,-width*.08);shoulder2.scale.set(width*.57,4.2,width*.62);shoulder2.rotation.set(-.06,.7*i,-.1);shoulder2.castShadow=true;shoulder2.receiveShadow=true;range.add(shoulder2);
+ const crown=new THREE.Mesh(skylineSnowMat===null?skylineSpireGeo:skylineSpireGeo,skylineSnowMat);
+ crown.position.set(0,height*.88,0);crown.scale.set(width*.34,height*.25,width*.29);crown.castShadow=true;range.add(crown);
+ for(let k=0;k<2;k++){
+  const side=k===0?-1:1,spikeH=height*(.48+(k%2)*.12),spike=new THREE.Mesh(skylineSpireGeo,skylineGraniteMat);
+  spike.position.set(side*width*.63,spikeH*.38,-width*.12);spike.scale.set(width*.32,spikeH,width*.3);spike.rotation.z=side*.12;spike.castShadow=true;spike.receiveShadow=true;range.add(spike);
+  const cap=new THREE.Mesh(skylineSpireGeo,skylineSnowMat);
+  cap.position.set(side*width*.63,spikeH*.83-width*.02,-width*.12);cap.scale.set(width*.19,spikeH*.19,width*.18);cap.castShadow=true;range.add(cap);
+ }
+ // Two narrow glacier tongues descend the shadowed faces, visually tying the snow line into the lower rock.
+ for(let k=0;k<2;k++){
+  const glacier=new THREE.Mesh(new THREE.BoxGeometry(width*.13,height*.43,.16),skylineIceMat);
+  glacier.position.set((k===0?-1:1)*width*.28,height*.31,width*.69);
+  glacier.rotation.set(-.18,(k===0?-.12:.12),.16*(k===0?1:-1));range.add(glacier);
+ }
+ skylineRanges.push({group:range,phase:i*.73});
+ if(i%4===3)await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+window.__chaos3dPhase='Weltabschluss: Kontinentale Hochgebirgskette abgeschlossen';
+
 await new Promise(resolve=>requestAnimationFrame(resolve));
 window.__chaos3dPhase='Welt fertig; Kämpfer und Arena werden initialisiert';
 const arenaRoot=new THREE.Group();scene.add(arenaRoot);
