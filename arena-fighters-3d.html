@@ -9231,6 +9231,35 @@ qreactorHalo.rotation.x=Math.PI/2;qreactorHalo.position.set(0,5.42,0);arenaFound
 const qreactorLight=new THREE.PointLight(0x43d8ff,1.65,13,2);
 qreactorLight.position.set(0,7.25,0);arenaFoundation.add(qreactorLight);
 window.__chaos3dPhase='Weltabschluss: zentraler Reaktorkern, drei Energieringe und acht Panzerlamellen abgeschlossen';
+ 
+/* COMBAT DECK SPOTLIGHT ARRAY — four suspended optical fixtures add readable
+   stage lighting and subtle volumetric-style beams without shadow maps. */
+window.__chaos3dPhase='Weltabschluss: vier gerichtete Arena-Flutlichtmodule';
+const deckLampHousingMat=new THREE.MeshStandardMaterial({color:0x263d4b,metalness:.9,roughness:.24});
+const deckLampLensMat=new THREE.MeshStandardMaterial({color:0xc9f7ff,emissive:0x56dfff,emissiveIntensity:2.2,metalness:.18,roughness:.16});
+const deckLampHousings=new THREE.InstancedMesh(new THREE.BoxGeometry(1.25,.42,.92),deckLampHousingMat,4);
+const deckLampLenses=new THREE.InstancedMesh(new THREE.BoxGeometry(.78,.075,.52),deckLampLensMat,4);
+const deckLampDummy=new THREE.Object3D();
+for(let i=0;i<4;i++){
+ const a=Math.PI/4+i*Math.PI/2,x=Math.cos(a)*9.35,z=Math.sin(a)*9.35;
+ deckLampDummy.position.set(x,8.75,z);deckLampDummy.rotation.set(0,-a,0);deckLampDummy.scale.set(1,1,1);deckLampDummy.updateMatrix();deckLampHousings.setMatrixAt(i,deckLampDummy.matrix);
+ deckLampDummy.position.y=8.51;deckLampDummy.scale.set(.86,1,1);deckLampDummy.updateMatrix();deckLampLenses.setMatrixAt(i,deckLampDummy.matrix);
+}
+arenaFoundation.add(deckLampHousings,deckLampLenses);
+const deckBeamGeo=new THREE.ConeGeometry(2.15,5.9,24,1,true);
+const deckBeamMat=new THREE.MeshBasicMaterial({color:0x69dfff,transparent:true,opacity:.055,depthWrite:false,side:THREE.DoubleSide});
+const deckBeams=new THREE.InstancedMesh(deckBeamGeo,deckBeamMat,4);
+for(let i=0;i<4;i++){
+ const a=Math.PI/4+i*Math.PI/2;
+ deckLampDummy.position.set(Math.cos(a)*9.35,5.48,Math.sin(a)*9.35);
+ deckLampDummy.rotation.set(0,0,0);deckLampDummy.scale.set(1,1,1);deckLampDummy.updateMatrix();deckBeams.setMatrixAt(i,deckLampDummy.matrix);
+ const spot=new THREE.SpotLight(0x76dcff,18,17,.72,.82,2);
+ spot.position.set(Math.cos(a)*9.35,8.38,Math.sin(a)*9.35);
+ spot.target.position.set(0,.1,0);arenaFoundation.add(spot,spot.target);
+}
+arenaFoundation.add(deckBeams);
+window.__chaos3dPhase='Weltabschluss: vier Flutlichtmodule mit gerichteten Lichtkegeln abgeschlossen';
+
 
 
 
