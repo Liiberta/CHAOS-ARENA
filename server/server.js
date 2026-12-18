@@ -65,7 +65,7 @@ function startRound(room) {
   room.winnerId = null;
   room.roundPlayers = new Set(room.players.keys());
   for (const p of room.players.values()) {
-    p.hp = 100; p.alive = true; p.energy = 100; p.guarding = false; p.guardStartedAt = 0; p.stunUntil = 0; p.knockX = 0; p.knockY = 0;
+    p.hp = 100; p.alive = true; p.energy = 100; p.guarding = false; p.guardStartedAt = 0; p.stunUntil = 0; p.counterUntil = 0; p.comboStep = 0; p.comboAt = 0; p.knockX = 0; p.knockY = 0;
     p.x = ARENA.x / 2 + (Math.random() - .5) * 180;
     p.y = ARENA.y / 2 + (Math.random() - .5) * 120;
     p.input = { x: 0, y: 0 };
@@ -113,7 +113,7 @@ wss.on("connection", socket => {
       if (room.players.size >= MAX_PLAYERS) return send(socket, { type: "error", message: "Raum ist voll." });
       const fighterClass = ["brawler", "scout", "guardian"].includes(msg.fighterClass) ? msg.fighterClass : "brawler";
       player = { id: randomUUID(), socket, room, name: String(msg.name || "Spieler").replace(/[<>]/g, "").slice(0, 18), fighterClass,
-        x: ARENA.x / 2 + (Math.random() - .5) * 80, y: ARENA.y / 2 + (Math.random() - .5) * 80, vx: 0, vy: 0, input: { x: 0, y: 0 }, facingX: 1, facingY: 0, attackAt: 0, specialAt: 0, dashAt: 0, jumpAt: 0, hp: 100, alive: room.phase !== "active", energy: 100, guarding: false, guardStartedAt: 0, stunUntil: 0, score: 0, knockX: 0, knockY: 0 };
+        x: ARENA.x / 2 + (Math.random() - .5) * 80, y: ARENA.y / 2 + (Math.random() - .5) * 80, vx: 0, vy: 0, input: { x: 0, y: 0 }, facingX: 1, facingY: 0, attackAt: 0, specialAt: 0, dashAt: 0, jumpAt: 0, comboStep: 0, comboAt: 0, counterUntil: 0, hp: 100, alive: room.phase !== "active", energy: 100, guarding: false, guardStartedAt: 0, stunUntil: 0, score: 0, knockX: 0, knockY: 0 };
       player.ready = false;
       room.players.set(player.id, player);
       if (!room.hostId) room.hostId = player.id;
@@ -178,14 +178,18 @@ wss.on("connection", socket => {
       const now = Date.now();
       const special = msg.type === "special";
       const stats = statsFor(player);
-      const cooldown = special ? stats.specialCooldown : stats.attackCooldown;
+      const comboStep = special ? 0 : (now - player.comboAt <= 1050 ? player.comboStep % 3 + 1 : 1);
+      const cooldown = special ? stats.specialCooldown : Math.round(stats.attackCooldown * (comboStep === 3 ? 1.12 : comboStep === 2 ? 0.78 : 0.72));
       const last = special ? player.specialAt : player.attackAt;
       if (now - last < cooldown) return;
       if (special && player.energy < stats.specialCost) return send(socket, { type: "error", message: `Spezialfähigkeit benötigt ${stats.specialCost} Energie.` });
-      if (special) { player.specialAt = now; player.energy = Math.max(0, player.energy - stats.specialCost); } else player.attackAt = now;
+      if (special) { player.specialAt = now; player.energy = Math.max(0, player.energy - stats.specialCost); } else { player.attackAt = now; player.comboStep = comboStep; player.comboAt = now; }
+      const counterAttack = !special && player.counterUntil > now;
+      if (counterAttack) player.counterUntil = 0;
+      const comboMultiplier = special ? 1 : (comboStep === 3 ? 1.24 : comboStep === 2 ? 1.08 : 1) * (counterAttack ? 1.35 : 1);
       const range = special ? stats.specialRange : stats.attackRange;
       const power = special ? stats.specialPower : stats.attackPower;
-      const damage = special ? stats.specialDamage : stats.attackDamage;
+      const damage = special ? stats.specialDamage : Math.round(stats.attackDamage * comboMultiplier);
       for (const target of player.room.players.values()) {
         if (target.id === player.id || !target.alive) continue;
         const dx = target.x - player.x, dy = target.y - player.y;
@@ -198,7 +202,7 @@ wss.on("connection", socket => {
           ? (perfectParry ? 0 : Math.max(1, Math.round(damage * (target.fighterClass === "guardian" ? 0.3 : 0.55))))
           : damage;
         const knockbackScale = blocked ? statsFor(target).guardResist : 1;
-        target.knockX += dx / distance * power * knockbackScale;
+        target.knockX += dx / distance * power * knockbackScale * (!special && comboStep === 3 ? 1.28 : 1);
         target.knockY += dy / distance * power * knockbackScale;
         if (blocked) {
           target.energy = Math.max(0, target.energy - (perfectParry ? 2 : 4));
@@ -206,6 +210,7 @@ wss.on("connection", socket => {
         }
         if (perfectParry) {
           player.stunUntil = now + 420;
+          target.counterUntil = now + 800;
           player.knockX -= target.facingX * 180;
           player.knockY -= target.facingY * 180;
         }
@@ -213,7 +218,7 @@ wss.on("connection", socket => {
         if (target.hp === 0) target.alive = false;
         broadcast(player.room, { type: "hit", from: player.name, attackerId: player.id, targetId: target.id, special, damage: appliedDamage, hp: target.hp, blocked, parried: perfectParry, knockbackScale, eliminated: !target.alive });
       }
-      broadcast(player.room, { type: "combat", attacker: player.id, action: msg.type });
+      broadcast(player.room, { type: "combat", attacker: player.id, action: msg.type, comboStep: special ? 0 : comboStep, counterAttack });
     } else if (msg.type === "ping") send(socket, { type: "pong", at: Number(msg.at) || Date.now() });
   });
   socket.on("close", () => {
