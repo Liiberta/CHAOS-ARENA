@@ -113,7 +113,19 @@ let graphicsScale=1,graphicsFrameTotal=0,graphicsFrameCount=0,graphicsWindowStar
 function applyGraphicsScale(){
  const ratio=Math.max(.7,Math.min(1,graphicsScale))*graphicsBasePixelRatio;
  renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerHeight);
- window.__chaosGraphicsQuality={devicePixelRatio:window.devicePixelRatio||1,renderPixelRatio:ratio,scale:graphicsScale,averageFrameMs:graphicsAverageMs};
+ window.__chaosGraphicsQuality={devicePixelRatio:window.devicePixelRatio||1,renderPixelRatio:ratio,scale:graphicsScale,averageFrameMs:graphicsAverageMs,canvasWidth:renderer.domElement.width,canvasHeight:renderer.domElement.height,target:'bis zu 60 FPS'};
+}
+const qualityDebug=new URLSearchParams(location.search).get('quality')==='1';
+let qualityPanel=null,qualityPanelAt=0;
+if(qualityDebug){
+ qualityPanel=document.createElement('div');qualityPanel.id='chaosQualityPanel';
+ Object.assign(qualityPanel.style,{position:'fixed',zIndex:'100',left:'8px',bottom:'max(8px,env(safe-area-inset-bottom))',padding:'8px 10px',border:'1px solid rgba(220,205,170,.55)',borderRadius:'9px',background:'rgba(12,19,25,.82)',color:'#f5ead5',font:'12px/1.45 ui-monospace,monospace',whiteSpace:'pre',pointerEvents:'none',backdropFilter:'blur(5px)'});
+ qualityPanel.textContent='Grafikmessung startet …';document.body.appendChild(qualityPanel);
+}
+function refreshQualityPanel(now){
+ if(!qualityPanel||now-qualityPanelAt<1000)return;qualityPanelAt=now;
+ const q=window.__chaosGraphicsQuality||{},fps=graphicsAverageMs>0?1000/graphicsAverageMs:0;
+ qualityPanel.textContent='CHAOS ARENA · GRAFIK\nRender: '+(q.canvasWidth||renderer.domElement.width)+' × '+(q.canvasHeight||renderer.domElement.height)+' px\nPixelverhältnis: '+(q.renderPixelRatio||renderer.getPixelRatio()).toFixed(2)+'×  ·  Skalierung: '+Math.round(graphicsScale*100)+'%\nBildrate: '+(fps?fps.toFixed(1)+' FPS':'wird gemessen')+'  ·  '+(graphicsAverageMs?graphicsAverageMs.toFixed(1)+' ms':'—');
 }
 applyGraphicsScale();
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;mount.appendChild(renderer.domElement);
@@ -2783,9 +2795,10 @@ if(qualityNow-graphicsWindowStart>=1500){
  const stableFor=qualityNow-graphicsLastChange;
  if(graphicsAverageMs>23&&graphicsScale>.7){graphicsScale=Math.max(.7,graphicsScale-.1);graphicsLastChange=qualityNow;applyGraphicsScale()}
  else if(graphicsAverageMs<17&&graphicsScale<1&&stableFor>4500){graphicsScale=Math.min(1,graphicsScale+.05);graphicsLastChange=qualityNow;applyGraphicsScale()}
- else window.__chaosGraphicsQuality={devicePixelRatio:window.devicePixelRatio||1,renderPixelRatio:renderer.getPixelRatio(),scale:graphicsScale,averageFrameMs:graphicsAverageMs};
+ else window.__chaosGraphicsQuality={devicePixelRatio:window.devicePixelRatio||1,renderPixelRatio:renderer.getPixelRatio(),scale:graphicsScale,averageFrameMs:graphicsAverageMs,canvasWidth:renderer.domElement.width,canvasHeight:renderer.domElement.height,target:'bis zu 60 FPS'};
  graphicsFrameTotal=0;graphicsFrameCount=0;graphicsWindowStart=qualityNow;
 }
+refreshQualityPanel(qualityNow);
 }
 
 const spectatorMode=new URLSearchParams(location.search).get('view')==='arena';
