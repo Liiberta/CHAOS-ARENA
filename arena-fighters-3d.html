@@ -589,17 +589,28 @@ const rimRock=new THREE.Mesh(new THREE.TorusGeometry(23.45,.32,10,120),rockLit);
 for(let i=0;i<32;i++){const a=i*Math.PI*2/32,r=20.8+(i%3)*.65,h=2.2+(i%5)*.8;const slab=new THREE.Mesh(new THREE.DodecahedronGeometry(1,1),i%3?rockLit:rockMat);slab.position.set(Math.cos(a)*r,-2.5-h*.28,Math.sin(a)*r);slab.scale.set(2.2,h,1.8);slab.rotation.set(.15*Math.sin(a),a,.12*Math.cos(a));worldBase.add(slab)}
 for(let i=0;i<17;i++){const a=i*2.399,r=9+(i%4)*3;const shard=new THREE.Mesh(new THREE.ConeGeometry(.65+(i%3)*.3,3+(i%4)*1.5,6),rockMat);shard.position.set(Math.cos(a)*r,-7.2-(i%3),Math.sin(a)*r);shard.rotation.z=Math.PI+(i%4)*.12;worldBase.add(shard)}
 window.__chaos3dPhase='Weltaufbau: Gebirgskulisse und Wolken';
-// Far valley: layered mountain ridges, distant mesas, atmospheric cloud banks.
-for(let row=0;row<3;row++)for(let i=0;i<13;i++){const a=-Math.PI*.82+i/12*Math.PI*.64,x=(i-6)*7+(row-1)*2,z=-31-row*10,h=9+(i%5)*3+row*2;const peak=new THREE.Mesh(new THREE.ConeGeometry(4.5+(i%3),h,7),row===0?rockLit:rockMat);peak.position.set(x,h*.38,z);peak.rotation.y=i*.4;scene.add(peak);if(i%2===0){const cap=new THREE.Mesh(new THREE.ConeGeometry(2.1,2.4,7),mat(0xc7d1c7,.01,1));cap.position.set(x,h*.88,z);scene.add(cap)}}
-// DISTANT ALPINE FOOTHILLS — broken ridgelines, scree fans and hardy pines give the mountain wall a readable foreground.
+// Shared high-detail source geometries avoid allocating dozens of identical GPU buffers.
+const distantPeakGeometries=new Map();
+const distantSnowGeo=new THREE.ConeGeometry(2.1,2.4,7);
+const distantSnowMat=new THREE.MeshStandardMaterial({color:0xc7d1c7,roughness:.92,metalness:.01});
+for(let row=0;row<3;row++)for(let i=0;i<13;i++){
+  const x=(i-6)*7+(row-1)*2,z=-31-row*10,h=9+(i%5)*3+row*2,r=4.5+(i%3);
+  const key=r+'|'+h;
+  let geometry=distantPeakGeometries.get(key);
+  if(!geometry){geometry=new THREE.ConeGeometry(r,h,7);distantPeakGeometries.set(key,geometry)}
+  const peak=new THREE.Mesh(geometry,row===0?rockLit:rockMat);peak.position.set(x,h*.38,z);peak.rotation.y=i*.4;scene.add(peak);
+  if(i%2===0){const cap=new THREE.Mesh(distantSnowGeo,distantSnowMat);cap.position.set(x,h*.88,z);scene.add(cap)}
+}
+// DISTANT ALPINE FOOTHILLS — shared sculpted rock geometry preserves shape detail while reducing allocations.
 const alpineFoothills=[],foothillPines=[];
+const foothillRockGeo=new THREE.DodecahedronGeometry(1,2);
 const foothillPineMat=[mat(0x263f36,.01,.98),mat(0x355747,.01,.96),mat(0x496b50,.01,.95)];
 for(let row=0;row<2;row++){
   const ridge=new THREE.Group();ridge.position.set(0,-1.7-row*.55,-27-row*5.2);scene.add(ridge);
   for(let i=0;i<19;i++){
     const x=-43+i*4.8+(row%2)*1.6,z=(i%3-1)*1.25;
-    const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(1.25+(i%4)*.26,2),i%3?rockLit:farRock);
-    rock.position.set(x,.35+(i%4)*.2,z);rock.scale.set(1.75,.7+(i%3)*.17,1.08);rock.rotation.set(.08*i,.37*i,.09*(i%2?1:-1));rock.castShadow=true;rock.receiveShadow=true;ridge.add(rock);
+    const rock=new THREE.Mesh(foothillRockGeo,i%3?rockLit:farRock);
+    const size=1.25+(i%4)*.26;rock.position.set(x,.35+(i%4)*.2,z);rock.scale.set(1.75*size,.7*size+(i%3)*.17,1.08*size);rock.rotation.set(.08*i,.37*i,.09*(i%2?1:-1));rock.castShadow=true;rock.receiveShadow=true;ridge.add(rock);
     if(i%2===0){
       const seam=new THREE.Mesh(new THREE.BoxGeometry(2.4,.09,.16),i%4?cliffShadowMat:cliffButtressMat);
       seam.position.set(x,.72+(i%3)*.2,z+.78);seam.rotation.z=.05*(i%3-1);ridge.add(seam);
@@ -613,9 +624,12 @@ for(let row=0;row<2;row++){
   }
   alpineFoothills.push(ridge);
 }
+window.__chaos3dPhase='Weltaufbau: Wolkenformationen';
 const cloudMat=new THREE.MeshStandardMaterial({color:0xf4f2e8,roughness:1,transparent:true,opacity:.48,depthWrite:false});
+const cloudPuffGeo=new THREE.IcosahedronGeometry(1,1);
 const cloudBanks=[];
-for(let i=0;i<18;i++){const cloud=new THREE.Group(),a=i/18*Math.PI*2,r=34+(i%4)*5;cloud.position.set(Math.cos(a)*r,5+(i%5)*1.3,Math.sin(a)*r-13);for(let j=0;j<5;j++){const puff=new THREE.Mesh(new THREE.IcosahedronGeometry(1.7+(j%3)*.5,1),cloudMat);puff.position.set((j-2)*1.05,Math.sin(j*2)*.35,Math.cos(j*3)*.55);puff.scale.y=.48;cloud.add(puff)}scene.add(cloud);cloudBanks.push({mesh:cloud,baseX:cloud.position.x,baseY:cloud.position.y,speed:.12+(i%4)*.035,phase:i*1.31})}
+for(let i=0;i<18;i++){const cloud=new THREE.Group(),a=i/18*Math.PI*2,r=34+(i%4)*5;cloud.position.set(Math.cos(a)*r,5+(i%5)*1.3,Math.sin(a)*r-13);for(let j=0;j<5;j++){const puff=new THREE.Mesh(cloudPuffGeo,cloudMat);puff.position.set((j-2)*1.05,Math.sin(j*2)*.35,Math.cos(j*3)*.55);const puffSize=1.7+(j%3)*.5;puff.scale.set(puffSize,puffSize*.48,puffSize);cloud.add(puff)}scene.add(cloud);cloudBanks.push({mesh:cloud,baseX:cloud.position.x,baseY:cloud.position.y,speed:.12+(i%4)*.035,phase:i*1.31})}
+window.__chaos3dPhase='Weltaufbau: Wolkenformationen abgeschlossen';
 /* VALLEY TERRACES — eight forested cliff shelves create a continuous world beyond the sanctuary rim.
    Each shelf combines layered geology, wind-shaped pines, a broken pilgrim ruin and a small crystal marker. */
 window.__chaos3dPhase='Weltaufbau: Bewaldete Felsenterrassen im Tal';
