@@ -125,7 +125,8 @@ if(qualityDebug){
 function refreshQualityPanel(now){
  if(!qualityPanel||now-qualityPanelAt<1000)return;qualityPanelAt=now;
  const q=window.__chaosGraphicsQuality||{},fps=graphicsAverageMs>0?1000/graphicsAverageMs:0;
- qualityPanel.textContent='CHAOS ARENA · GRAFIK\nRender: '+(q.canvasWidth||renderer.domElement.width)+' × '+(q.canvasHeight||renderer.domElement.height)+' px\nPixelverhältnis: '+(q.renderPixelRatio||renderer.getPixelRatio()).toFixed(2)+'×  ·  Skalierung: '+Math.round(graphicsScale*100)+'%\nBildrate: '+(fps?fps.toFixed(1)+' FPS':'wird gemessen')+'  ·  '+(graphicsAverageMs?graphicsAverageMs.toFixed(1)+' ms pro Bild':'—');
+ const draw=renderer.info.render,memory=renderer.info.memory;
+ qualityPanel.textContent='CHAOS ARENA · GRAFIK\nRender: '+(q.canvasWidth||renderer.domElement.width)+' × '+(q.canvasHeight||renderer.domElement.height)+' px\nPixelverhältnis: '+(q.renderPixelRatio||renderer.getPixelRatio()).toFixed(2)+'×  ·  Skalierung: '+Math.round(graphicsScale*100)+'%\nBildrate: '+(fps?fps.toFixed(1)+' FPS':'wird gemessen')+'  ·  '+(graphicsAverageMs?graphicsAverageMs.toFixed(1)+' ms/Bild':'—')+'\nDraw Calls: '+draw.calls+'  ·  Dreiecke: '+draw.triangles.toLocaleString('de-DE')+'\nGeometrien: '+memory.geometries+'  ·  Texturen: '+memory.textures;
 }
 applyGraphicsScale();
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;mount.appendChild(renderer.domElement);
@@ -2839,8 +2840,8 @@ if(spectatorMode){
 function resizeArenaRenderer(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();applyGraphicsScale()}
 addEventListener('resize',resizeArenaRenderer,{passive:true});
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden){if(animationFrameId)cancelAnimationFrame(animationFrameId);animationFrameId=0;}
- else if(!animationFrameId){clock.getDelta();animate();}
+ if(document.hidden){if(animationFrameId)cancelAnimationFrame(animationFrameId);animationFrameId=0;graphicsPreviousFrameAt=0;graphicsFrameTotal=0;graphicsFrameCount=0;graphicsWindowStart=performance.now();}
+ else if(!animationFrameId){clock.getDelta();graphicsPreviousFrameAt=0;graphicsFrameTotal=0;graphicsFrameCount=0;graphicsWindowStart=performance.now();animate();}
 });
 renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();window.__chaos3dPhase='Grafik pausiert – WebGL-Kontext wurde unterbrochen';const info=document.getElementById('netInfo');if(info){info.textContent='3D-Grafik pausiert – bitte kurz warten oder die Seite neu laden.';info.style.color='#ffcf91';}});
 renderer.domElement.addEventListener('webglcontextrestored',()=>{window.__chaos3dPhase='WebGL-Kontext wiederhergestellt';const info=document.getElementById('netInfo');if(info){info.textContent='3D-Grafik wiederhergestellt';info.style.color='#b8e9c8';}});
