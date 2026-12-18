@@ -2974,6 +2974,73 @@ for(let routeIndex=0;routeIndex<linkTrailRoutes.length;routeIndex++){
  }
 }
 
+
+/* EAGLE'S ROOST — a fully built overlook on the eastern outer valley rim.
+   A stepped stone terrace, open timber shelter, carved parapets and a beacon
+   make the far trail terminate at a readable destination rather than empty terrain. */
+window.__chaos3dPhase='Weltaufbau: Adlerhorst – Aussichtsterrasse am Ostrand';
+const eaglesRoost=new THREE.Group();
+const roostX=51.5,roostZ=-7.5,roostY=outerValleyHeight(roostX,roostZ)+.16;
+eaglesRoost.position.set(roostX,roostY,roostZ);eaglesRoost.rotation.y=-.22;scene.add(eaglesRoost);
+const roostStoneMat=mat(0x858477,.12,.9),roostCapMat=mat(0xb7ad96,.16,.78);
+const roostDarkMat=mat(0x4c554f,.04,.96),roostWoodMat=mat(0x594532,.16,.82);
+const roostBronzeMat=mat(0x947b51,.62,.44);
+const roostGlowMat=new THREE.MeshStandardMaterial({color:0xd9edcf,emissive:0x9abf9a,emissiveIntensity:.72,roughness:.28});
+const roostDeck=new THREE.Mesh(new THREE.CylinderGeometry(6.6,7.15,.62,12),roostStoneMat);
+roostDeck.position.y=.12;roostDeck.scale.z=.82;roostDeck.receiveShadow=true;roostDeck.castShadow=true;eaglesRoost.add(roostDeck);
+const roostUpper=new THREE.Mesh(new THREE.CylinderGeometry(5.65,6.1,.24,12),roostCapMat);
+roostUpper.position.y=.55;roostUpper.scale.z=.82;roostUpper.receiveShadow=true;eaglesRoost.add(roostUpper);
+const roostFloor=new THREE.Mesh(new THREE.CircleGeometry(5.55,48),roostDarkMat);
+roostFloor.rotation.x=-Math.PI/2;roostFloor.position.y=.69;roostFloor.scale.set(1,.82,1);eaglesRoost.add(roostFloor);
+for(let i=0;i<32;i++){
+ const a=i/32*Math.PI*2;
+ const seam=new THREE.Mesh(new THREE.BoxGeometry(.12,.035,.68),roostCapMat);
+ seam.position.set(Math.cos(a)*4.85,.72,Math.sin(a)*4.05);seam.rotation.y=-a;eaglesRoost.add(seam);
+}
+for(let i=0;i<22;i++){
+ const a=Math.PI*.12+i/21*Math.PI*.76;
+ const post=new THREE.Mesh(new THREE.BoxGeometry(.34,1.08,.38),roostStoneMat);
+ post.position.set(Math.cos(a)*5.75,.95,Math.sin(a)*4.62);post.castShadow=true;eaglesRoost.add(post);
+ const cap=new THREE.Mesh(new THREE.BoxGeometry(.48,.16,.5),roostCapMat);cap.position.copy(post.position);cap.position.y+=.58;eaglesRoost.add(cap);
+}
+const roostRailCurve=[];
+for(let i=0;i<=80;i++){const a=Math.PI*.12+i/80*Math.PI*.76;roostRailCurve.push(new THREE.Vector3(Math.cos(a)*5.75,1.55,Math.sin(a)*4.62))}
+const roostRail=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(roostRailCurve),100,.12,7,false),roostBronzeMat);eaglesRoost.add(roostRail);
+const roostShelter=new THREE.Group();roostShelter.position.set(-1.35,.72,-1.15);eaglesRoost.add(roostShelter);
+for(const x of [-1.75,1.75])for(const z of [-1.25,1.25]){
+ const beam=new THREE.Mesh(new THREE.BoxGeometry(.2,3.35,.2),roostWoodMat);beam.position.set(x,1.68,z);beam.castShadow=true;roostShelter.add(beam);
+ const foot=new THREE.Mesh(new THREE.CylinderGeometry(.22,.28,.42,7),roostStoneMat);foot.position.set(x,.22,z);roostShelter.add(foot);
+}
+const roostRoof=new THREE.Mesh(new THREE.ConeGeometry(3.05,1.42,4),roostWoodMat);
+roostRoof.position.y=3.72;roostRoof.rotation.y=Math.PI/4;roostRoof.scale.set(1,.9,.82);roostRoof.castShadow=true;roostShelter.add(roostRoof);
+const roostRidge=new THREE.Mesh(new THREE.BoxGeometry(4.5,.16,.18),roostBronzeMat);roostRidge.position.y=4.34;roostShelter.add(roostRidge);
+for(let side=0;side<2;side++){
+ const bench=new THREE.Group();bench.position.set(side?2.45:-2.45,.78,1.75);bench.rotation.y=side?-.35:.35;eaglesRoost.add(bench);
+ const seat=new THREE.Mesh(new THREE.BoxGeometry(1.65,.16,.48),roostWoodMat);seat.position.y=.62;bench.add(seat);
+ for(const x of [-.62,.62]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.14,.62,.16),roostStoneMat);leg.position.set(x,.31,0);bench.add(leg)}
+ const back=new THREE.Mesh(new THREE.BoxGeometry(1.65,.58,.12),roostWoodMat);back.position.set(0,1.02,-.2);bench.add(back);
+}
+const roostBeacon=new THREE.Group();roostBeacon.position.set(4.1,.72,-2.9);eaglesRoost.add(roostBeacon);
+const roostBeaconBase=new THREE.Mesh(new THREE.CylinderGeometry(.62,.82,.62,8),roostStoneMat);roostBeaconBase.position.y=.31;roostBeacon.add(roostBeaconBase);
+const roostBeaconShaft=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,2.25,8),roostBronzeMat);roostBeaconShaft.position.y=1.65;roostBeacon.add(roostBeaconShaft);
+const roostBeaconCrown=new THREE.Mesh(new THREE.OctahedronGeometry(.66,1),roostGlowMat);roostBeaconCrown.position.y=2.95;roostBeacon.add(roostBeaconCrown);
+const roostBeaconRing=new THREE.Mesh(new THREE.TorusGeometry(.78,.075,7,24),roostBronzeMat);roostBeaconRing.position.y=2.72;roostBeacon.add(roostBeaconRing);
+// A short flagstone approach climbs from the valley path to the terrace entrance.
+const roostApproachCurve=new THREE.CatmullRomCurve3([
+ new THREE.Vector3(-49,outerValleyHeight(-49,-24)+.2,-24),
+ new THREE.Vector3(-45,outerValleyHeight(-45,-20)+.2,-20),
+ new THREE.Vector3(-40,outerValleyHeight(-40,-16)+.2,-16),
+ new THREE.Vector3(-34,outerValleyHeight(-34,-12)+.2,-12)
+]);
+/* The approach is placed on the west-facing side of the terrace, aligned with the
+   existing west valley path; its last slabs meet the terrace edge. */
+for(let i=0;i<18;i++){
+ const u=(i+.5)/18,p=roostApproachCurve.getPointAt(u),t=roostApproachCurve.getTangentAt(u);
+ const slab=new THREE.Mesh(new THREE.BoxGeometry(1.15,.14,.86),i%4===0?roostCapMat:roostStoneMat);
+ slab.position.set(p.x,outerValleyHeight(p.x,p.z)+.24,p.z);
+ slab.rotation.y=Math.atan2(t.x,t.z);slab.castShadow=true;slab.receiveShadow=true;scene.add(slab);
+}
+
 /* OLD STONE CROSSINGS — three traversable-looking masonry bridges link the forest paths
    across the existing alpine streams. Each bridge follows its stream's local direction,
    with a shallow raised crown, segmented parapets, worn approach flags and warm lanterns. */
