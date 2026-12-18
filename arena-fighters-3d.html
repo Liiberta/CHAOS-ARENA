@@ -475,6 +475,31 @@ arenaCorbelBodies.instanceMatrix.needsUpdate=true;
 arenaCorbelShoulders.instanceMatrix.needsUpdate=true;
 arenaCorbelInlays.instanceMatrix.needsUpdate=true;
 scene.add(arenaCorbelBodies,arenaCorbelShoulders,arenaCorbelInlays);
+/* CONTINUOUS OUTER CORNICE — a shared segmented stone crown closes the top of the arena colonnade. */
+const arenaCorniceStoneGeo=new THREE.BoxGeometry(6.34,.22,.78);
+const arenaCorniceCapGeo=new THREE.BoxGeometry(6.34,.075,.86);
+const arenaCorniceBronzeGeo=new THREE.BoxGeometry(6.34,.035,.9);
+const arenaCorniceStone=new THREE.InstancedMesh(arenaCorniceStoneGeo,stoneLight,12);
+const arenaCorniceCap=new THREE.InstancedMesh(arenaCorniceCapGeo,darkStone,12);
+const arenaCorniceBronze=new THREE.InstancedMesh(arenaCorniceBronzeGeo,arenaColumnBronzeMat,12);
+const arenaCorniceDummy=new THREE.Object3D();
+for(let i=0;i<12;i++){
+ const a=(i+.5)*Math.PI/6;
+ const x=Math.cos(a)*12.8,z=Math.sin(a)*12.8;
+ const yaw=-(a+Math.PI/2);
+ arenaCorniceDummy.position.set(x,5.53,z);
+ arenaCorniceDummy.rotation.set(0,yaw,0);
+ arenaCorniceDummy.scale.set(1,1,1);arenaCorniceDummy.updateMatrix();
+ arenaCorniceStone.setMatrixAt(i,arenaCorniceDummy.matrix);
+ arenaCorniceDummy.position.y=5.68;arenaCorniceDummy.updateMatrix();
+ arenaCorniceCap.setMatrixAt(i,arenaCorniceDummy.matrix);
+ arenaCorniceDummy.position.y=5.735;arenaCorniceDummy.updateMatrix();
+ arenaCorniceBronze.setMatrixAt(i,arenaCorniceDummy.matrix);
+}
+arenaCorniceStone.instanceMatrix.needsUpdate=true;
+arenaCorniceCap.instanceMatrix.needsUpdate=true;
+arenaCorniceBronze.instanceMatrix.needsUpdate=true;
+scene.add(arenaCorniceStone,arenaCorniceCap,arenaCorniceBronze);
 window.__chaos3dPhase='Weltaufbau: Materialbibliothek wird vorbereitet';
 /* COMPLETE ENVIRONMENT ART PASS — grounded fantasy sanctuary in a vast floating valley.
    The original circular combat platform and all fighter/gameplay code remain untouched. */
