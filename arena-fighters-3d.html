@@ -3291,6 +3291,71 @@ for(let ri=0;ri<alpineRefuges.length;ri++){
 }
 window.__chaos3dPhase='Weltaufbau: Drei Rastplätze abgeschlossen';
 
+/* REFUGE KITCHEN GARDENS — small fenced herb plots, rain barrels and drying racks
+   give the three high-alpine stations a practical, inhabited edge. */
+window.__chaos3dPhase='Weltaufbau: Alpine Kräutergärten';
+const refugeGardenSoil=new THREE.MeshStandardMaterial({color:0x493d30,roughness:1});
+const refugeGardenLeaf=new THREE.MeshStandardMaterial({color:0x607a4d,roughness:.94});
+const refugeGardenLeafLight=new THREE.MeshStandardMaterial({color:0x87945d,roughness:.92});
+const refugeGardenMetal=new THREE.MeshStandardMaterial({color:0x4c5550,metalness:.58,roughness:.48});
+const refugeGardenBarrelGeo=new THREE.CylinderGeometry(.42,.46,1.05,10);
+const refugeGardenLeafGeo=new THREE.SphereGeometry(.16,6,5);
+const refugeGardenStemGeo=new THREE.CylinderGeometry(.025,.035,.42,5);
+const refugeGardens=[];
+for(let ri=0;ri<alpineRefuges.length;ri++){
+ const hut=alpineRefuges[ri].hut,garden=new THREE.Group();garden.position.copy(hut.position);garden.rotation.y=hut.rotation.y;scene.add(garden);
+ // Three raised beds, each with a dark soil inset and a varied, low herb canopy.
+ const bedCenters=[[-5.15,2.25],[-7.05,2.25],[-6.1,4.05]];
+ const herbs=[];
+ for(let bi=0;bi<bedCenters.length;bi++){
+  const [bx,bz]=bedCenters[bi];
+  const frame=new THREE.Mesh(new THREE.BoxGeometry(1.72,.38,1.42),refugeTimberMat);frame.position.set(bx,.27,bz);frame.castShadow=true;frame.receiveShadow=true;garden.add(frame);
+  const soil=new THREE.Mesh(new THREE.BoxGeometry(1.48,.055,1.18),refugeGardenSoil);soil.position.set(bx,.49,bz);garden.add(soil);
+  for(let n=0;n<9;n++){
+   const x=bx+((n%3)-1)*.43,z=bz+(Math.floor(n/3)-1)*.34,stem=new THREE.Mesh(refugeGardenStemGeo,refugeGardenLeaf);stem.position.set(x,.76,z);stem.rotation.z=.12*Math.sin(n*2+bi);stem.castShadow=true;garden.add(stem);
+   const leaf=new THREE.Mesh(refugeGardenLeafGeo,(n+bi)%3===0?refugeGardenLeafLight:refugeGardenLeaf);leaf.position.set(x+.08*Math.sin(n*3),.94+.05*Math.sin(n+bi),z+.06*Math.cos(n*2));leaf.scale.set(1.15,.62,.8);leaf.castShadow=true;garden.add(leaf);
+   herbs.push({leaf,stem,phase:ri*2+bi+n*.7});
+  }
+ }
+ // A split-rail fence protects the beds, with a hinged-looking gate at the path side.
+ for(const x of [-8.05,-4.25]){
+  for(const z of [1.35,3.0,4.65]){
+   const post=new THREE.Mesh(new THREE.BoxGeometry(.13,.92,.13),refugeTimberMat);post.position.set(x,.48,z);post.castShadow=true;garden.add(post);
+   const cap=new THREE.Mesh(new THREE.BoxGeometry(.2,.1,.2),refugeCourtyardStone);cap.position.set(x,.98,z);garden.add(cap);
+  }
+  for(const z of [2.15,3.05,3.95]){
+   const rail=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,1.72),refugeTimberMat);rail.position.set(x,.48,z);garden.add(rail);
+  }
+ }
+ for(const z of [1.35,4.65]){
+  for(const y of [.4,.78]){
+   const rail=new THREE.Mesh(new THREE.BoxGeometry(3.8,.12,.12),refugeTimberMat);rail.position.set(-6.15,y,z);rail.castShadow=true;garden.add(rail);
+  }
+ }
+ // Rainwater collection: barrel, iron hoops, lid and a short wooden downpipe.
+ const barrel=new THREE.Group();barrel.position.set(4.15,.16,2.45);garden.add(barrel);
+ const body=new THREE.Mesh(refugeGardenBarrelGeo,refugeTimberMat);body.position.y=.56;body.castShadow=true;barrel.add(body);
+ for(const y of [.22,.54,.88]){
+  const hoop=new THREE.Mesh(new THREE.TorusGeometry(.435,.025,5,12),refugeGardenMetal);hoop.position.y=y;hoop.rotation.x=Math.PI/2;barrel.add(hoop);
+ }
+ const lid=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.09,10),refugeCourtyardStone);lid.position.y=1.1;barrel.add(lid);
+ const spout=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,.5,7),refugeGardenMetal);spout.position.set(-.42,1.17,0);spout.rotation.z=Math.PI/2;barrel.add(spout);
+ const tap=new THREE.Mesh(new THREE.BoxGeometry(.16,.12,.12),refugeGardenMetal);tap.position.set(-.68,.52,0);barrel.add(tap);
+ // Drying frame with small bundles of gathered alpine herbs.
+ const rack=new THREE.Group();rack.position.set(-4.35,.2,5.65);garden.add(rack);
+ for(const x of [-.78,.78]){
+  const upright=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,1.9,6),refugeTimberMat);upright.position.set(x,.95,0);upright.castShadow=true;rack.add(upright);
+ }
+ const crossbar=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,1.75,7),refugeTimberMat);crossbar.rotation.z=Math.PI/2;crossbar.position.y=1.72;rack.add(crossbar);
+ for(let n=0;n<5;n++){
+  const bundle=new THREE.Mesh(new THREE.ConeGeometry(.13,.48,5),refugeGardenLeaf);bundle.position.set(-.55+n*.27,1.36,.04);bundle.rotation.z=Math.PI+.12*Math.sin(n);bundle.castShadow=true;rack.add(bundle);
+  const tie=new THREE.Mesh(new THREE.TorusGeometry(.13,.018,4,8),refugeSignFaceMat);tie.position.set(-.55+n*.27,1.48,.04);rack.add(tie);
+ }
+ refugeGardens.push({garden,herbs,phase:ri*1.4});
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+window.__chaos3dPhase='Weltaufbau: Drei alpine Kräutergärten abgeschlossen';
+
 /* SCULPTED RIDGE SPINES — layered, broken bedrock ribs rise from the valley floor
    and create intermediate silhouettes between the basin and distant alpine horizon. */
 window.__chaos3dPhase='Weltaufbau: Geologie – gestaffelte Felsrücken';
