@@ -3041,6 +3041,60 @@ await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;
 window.__chaos3dPhase='Weltaufbau: Südlicher Höhenweg abgeschlossen';
 await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
 
+
+/* SOUTHERN PILGRIM FORD — a real crossing closes the footpath over a clear
+   alpine runnel, with stone abutments, timber decking and low stream banks. */
+window.__chaos3dPhase='Weltaufbau: Südliche Pilgerfurt';
+const spFordPoint=southRidgeCurve.getPointAt(.075),spFordTangent=southRidgeCurve.getTangentAt(.075);
+const spFord=new THREE.Group();
+spFord.position.set(spFordPoint.x,outerValleyHeight(spFordPoint.x,spFordPoint.z),spFordPoint.z);
+spFord.rotation.y=Math.atan2(spFordTangent.x,spFordTangent.z);
+scene.add(spFord);
+const spFordStone=mat(0x77796e,.12,.94),spFordCap=mat(0xb1a991,.12,.86),spFordWood=mat(0x604a34,.06,.94),spFordWater=new THREE.MeshPhysicalMaterial({color:0x79aaa8,roughness:.16,metalness:.04,transparent:true,opacity:.8,clearcoat:.9});
+const spFordBox=(w,h,d,x,y,z,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;spFord.add(o);return o};
+for(const side of [-1,1]){
+ const abut=spFordBox(1.15,.62,3.55,side*2.7,.25,0,spFordStone);
+ const cap=spFordBox(1.38,.2,3.72,side*2.7,.66,0,spFordCap);
+ for(let k=0;k<3;k++){
+  const block=spFordBox(.9,.22,.92,side*(2.25+k*.42),.78,(k-1)*1.12,spFordStone);
+  block.rotation.y=(k-1)*.035;
+ }
+}
+spFordBox(5.25,.28,2.65,0,.91,0,spFordWood);
+for(let i=0;i<13;i++){
+ const plank=spFordBox(.34,.075,2.72,-2.42+i*.404,1.09,0,i%3===0?spFordCap:spFordWood);
+ plank.rotation.y=(i%2?1:-1)*.012;
+}
+for(const side of [-1,1]){
+ for(let k=0;k<5;k++){
+  const post=spFordBox(.18,.92,.18,-2.25+k*1.12,1.43,side*1.24,spFordWood);
+  if(k===0||k===4)post.scale.y=1.08;
+ }
+ const rail=spFordBox(4.85,.16,.18,0,1.82,side*1.24,spFordCap);
+ rail.rotation.z=side*.008;
+}
+const spFordFlowPoints=[];
+for(let i=0;i<=12;i++){
+ const x=-8+i*16/12,z=Math.sin(i*.48)*.35;
+ spFordFlowPoints.push(new THREE.Vector3(x,outerValleyHeight(spFordPoint.x+Math.cos(spFord.rotation.y)*x,spFordPoint.z-Math.sin(spFord.rotation.y)*x)-.12,z));
+}
+const spFordFlow=new THREE.CatmullRomCurve3(spFordFlowPoints);
+const spFordWaterMesh=new THREE.Mesh(new THREE.TubeGeometry(spFordFlow,48,.24,8,false),spFordWater);
+spFordWaterMesh.receiveShadow=true;spFord.add(spFordWaterMesh);
+for(let side of [-1,1]){
+ for(let i=0;i<9;i++){
+  const x=side*(3.6+i*.48),rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.42+(i%3)*.1,1),spFordStone);
+  rock.position.set(x,-.06+Math.sin(i*1.7)*.12,Math.sin(i*.8)*.72);rock.scale.set(1.25,.55,.92);rock.rotation.y=i*1.13;rock.castShadow=true;rock.receiveShadow=true;spFord.add(rock);
+ }
+}
+for(let i=0;i<4;i++){
+ const marker=new THREE.Group();marker.position.set((i%2?1:-1)*4.25,.05,(i<2?-1:1)*1.9);spFord.add(marker);
+ const stem=new THREE.Mesh(new THREE.CylinderGeometry(.07,.12,.9,6),spFordWood);stem.position.y=.45;stem.castShadow=true;marker.add(stem);
+ const cap=new THREE.Mesh(new THREE.BoxGeometry(.38,.16,.38),spFordCap);cap.position.y=.91;marker.add(cap);
+}
+await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
+window.__chaos3dPhase='Weltaufbau: Südliche Pilgerfurt abgeschlossen';
+
 /* CONNECTED VALLEY TRAILS — stone routes tie the western forest, northern slopes
    and eastern overlooks into the existing pilgrim road and pass. */
 window.__chaos3dPhase='Weltaufbau: Verbindungswege durch das Hochtal';
