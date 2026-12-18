@@ -1,35 +1,50 @@
-# CHAOS ARENA — Public multiplayer server
+# CHAOS ARENA — Online-PvP-Server
 
-This Node.js 20+ service hosts the authoritative WebSocket multiplayer rooms. GitHub Pages serves the game client; this separate service handles live matches.
+Der Node.js-20+-WebSocket-Server läuft getrennt von GitHub Pages. Der Browser verbindet sich bereits mit:
 
-## Deploy from an iPhone with Render
+`wss://chaos-arena-multiplayer.onrender.com`
 
-1. Open the Render Blueprint page: https://dashboard.render.com/blueprints
-2. Sign in and connect the GitHub account that owns `Liiberta/CHAOS-ARENA`.
-3. Select this repository and branch `Version-2`.
-4. Render reads the root `render.yaml`. Review the service and create/deploy it.
-5. When deployment finishes, copy the service URL, for example `https://your-service.onrender.com`. Its WebSocket address is the same hostname with `wss://`, for example `wss://your-service.onrender.com`.
-6. Open the arena in Safari, enter that `wss://` address in the server field, and join the same room from a second device/browser.
+## Bestehende Render-Konfiguration
 
-Render may require account verification or a payment method depending on its current policies and plan availability. A free instance, where available, may sleep when idle and take time to wake.
+Die Datei `/render.yaml` konfiguriert bereits den Render-Webservice:
 
-## Health check
+- Service: `chaos-arena-multiplayer`
+- Branch: `Version-2`
+- Root directory: `server`
+- Build: `npm install`
+- Start: `npm start`
+- Health check: `/health`
+- Auto deploy: aktiviert
 
-`GET /health` returns JSON with `ok: true`. The same HTTP server upgrades WebSocket connections for the game.
+**Keinen zweiten Render-Service mit demselben Namen anlegen.** Wenn der bestehende Render-Service mit diesem Repository und Branch verbunden ist, werden neue Commits auf `Version-2` automatisch ausgerollt.
 
-## Run locally
+## Status prüfen
+
+- Health: https://chaos-arena-multiplayer.onrender.com/health
+- WebSocket: `wss://chaos-arena-multiplayer.onrender.com`
+
+Ein gesunder Server antwortet auf `/health` mit JSON und `ok: true`. Der kostenlose Render-Tarif kann den Dienst bei Inaktivität schlafen legen; der erste Verbindungsversuch kann dann länger dauern.
+
+## Lokal starten
+
+Node.js 20 oder neuer:
 
 ```sh
+cd server
 npm install
 npm start
 ```
 
-The service listens on the `PORT` environment variable (default `8080`) and binds to `0.0.0.0`.
+Der Server verwendet `PORT` (Standard `8080`) und bindet an `0.0.0.0`.
 
-## Game protocol
+## Online-Spielregeln
 
-Clients send a `join` message with room, name, and fighterClass. The server broadcasts room snapshots at 20 Hz and authoritatively validates movement, combat, energy, knockouts, and round outcomes. Rooms support up to four connected clients.
+- Bis zu vier echte Spieler pro Raum; kein Bot-Zwang und keine KI-Wellen im Online-Modus.
+- Der Server verwaltet Positionen, Arena-Grenze, Leben, Energie, Treffer, Cooldowns und Rundenergebnis.
+- Blocken reduziert Schaden und Rückstoß. Ein zeitlich präziser Block innerhalb von 240 ms ist ein Perfect Parry: kein Schaden und kurze Unterbrechung des Angreifers.
+- Zustands-Snapshots laufen mit 20 Hz. WebSocket-Ping/Pong erkennt abgebrochene Verbindungen.
+- Raum-Host startet die Runde; alle Spieler müssen bereit sein.
 
-## Current limitations
+## Noch nicht enthalten
 
-This is an early multiplayer implementation. It has no persistent accounts, matchmaking, moderation, or production-grade abuse protection. Do not treat room codes as private or secure.
+Keine Benutzerkonten, Ranglisten mit dauerhafter Speicherung, automatisierte Gegnersuche, Moderation oder verteilte Mehrserver-Räume. Der Server ist ein erster spielbarer PvP-Backend-Stand und noch kein vollständig abgesicherter E-Sport-Dienst.
