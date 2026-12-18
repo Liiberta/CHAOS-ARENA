@@ -2932,6 +2932,57 @@ for(let sector=0;sector<4;sector++){
  const terrain=new THREE.Mesh(geo,sector%2?outerValleyGroundMat:outerValleyHeatherMat);terrain.material.side=THREE.DoubleSide;terrain.receiveShadow=true;scene.add(terrain);
  await new Promise(resolve=>requestAnimationFrame(resolve));
 }
+
+/* OLD STONE CROSSINGS — three traversable-looking masonry bridges link the forest paths
+   across the existing alpine streams. Each bridge follows its stream's local direction,
+   with a shallow raised crown, segmented parapets, worn approach flags and warm lanterns. */
+window.__chaos3dPhase='Weltaufbau: Historische Steinbrücken über die Gebirgsbäche';
+const crossingStoneMat=mat(0x85877d,.13,.86),crossingCapMat=mat(0xb1aa96,.12,.8);
+const crossingDarkMat=mat(0x4c5550,.08,.96),crossingBronzeMat=mat(0x806b4d,.62,.48);
+const crossingLanternMat=new THREE.MeshStandardMaterial({color:0xf2d6a0,emissive:0xc38b43,emissiveIntensity:1.15,roughness:.34});
+const crossingBridges=[{x:-35,z:-30,dx:9,dz:8},{x:39,z:-31,dx:-10,dz:9},{x:-31,z:31,dx:9,dz:-8}];
+for(let bi=0;bi<crossingBridges.length;bi++){
+ const spec=crossingBridges[bi],len=Math.hypot(spec.dx,spec.dz),tx=spec.dx/len,tz=spec.dz/len,nx=tz,nz=-tx;
+ const x=spec.x,z=spec.z,y=outerValleyHeight(x,z)+.42;
+ const bridge=new THREE.Group();bridge.position.set(x,y,z);bridge.rotation.y=Math.atan2(spec.dx,spec.dz);scene.add(bridge);
+ // Seven individually cut arch stones create a shallow, readable crown across the water.
+ for(let j=0;j<7;j++){
+  const u=(j-3)*.72,arch=.23*(1-(u/2.16)**2);
+  const slab=new THREE.Mesh(new THREE.BoxGeometry(.78,.42,2.55),j%3===0?crossingCapMat:crossingStoneMat);
+  slab.position.set(u,arch,0);slab.rotation.z=(j-3)*-.018;slab.castShadow=true;slab.receiveShadow=true;bridge.add(slab);
+  const voussoir=new THREE.Mesh(new THREE.BoxGeometry(.76,.19,2.62),crossingDarkMat);
+  voussoir.position.set(u,arch-.29,0);bridge.add(voussoir);
+ }
+ // Low stone parapets and inset bronze coping on both sides.
+ for(const side of [-1,1]){
+  const rail=new THREE.Mesh(new THREE.BoxGeometry(5.35,.48,.2),crossingStoneMat);
+  rail.position.set(0,.61,side*1.17);rail.castShadow=true;rail.receiveShadow=true;bridge.add(rail);
+  const coping=new THREE.Mesh(new THREE.BoxGeometry(5.48,.13,.28),crossingCapMat);
+  coping.position.set(0,.91,side*1.17);bridge.add(coping);
+  for(let j=0;j<5;j++){
+   const post=new THREE.Mesh(new THREE.BoxGeometry(.2,.48,.3),crossingCapMat);
+   post.position.set((j-2)*1.12,.91,side*1.17);post.castShadow=true;bridge.add(post);
+  }
+ }
+ // Lanterns at the two bridgeheads, with compact stone plinths and bronze housings.
+ for(const side of [-1,1]){
+  const px=side*2.9;
+  const plinth=new THREE.Mesh(new THREE.BoxGeometry(.62,.44,.62),crossingDarkMat);plinth.position.set(px,1.02,0);bridge.add(plinth);
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.13,.18,.72,8),crossingBronzeMat);stem.position.set(px,1.58,0);bridge.add(stem);
+  const lamp=new THREE.Mesh(new THREE.OctahedronGeometry(.2,1),crossingLanternMat);lamp.position.set(px,2.05,0);bridge.add(lamp);
+  const cap=new THREE.Mesh(new THREE.ConeGeometry(.29,.2,8),crossingBronzeMat);cap.position.set(px,2.32,0);bridge.add(cap);
+ }
+ // Irregular flagstone paths fade naturally into the valley floor at either bank.
+ for(const side of [-1,1])for(let k=0;k<5;k++){
+  const d=side*(1.9+k*.92),px=nx*d+tx*(.18*Math.sin(k*1.7+bi)),pz=nz*d+tz*(.18*Math.sin(k*1.7+bi));
+  const py=outerValleyHeight(x+px,z+pz)+.12;
+  const flag=new THREE.Mesh(new THREE.BoxGeometry(1.05,.17,.82),k%2?crossingStoneMat:crossingCapMat);
+  flag.position.set(px,py-y,pz);flag.rotation.y=(k%2-.5)*.12;flag.rotation.z=.025*Math.sin(k+bi);flag.castShadow=true;flag.receiveShadow=true;bridge.add(flag);
+ }
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+window.__chaos3dPhase='Weltaufbau: Historische Steinbrücken abgeschlossen';
+
 window.__chaos3dPhase='Weltaufbau: Großes Tal – Wälder und Felsrücken';
 const outerValleyTreeCount=84,outerValleyTrunks=new THREE.InstancedMesh(valleyPineTrunkGeo,wood,outerValleyTreeCount);
 const outerValleyCrowns=valleyPineCrownGeo.map((g,i)=>new THREE.InstancedMesh(g,valleyPineMats[i],outerValleyTreeCount));
