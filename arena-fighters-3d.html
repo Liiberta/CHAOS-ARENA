@@ -3193,6 +3193,50 @@ alpineBloomPetals.count=alpineBloomPetalCount;alpineBloomLeaves.count=alpineBloo
 for(const patch of [alpineBloomPetals,alpineBloomLeaves,alpineBloomCenters]){patch.castShadow=false;patch.receiveShadow=true;scene.add(patch)}
 window.__chaos3dPhase='Weltaufbau: Alpine Blütenwiesen abgeschlossen';
 
+/* HIGH-ALPINE REFUGES — three small stone-and-timber shelters give the distant
+   footpaths a destination and human scale without competing with the main sanctuary. */
+window.__chaos3dPhase='Weltaufbau: Hochgebirgshütten und Rastplätze';
+const refugeStoneMat=new THREE.MeshStandardMaterial({color:0x77796f,roughness:.96});
+const refugeTimberMat=new THREE.MeshStandardMaterial({color:0x594638,roughness:.92});
+const refugeRoofMat=new THREE.MeshStandardMaterial({color:0x3e5149,roughness:.9});
+const refugeWindowMat=new THREE.MeshStandardMaterial({color:0xffc77d,emissive:0xb86a2b,emissiveIntensity:.75,roughness:.35});
+const refugeLanternMat=new THREE.MeshStandardMaterial({color:0xffd69a,emissive:0xe08b3d,emissiveIntensity:1.15,roughness:.28});
+const refugeSpecs=[
+ {x:-51.5,z:-48.1,angle:-.72},
+ {x:52.1,z:-49.2,angle:.72},
+ {x:-49.2,z:49.1,angle:2.35}
+];
+const alpineRefuges=[];
+for(let ri=0;ri<refugeSpecs.length;ri++){
+ const spec=refugeSpecs[ri],y=outerValleyHeight(spec.x,spec.z),hut=new THREE.Group();
+ hut.position.set(spec.x,y,spec.z);hut.rotation.y=spec.angle;scene.add(hut);
+ const plinth=new THREE.Mesh(new THREE.BoxGeometry(4.5,.48,3.55),refugeStoneMat);plinth.position.y=.24;plinth.castShadow=true;plinth.receiveShadow=true;hut.add(plinth);
+ const walls=new THREE.Mesh(new THREE.BoxGeometry(3.75,2.25,2.85),refugeTimberMat);walls.position.y=1.58;walls.castShadow=true;walls.receiveShadow=true;hut.add(walls);
+ const frontStone=new THREE.Mesh(new THREE.BoxGeometry(3.95,.48,3.02),refugeStoneMat);frontStone.position.y=.62;frontStone.castShadow=true;hut.add(frontStone);
+ const door=new THREE.Mesh(new THREE.BoxGeometry(.78,1.58,.09),refugeStoneMat);door.position.set(0,1.43,1.48);hut.add(door);
+ const doorInset=new THREE.Mesh(new THREE.BoxGeometry(.58,1.35,.035),refugeTimberMat);doorInset.position.set(0,1.44,1.54);hut.add(doorInset);
+ for(const side of [-1,1]){
+  const windowFrame=new THREE.Mesh(new THREE.BoxGeometry(.78,.82,.13),refugeStoneMat);windowFrame.position.set(side*1.12,1.85,1.49);hut.add(windowFrame);
+  const windowGlow=new THREE.Mesh(new THREE.BoxGeometry(.53,.58,.055),refugeWindowMat);windowGlow.position.set(side*1.12,1.85,1.57);hut.add(windowGlow);
+  const mullion=new THREE.Mesh(new THREE.BoxGeometry(.055,.58,.035),refugeTimberMat);mullion.position.set(side*1.12,1.85,1.61);hut.add(mullion);
+  const porchPost=new THREE.Mesh(new THREE.CylinderGeometry(.075,.09,2.05,7),refugeTimberMat);porchPost.position.set(side*1.62,1.2,1.78);porchPost.castShadow=true;hut.add(porchPost);
+  const beam=new THREE.Mesh(new THREE.BoxGeometry(.14,.16,2.2),refugeTimberMat);beam.position.set(side*1.62,2.22,.7);beam.rotation.x=-.12;hut.add(beam);
+ }
+ const roofA=new THREE.Mesh(new THREE.BoxGeometry(2.28,.2,3.55),refugeRoofMat);roofA.position.set(-.98,2.92,0);roofA.rotation.z=-.49;roofA.castShadow=true;hut.add(roofA);
+ const roofB=new THREE.Mesh(new THREE.BoxGeometry(2.28,.2,3.55),refugeRoofMat);roofB.position.set(.98,2.92,0);roofB.rotation.z=.49;roofB.castShadow=true;hut.add(roofB);
+ const ridgeCap=new THREE.Mesh(new THREE.BoxGeometry(.2,.22,3.68),refugeTimberMat);ridgeCap.position.set(0,3.48,0);hut.add(ridgeCap);
+ const chimney=new THREE.Mesh(new THREE.BoxGeometry(.48,1.15,.52),refugeStoneMat);chimney.position.set(-1.12,3.38,-.72);chimney.castShadow=true;hut.add(chimney);
+ const chimneyCap=new THREE.Mesh(new THREE.BoxGeometry(.68,.16,.7),refugeStoneMat);chimneyCap.position.set(-1.12,4,-.72);hut.add(chimneyCap);
+ const step=new THREE.Mesh(new THREE.BoxGeometry(1.35,.2,.65),refugeStoneMat);step.position.set(0,.35,2.05);step.castShadow=true;hut.add(step);
+ const lampGroup=new THREE.Group();lampGroup.position.set(1.86,2.02,1.58);hut.add(lampGroup);
+ const lampFrame=new THREE.Mesh(new THREE.BoxGeometry(.22,.38,.22),refugeTimberMat);lampFrame.position.y=-.12;lampGroup.add(lampFrame);
+ const lampGlow=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),refugeLanternMat);lampGlow.position.y=-.1;lampGroup.add(lampGlow);
+ const sign=new THREE.Mesh(new THREE.BoxGeometry(1.05,.24,.08),refugeTimberMat);sign.position.set(0,2.62,1.53);hut.add(sign);
+ alpineRefuges.push({hut,lampGlow,phase:ri*1.8});
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+window.__chaos3dPhase='Weltaufbau: Drei Hochgebirgshütten abgeschlossen';
+
 /* SCULPTED RIDGE SPINES — layered, broken bedrock ribs rise from the valley floor
    and create intermediate silhouettes between the basin and distant alpine horizon. */
 window.__chaos3dPhase='Weltaufbau: Geologie – gestaffelte Felsrücken';
