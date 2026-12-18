@@ -309,6 +309,31 @@ for(let pillar=0;pillar<12;pillar++){
 arenaCapitalRosettes.instanceMatrix.needsUpdate=true;
 arenaCapitalStuds.instanceMatrix.needsUpdate=true;
 scene.add(arenaCapitalRosettes,arenaCapitalStuds);
+/* COLUMN HERALDRIC PANELS — four recessed bronze-and-stone vertical cartouches per pillar. */
+const arenaColumnPanelGeo=new THREE.BoxGeometry(.17,1.72,.045);
+const arenaColumnPanelInlayGeo=new THREE.BoxGeometry(.026,1.38,.018);
+const arenaColumnPanelFrame=new THREE.InstancedMesh(arenaColumnPanelGeo,arenaColumnBronzeMat,48);
+const arenaColumnPanelInlay=new THREE.InstancedMesh(arenaColumnPanelInlayGeo,arenaColumnGlowMat,48);
+const arenaColumnPanelDummy=new THREE.Object3D();
+let arenaPanelIndex=0;
+for(let pillar=0;pillar<12;pillar++){
+ const a=pillar*Math.PI/6,cx=Math.cos(a)*12.8,cz=Math.sin(a)*12.8;
+ for(let face=0;face<4;face++){
+  const angle=a+face*Math.PI/2,rotationY=Math.PI/2-angle;
+  const nx=Math.cos(angle),nz=Math.sin(angle);
+  arenaColumnPanelDummy.position.set(cx+nx*.438,2.38,cz+nz*.438);
+  arenaColumnPanelDummy.rotation.set(0,rotationY,0);
+  arenaColumnPanelDummy.scale.set(1,1,1);arenaColumnPanelDummy.updateMatrix();
+  arenaColumnPanelFrame.setMatrixAt(arenaPanelIndex,arenaColumnPanelDummy.matrix);
+  arenaColumnPanelDummy.position.set(cx+nx*.466,2.38,cz+nz*.466);
+  arenaColumnPanelDummy.scale.set(.55,1,.7);arenaColumnPanelDummy.updateMatrix();
+  arenaColumnPanelInlay.setMatrixAt(arenaPanelIndex,arenaColumnPanelDummy.matrix);
+  arenaPanelIndex++;
+ }
+}
+arenaColumnPanelFrame.instanceMatrix.needsUpdate=true;
+arenaColumnPanelInlay.instanceMatrix.needsUpdate=true;
+scene.add(arenaColumnPanelFrame,arenaColumnPanelInlay);
 window.__chaos3dPhase='Weltaufbau: Materialbibliothek wird vorbereitet';
 /* COMPLETE ENVIRONMENT ART PASS — grounded fantasy sanctuary in a vast floating valley.
    The original circular combat platform and all fighter/gameplay code remain untouched. */
