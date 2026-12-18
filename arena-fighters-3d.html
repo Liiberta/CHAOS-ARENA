@@ -386,6 +386,34 @@ arenaColumnLowerCourses.instanceMatrix.needsUpdate=true;
 arenaColumnUpperCourses.instanceMatrix.needsUpdate=true;
 arenaColumnFoundationBands.instanceMatrix.needsUpdate=true;
 scene.add(arenaColumnLowerCourses,arenaColumnUpperCourses,arenaColumnFoundationBands);
+/* PERIMETER ARCHITRAVE — twelve elevated stone lintels visually unite the column crowns into one sanctuary ring. */
+const arenaArchitraveGeo=new THREE.BoxGeometry(6.34,.34,.58);
+const arenaArchitraveCapGeo=new THREE.BoxGeometry(6.34,.075,.68);
+const arenaArchitraveInlayGeo=new THREE.BoxGeometry(6.12,.035,.035);
+const arenaArchitraves=new THREE.InstancedMesh(arenaArchitraveGeo,stoneLight,12);
+const arenaArchitraveCaps=new THREE.InstancedMesh(arenaArchitraveCapGeo,darkStone,12);
+const arenaArchitraveInlays=new THREE.InstancedMesh(arenaArchitraveInlayGeo,arenaColumnBronzeMat,12);
+const arenaArchitraveDummy=new THREE.Object3D();
+for(let span=0;span<12;span++){
+ const a=span*Math.PI/6,next=a+Math.PI/6;
+ const x1=Math.cos(a)*12.8,z1=Math.sin(a)*12.8;
+ const x2=Math.cos(next)*12.8,z2=Math.sin(next)*12.8;
+ const dx=x2-x1,dz=z2-z1,midX=(x1+x2)/2,midZ=(z1+z2)/2;
+ const yaw=-Math.atan2(dz,dx);
+ arenaArchitraveDummy.position.set(midX,5.12,midZ);
+ arenaArchitraveDummy.rotation.set(0,yaw,0);
+ arenaArchitraveDummy.scale.set(1,1,1);arenaArchitraveDummy.updateMatrix();
+ arenaArchitraves.setMatrixAt(span,arenaArchitraveDummy.matrix);
+ arenaArchitraveDummy.position.y=5.325;arenaArchitraveDummy.updateMatrix();
+ arenaArchitraveCaps.setMatrixAt(span,arenaArchitraveDummy.matrix);
+ arenaArchitraveDummy.position.set(midX,5.17,midZ);
+ arenaArchitraveDummy.scale.set(1,1,1);arenaArchitraveDummy.updateMatrix();
+ arenaArchitraveInlays.setMatrixAt(span,arenaArchitraveDummy.matrix);
+}
+arenaArchitraves.instanceMatrix.needsUpdate=true;
+arenaArchitraveCaps.instanceMatrix.needsUpdate=true;
+arenaArchitraveInlays.instanceMatrix.needsUpdate=true;
+scene.add(arenaArchitraves,arenaArchitraveCaps,arenaArchitraveInlays);
 window.__chaos3dPhase='Weltaufbau: Materialbibliothek wird vorbereitet';
 /* COMPLETE ENVIRONMENT ART PASS — grounded fantasy sanctuary in a vast floating valley.
    The original circular combat platform and all fighter/gameplay code remain untouched. */
