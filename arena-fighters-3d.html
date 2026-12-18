@@ -3751,7 +3751,7 @@ for(let ri=0;ri<valleyTransitionRoutes.length;ri++){
   }
  }
  for(let i=0;i<steps;i++)for(let j=0;j<across;j++){
-  const a=i*(across+1)+j,b=a+across+1;indices.push(a,b,a+1,a+1,b,b+1);
+  const a=i*(across+1)+j,b=a+across+1;indices.push(a,a+1,b,a+1,b+1,b);
  }
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));geo.setIndex(indices);geo.computeVertexNormals();
  const shelf=new THREE.Mesh(geo,valleyTransitionMat);shelf.receiveShadow=true;scene.add(shelf);
