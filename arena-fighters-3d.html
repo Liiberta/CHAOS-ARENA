@@ -3582,6 +3582,44 @@ slopeScree.count=slopeScreeCount;slopeScreeDark.count=slopeScreeCount;
 slopeScree.castShadow=true;slopeScree.receiveShadow=true;slopeScreeDark.receiveShadow=true;
 scene.add(slopeScreeDark);scene.add(slopeScree);
 window.__chaos3dPhase='Weltaufbau: Waldhänge – abgeschlossen';
+
+/* FOREST SLOPE UNDERGROWTH — ferns and moss settle into the root-bound scree. */
+window.__chaos3dPhase='Weltaufbau: Waldhänge – Farnpolster';
+const slopeFernGeo=new THREE.ConeGeometry(.22,.72,6,2);
+const slopeFernMatA=mat(0x405c3c,.02,.98),slopeFernMatB=mat(0x61734a,.025,.96);
+const slopeMossGeo=new THREE.DodecahedronGeometry(1,1);
+const slopeMossMat=mat(0x52654a,.02,1);
+const slopeFernsA=new THREE.InstancedMesh(slopeFernGeo,slopeFernMatA,192);
+const slopeFernsB=new THREE.InstancedMesh(slopeFernGeo,slopeFernMatB,192);
+const slopeMoss=new THREE.InstancedMesh(slopeMossGeo,slopeMossMat,96);
+const slopePlantDummy=new THREE.Object3D();let slopeFernAcount=0,slopeFernBcount=0,slopeMossCount=0;
+for(let si=0;si<forestEdgeRoutes.length;si++){
+ const curve=new THREE.CatmullRomCurve3(forestEdgeRoutes[si].map(([x,z])=>new THREE.Vector3(x,outerValleyHeight(x,z),z)));
+ for(let j=0;j<24;j++){
+  const u=(j+.35)/24,p=curve.getPointAt(u),t=curve.getTangentAt(u),len=Math.hypot(t.x,t.z)||1;
+  for(let side of [-1,1]){
+   const nX=t.z/len*side,nZ=-t.x/len*side;
+   const rand=slopeRand(j+si*307+side*41);
+   const x=p.x+nX*(2.5+rand*3.1),z=p.z+nZ*(2.5+rand*3.1),y=outerValleyHeight(x,z);
+   const height=.55+slopeRand(j+si*331+side*53)*.48;
+   slopePlantDummy.position.set(x,y+height*.43,z);slopePlantDummy.scale.set(.72,height,.72);slopePlantDummy.rotation.set(.08,rand*Math.PI*2,.12*(rand-.5));slopePlantDummy.updateMatrix();
+   (rand>.5?slopeFernsA:slopeFernsB).setMatrixAt(rand>.5?slopeFernAcount++:slopeFernBcount++,slopePlantDummy.matrix);
+   if(j%2===0&&slopeMossCount<96){
+    slopePlantDummy.position.set(x+nX*.32,y+.08,z+nZ*.32);
+    const m=.22+slopeRand(j+si*367+side*61)*.2;
+    slopePlantDummy.scale.set(m*1.7,m*.48,m);slopePlantDummy.rotation.set(.1,rand*6,.08);slopePlantDummy.updateMatrix();
+    slopeMoss.setMatrixAt(slopeMossCount++,slopePlantDummy.matrix);
+   }
+  }
+ }
+ window.__chaos3dPhase='Weltaufbau: Waldhänge – Farnpolster '+(si+1)+' von 4';
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+slopeFernsA.count=slopeFernAcount;slopeFernsB.count=slopeFernBcount;slopeMoss.count=slopeMossCount;
+slopeFernsA.castShadow=true;slopeFernsB.castShadow=true;slopeMoss.castShadow=true;slopeMoss.receiveShadow=true;
+scene.add(slopeMoss);scene.add(slopeFernsA);scene.add(slopeFernsB);
+window.__chaos3dPhase='Weltaufbau: Waldhänge – Farnpolster abgeschlossen';
+
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
 await new Promise(resolve=>requestAnimationFrame(resolve));
