@@ -2652,6 +2652,44 @@ for(let i=0;i<outerValleyStreams.length;i++){
  await new Promise(resolve=>requestAnimationFrame(resolve));
 }
 
+
+/* SCULPTED RIDGE SPINES — layered, broken bedrock ribs rise from the valley floor
+   and create intermediate silhouettes between the basin and distant alpine horizon. */
+window.__chaos3dPhase='Weltaufbau: Geologie – gestaffelte Felsrücken';
+const spineRockGeo=new THREE.DodecahedronGeometry(1,1);
+const spineDarkMat=mat(0x46534f,.035,.99),spineMidMat=mat(0x68736b,.045,.97),spineLightMat=mat(0x929184,.06,.94);
+const spineDark=new THREE.InstancedMesh(spineRockGeo,spineDarkMat,112);
+const spineMain=new THREE.InstancedMesh(spineRockGeo,spineMidMat,112);
+const spineCrests=new THREE.InstancedMesh(spineRockGeo,spineLightMat,72);
+const spineDummy=new THREE.Object3D();
+const spineRoutes=[
+ [[-42,-29],[-35,-35],[-27,-39],[-18,-42],[-8,-43],[3,-42],[13,-39],[22,-34],[30,-28]],
+ [[42,-22],[46,-14],[48,-5],[48,5],[45,15],[40,24],[34,31]],
+ [[-32,34],[-25,39],[-16,43],[-6,46],[5,47],[16,45],[26,41],[34,35]],
+ [[-47,-5],[-48,5],[-46,15],[-42,24],[-36,31]]
+];
+let spineIndex=0,spineCrestIndex=0;
+for(let ri=0;ri<spineRoutes.length;ri++){
+ const curve=new THREE.CatmullRomCurve3(spineRoutes[ri].map(([x,z])=>new THREE.Vector3(x,outerValleyHeight(x,z),z)));
+ const pieces=28;
+ for(let i=0;i<pieces;i++){
+  const u=(i+.5)/pieces,p=curve.getPointAt(u),t=curve.getTangentAt(u),wave=Math.sin(i*1.71+ri*2.2),scale=.8+((i*7+ri*3)%9)*.13;
+  const x=p.x,y=outerValleyHeight(p.x,p.z),z=p.z;
+  spineDummy.position.set(x,y+.28*scale,z);spineDummy.scale.set(scale*1.55,scale*.78,scale*1.05);spineDummy.rotation.set(.08*wave,Math.atan2(t.x,t.z)+.16*wave,.09*Math.cos(i+ri));spineDummy.updateMatrix();spineDark.setMatrixAt(spineIndex,spineDummy.matrix);
+  spineDummy.position.set(x+t.z*.42,y+.72*scale,z-t.x*.42);spineDummy.scale.set(scale*1.18,scale*(1.15+.18*Math.sin(i)),scale*.92);spineDummy.rotation.set(.12*Math.sin(i),Math.atan2(t.x,t.z)+.22*wave,.12*Math.cos(i*.8));spineDummy.updateMatrix();spineMain.setMatrixAt(spineIndex,spineDummy.matrix);
+  if(i%2===0&&spineCrestIndex<72){
+   spineDummy.position.set(x-t.z*.12,y+1.23*scale,z+t.x*.12);spineDummy.scale.set(scale*.92,scale*.52,scale*.78);spineDummy.rotation.set(.08*Math.cos(i),Math.atan2(t.x,t.z)+.3*wave,.08*Math.sin(i));spineDummy.updateMatrix();spineCrests.setMatrixAt(spineCrestIndex++,spineDummy.matrix);
+  }
+  spineIndex++;
+ }
+ window.__chaos3dPhase='Weltaufbau: Geologie – Felsrücken '+(ri+1)+' von 4';
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+spineDark.count=spineIndex;spineMain.count=spineIndex;spineCrests.count=spineCrestIndex;
+for(const ridge of [spineDark,spineMain,spineCrests]){ridge.castShadow=true;ridge.receiveShadow=true;scene.add(ridge)}
+window.__chaos3dPhase='Weltaufbau: Geologie – Felsrücken abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
+
 /* OUTER ALPINE HORIZON — a broken ring of distant ridgelines gives the new valley
    a readable horizon instead of an abrupt terrain edge. */
 window.__chaos3dPhase='Weltaufbau: Äußerer Gebirgshorizont';
