@@ -4465,6 +4465,53 @@ for(let k=0;k<8;k++){
  mark.position.set(arrivalEmblemX+Math.cos(a)*.68,.255,arrivalEmblemZ+Math.sin(a)*.68);mark.rotation.y=-a;scene.add(mark);
 }
 window.__chaos3dPhase='Weltaufbau: Zeremonienvorplatz abgeschlossen';
+/* TWIN SANCTUARY GARDEN TERRACES — mirrored raised courts flank the axial
+   approach, with carved retaining courses, pergola colonnades and planted beds. */
+window.__chaos3dPhase='Weltaufbau: Seitenterrassen – Steinpodeste';
+const flankStone=mat(0x9d988b,.12,.88),flankPale=mat(0xc0b8a6,.1,.78),flankShadow=mat(0x515b56,.12,.94),flankBronze=mat(0xb3945e,.6,.43);
+const flankWood=new THREE.MeshStandardMaterial({color:0x594a39,roughness:.92});
+const flankLeafA=new THREE.MeshStandardMaterial({color:0x526d49,roughness:1}),flankLeafB=new THREE.MeshStandardMaterial({color:0x748052,roughness:1});
+const flankFlowerA=new THREE.MeshStandardMaterial({color:0xc56f91,roughness:.8}),flankFlowerB=new THREE.MeshStandardMaterial({color:0xe3c47b,roughness:.8});
+function flankPoint(r,l,side){return {x:arrivalUx*r+arrivalNx*l*side,z:arrivalUz*r+arrivalNz*l*side}}
+for(const side of [-1,1]){
+ const c=flankPoint(20.3,7.35,side),court=new THREE.Group();court.position.set(c.x,0,c.z);court.rotation.y=arrivalAxis;scene.add(court);
+ const foundation=new THREE.Mesh(new THREE.BoxGeometry(6.6,.72,9.1),flankShadow);foundation.position.y=.28;foundation.castShadow=true;foundation.receiveShadow=true;court.add(foundation);
+ const deck=new THREE.Mesh(new THREE.BoxGeometry(6.38,.22,8.88),flankStone);deck.position.y=.72;deck.castShadow=true;deck.receiveShadow=true;court.add(deck);
+ const coping=new THREE.Mesh(new THREE.BoxGeometry(6.72,.18,9.22),flankPale);coping.position.y=.83;coping.castShadow=true;court.add(coping);
+ for(const l of [-1,1]){
+  const trim=new THREE.Mesh(new THREE.BoxGeometry(.09,.055,8.9),flankBronze);trim.position.set(l*3.23,.94,0);court.add(trim);
+ }
+ // Four fluted square supports and a restrained open pergola roof.
+ for(const l of [-2.48,2.48])for(const z of [-3.35,3.35]){
+  const base=new THREE.Mesh(new THREE.BoxGeometry(.82,.34,.82),flankShadow);base.position.set(l,1.05,z);base.castShadow=true;court.add(base);
+  const shaft=new THREE.Mesh(new THREE.BoxGeometry(.48,2.5,.48),flankPale);shaft.position.set(l,2.45,z);shaft.castShadow=true;shaft.receiveShadow=true;court.add(shaft);
+  for(let k=0;k<4;k++){const rib=new THREE.Mesh(new THREE.BoxGeometry(.055,2.18,.055),flankBronze);rib.position.set(l+(k-1.5)*.105,2.45,z+.255);court.add(rib)}
+  const cap=new THREE.Mesh(new THREE.BoxGeometry(.76,.22,.76),flankStone);cap.position.set(l,3.82,z);cap.castShadow=true;court.add(cap);
+ }
+ for(const z of [-3.35,3.35]){
+  const beam=new THREE.Mesh(new THREE.BoxGeometry(5.65,.3,.38),flankStone);beam.position.set(0,3.98,z);beam.castShadow=true;court.add(beam);
+ }
+ for(let k=0;k<5;k++){const slat=new THREE.Mesh(new THREE.BoxGeometry(5.4,.13,.2),flankWood);slat.position.set(0,4.12,-2.5+k*1.25);court.add(slat)}
+ // Long stone planters along the inner and outer edges.
+ for(const l of [-2.72,2.72]){
+  const trough=new THREE.Mesh(new THREE.BoxGeometry(.72,.42,5.55),flankShadow);trough.position.set(l,1.12,0);trough.castShadow=true;trough.receiveShadow=true;court.add(trough);
+  const soil=new THREE.Mesh(new THREE.BoxGeometry(.57,.09,5.34),mat(0x423e32,.0,1));soil.position.set(l,1.36,0);court.add(soil);
+  const bushGeo=new THREE.IcosahedronGeometry(.28,1),bushes=new THREE.InstancedMesh(bushGeo,flankLeafA,18),dummy=new THREE.Object3D();
+  for(let i=0;i<18;i++){dummy.position.set(l+(i%3-1)*.12,1.63+(i%4)*.045,-2.45+i*.285);dummy.scale.set(.82+(i%3)*.16,.78+(i%4)*.12,.9);dummy.rotation.set(.1*i,.7*i,.08*i);dummy.updateMatrix();bushes.setMatrixAt(i,dummy.matrix)}
+  bushes.castShadow=true;court.add(bushes);
+ }
+ // Flower clusters soften the stone edges without cluttering the walkway.
+ const flowerGeo=new THREE.SphereGeometry(.105,7,6),flowerMesh=new THREE.InstancedMesh(flowerGeo,flankFlowerA,36),flowerMesh2=new THREE.InstancedMesh(flowerGeo,flankFlowerB,30),flowerDummy=new THREE.Object3D();
+ for(let i=0;i<36;i++){const l=(i%2?1:-1)*(2.65+(i%4)*.055),z=-2.5+Math.floor(i/2)*.285;flowerDummy.position.set(l,1.72+(i%3)*.035,z);flowerDummy.scale.set(.85,1.1,.85);flowerDummy.updateMatrix();flowerMesh.setMatrixAt(i,flowerDummy.matrix)}
+ for(let i=0;i<30;i++){const l=(i%2?1:-1)*(2.68+(i%3)*.045),z=-2.35+Math.floor(i/2)*.31;flowerDummy.position.set(l,1.77+(i%2)*.03,z);flowerDummy.scale.set(.72,.9,.72);flowerDummy.updateMatrix();flowerMesh2.setMatrixAt(i,flowerDummy.matrix)}
+ court.add(flowerMesh);court.add(flowerMesh2);
+ // A small bronze-and-stone crest marks the outward-facing end.
+ const crestBase=new THREE.Mesh(new THREE.BoxGeometry(1.05,.16,.72),flankBronze);crestBase.position.set(0,1.02,4.18);court.add(crestBase);
+ const crest=new THREE.Mesh(new THREE.OctahedronGeometry(.42,1),causewayCrystal);crest.position.set(0,1.48,4.18);crest.scale.set(.75,1.35,.55);court.add(crest);
+}
+window.__chaos3dPhase='Weltaufbau: Seitenterrassen abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
+
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
 await new Promise(resolve=>requestAnimationFrame(resolve));
