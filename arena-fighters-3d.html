@@ -8851,6 +8851,46 @@ for(let i=0;i<8;i++){
  arenaFlagMeshes.push({mesh:flag,base:Float32Array.from(flagGeo.attributes.position.array),phase:i*.73});
 }
 
+
+/* ARENA CONCOURSE FOUNDATION — the grandstand now rests on a continuous
+   annular stone deck instead of appearing suspended above the void. The
+   concourse joins the combat floor, radial aisles and all four gate thresholds. */
+window.__chaos3dPhase='Weltabschluss: Fundament und Umgang der Hauptarena';
+const arenaFoundation=new THREE.Group();scene.add(arenaFoundation);
+const arenaFoundationDark=mat(0x3d4748,.12,.94),arenaFoundationStone=mat(0x777e78,.15,.86),arenaFoundationPale=mat(0xb0a58d,.2,.72),arenaFoundationBronze=mat(0x9b8051,.58,.48);
+const arenaDeck=new THREE.Mesh(new THREE.RingGeometry(11.05,19.18,192,2),arenaFoundationDark);
+arenaDeck.rotation.x=-Math.PI/2;arenaDeck.position.y=-.105;arenaDeck.receiveShadow=true;arenaDeck.castShadow=true;arenaFoundation.add(arenaDeck);
+const arenaInnerBand=new THREE.Mesh(new THREE.RingGeometry(11.08,11.38,192,1),arenaFoundationPale);
+arenaInnerBand.rotation.x=-Math.PI/2;arenaInnerBand.position.y=-.025;arenaFoundation.add(arenaInnerBand);
+const arenaOuterBand=new THREE.Mesh(new THREE.RingGeometry(18.86,19.2,192,1),arenaFoundationPale);
+arenaOuterBand.rotation.x=-Math.PI/2;arenaOuterBand.position.y=-.025;arenaFoundation.add(arenaOuterBand);
+const arenaSupportGeo=new THREE.BoxGeometry(1.05,1.05,.82),arenaSupports=new THREE.InstancedMesh(arenaSupportGeo,arenaFoundationStone,48),arenaSupportDummy=new THREE.Object3D();
+for(let i=0;i<48;i++){
+ const a=i*Math.PI*2/48,r=i%2?18.45:15.15;
+ arenaSupportDummy.position.set(Math.cos(a)*r,-.72,Math.sin(a)*r);
+ arenaSupportDummy.rotation.set(0,Math.PI/2-a,0);arenaSupportDummy.scale.set(1,1,1);arenaSupportDummy.updateMatrix();arenaSupports.setMatrixAt(i,arenaSupportDummy.matrix);
+}
+arenaSupports.castShadow=true;arenaSupports.receiveShadow=true;arenaFoundation.add(arenaSupports);
+// Four broad threshold aprons tie each open gate into the annular concourse.
+for(let gate=0;gate<4;gate++){
+ const a=gate*Math.PI/2,radialX=Math.cos(a),radialZ=Math.sin(a),rotation=Math.PI/2-a;
+ const apron=new THREE.Mesh(new THREE.BoxGeometry(5.15,.18,2.25),arenaFoundationStone);
+ apron.position.set(radialX*18.15,-.015,radialZ*18.15);apron.rotation.y=rotation;apron.receiveShadow=true;arenaFoundation.add(apron);
+ const inset=new THREE.Mesh(new THREE.BoxGeometry(3.9,.055,1.25),arenaFoundationPale);
+ inset.position.set(radialX*18.15,.102,radialZ*18.15);inset.rotation.y=rotation;arenaFoundation.add(inset);
+ const threshold=new THREE.Mesh(new THREE.BoxGeometry(4.5,.22,.42),arenaFoundationBronze);
+ threshold.position.set(radialX*19.08,.015,radialZ*19.08);threshold.rotation.y=rotation;arenaFoundation.add(threshold);
+}
+// A repeated bronze inlay marks the inner circulation ring without cluttering the fight floor.
+const arenaInlayGeo=new THREE.BoxGeometry(.14,.035,.68),arenaInlays=new THREE.InstancedMesh(arenaInlayGeo,arenaFoundationBronze,96),arenaInlayDummy=new THREE.Object3D();
+for(let i=0;i<96;i++){
+ const a=i*Math.PI*2/96,r=14.2;
+ arenaInlayDummy.position.set(Math.cos(a)*r,.015,Math.sin(a)*r);
+ arenaInlayDummy.rotation.set(0,Math.PI/2-a,0);arenaInlayDummy.scale.set(1,1,1);arenaInlayDummy.updateMatrix();arenaInlays.setMatrixAt(i,arenaInlayDummy.matrix);
+}
+arenaFoundation.add(arenaInlays);
+window.__chaos3dPhase='Weltabschluss: Arenafundament und vier Zugangsschwellen abgeschlossen';
+
 // Draw the completed world once synchronously before starting any per-frame animation.
 // This guarantees that a first-frame animation/update error cannot leave the iPhone with
 // only the pale CSS page background and no arena image.
