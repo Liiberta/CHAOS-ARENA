@@ -127,7 +127,8 @@ function refreshQualityPanel(now){
  const q=window.__chaosGraphicsQuality||{},fps=graphicsAverageMs>0?1000/graphicsAverageMs:0;
  const draw=renderer.info.render,memory=renderer.info.memory;
  const qualityName=graphicsScale>=.95?'SEHR HOCH':graphicsScale>=.82?'HOCH':graphicsScale>=.7?'ADAPTIV':'LEISTUNGSSCHUTZ';
- qualityPanel.textContent='CHAOS ARENA · GRAFIK · '+qualityName+'\nRender: '+(q.canvasWidth||renderer.domElement.width)+' × '+(q.canvasHeight||renderer.domElement.height)+' px\nPixelverhältnis: '+(q.renderPixelRatio||renderer.getPixelRatio()).toFixed(2)+'×  ·  Skalierung: '+Math.round(graphicsScale*100)+'%\nBildrate: '+(fps?fps.toFixed(1)+' FPS':'wird gemessen')+'  ·  '+(graphicsAverageMs?graphicsAverageMs.toFixed(1)+' ms/Bild':'—')+'\nDraw Calls: '+draw.calls+'  ·  Dreiecke: '+draw.triangles.toLocaleString('de-DE')+'\nGeometrien: '+memory.geometries+'  ·  Texturen: '+memory.textures;
+ const shadowFrames=graphicsAverageMs>20.5?3:2,normalFrames=graphicsAverageMs>20.5?6:3;
+ qualityPanel.textContent='CHAOS ARENA · GRAFIK · '+qualityName+'\nRender: '+(q.canvasWidth||renderer.domElement.width)+' × '+(q.canvasHeight||renderer.domElement.height)+' px\nPixelverhältnis: '+(q.renderPixelRatio||renderer.getPixelRatio()).toFixed(2)+'×  ·  Skalierung: '+Math.round(graphicsScale*100)+'%\nBildrate: '+(fps?fps.toFixed(1)+' FPS':'wird gemessen')+'  ·  '+(graphicsAverageMs?graphicsAverageMs.toFixed(1)+' ms/Bild':'—')+'\nSchatten: alle '+shadowFrames+' Frames · Oberflächen: alle '+normalFrames+' Frames\nDraw Calls: '+draw.calls+'  ·  Dreiecke: '+draw.triangles.toLocaleString('de-DE')+'\nGeometrien: '+memory.geometries+'  ·  Texturen: '+memory.textures;
 }
 applyGraphicsScale();
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;mount.appendChild(renderer.domElement);
