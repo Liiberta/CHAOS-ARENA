@@ -3027,15 +3027,14 @@ const roostBeaconCrown=new THREE.Mesh(new THREE.OctahedronGeometry(.66,1),roostG
 const roostBeaconRing=new THREE.Mesh(new THREE.TorusGeometry(.78,.075,7,24),roostBronzeMat);roostBeaconRing.position.y=2.72;roostBeacon.add(roostBeaconRing);
 // A short flagstone approach climbs from the valley path to the terrace entrance.
 const roostApproachCurve=new THREE.CatmullRomCurve3([
- new THREE.Vector3(-49,outerValleyHeight(-49,-24)+.2,-24),
- new THREE.Vector3(-45,outerValleyHeight(-45,-20)+.2,-20),
- new THREE.Vector3(-40,outerValleyHeight(-40,-16)+.2,-16),
- new THREE.Vector3(-34,outerValleyHeight(-34,-12)+.2,-12)
+ new THREE.Vector3(41,outerValleyHeight(41,-29)+.2,-29),
+ new THREE.Vector3(44,outerValleyHeight(44,-24)+.2,-24),
+ new THREE.Vector3(47,outerValleyHeight(47,-19)+.2,-19),
+ new THREE.Vector3(49,outerValleyHeight(49,-14)+.2,-14),
+ new THREE.Vector3(50.5,outerValleyHeight(50.5,-10)+.2,-10)
 ]);
-/* The approach is placed on the west-facing side of the terrace, aligned with the
-   existing west valley path; its last slabs meet the terrace edge. */
-for(let i=0;i<18;i++){
- const u=(i+.5)/18,p=roostApproachCurve.getPointAt(u),t=roostApproachCurve.getTangentAt(u);
+for(let i=0;i<24;i++){
+ const u=(i+.5)/24,p=roostApproachCurve.getPointAt(u),t=roostApproachCurve.getTangentAt(u);
  const slab=new THREE.Mesh(new THREE.BoxGeometry(1.15,.14,.86),i%4===0?roostCapMat:roostStoneMat);
  slab.position.set(p.x,outerValleyHeight(p.x,p.z)+.24,p.z);
  slab.rotation.y=Math.atan2(t.x,t.z);slab.castShadow=true;slab.receiveShadow=true;scene.add(slab);
