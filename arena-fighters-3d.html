@@ -139,7 +139,7 @@ window.__chaos3dPhase='WebGL-Renderer erstellt; Grafikfläche wird eingerichtet'
 const graphicsBasePixelRatio=Math.min(window.devicePixelRatio||1,2);
 let graphicsScale=1,graphicsFrameTotal=0,graphicsFrameCount=0,graphicsWindowStart=performance.now(),graphicsLastChange=graphicsWindowStart,graphicsAverageMs=0;
 function applyGraphicsScale(){
- const ratio=Math.max(.7,Math.min(1,graphicsScale))*graphicsBasePixelRatio;
+ const ratio=Math.max(.55,Math.min(1,graphicsScale))*graphicsBasePixelRatio;
  renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerHeight);
  window.__chaosGraphicsQuality={devicePixelRatio:window.devicePixelRatio||1,renderPixelRatio:ratio,scale:graphicsScale,averageFrameMs:graphicsAverageMs,canvasWidth:renderer.domElement.width,canvasHeight:renderer.domElement.height,target:'Bildintervall / echte RAF-Bildrate'};
 }
