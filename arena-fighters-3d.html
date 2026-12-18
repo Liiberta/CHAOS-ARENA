@@ -2207,7 +2207,18 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
 const healthFighters=[...(player?[player]:[]),...bots,...netRemotes.values()];
 healthFighters.forEach(f=>{const u=f.userData;if(!u.hpBar)return;const ratio=THREE.MathUtils.clamp((u.hp??100)/100,0,1);u.hpFill.scale.x=Math.max(.001,ratio);u.hpFill.position.x=-(1-ratio)*.43;u.hpFill.material.color.setHex(ratio>.6?0x59e28a:ratio>.3?0xffc45b:0xff594f);u.hpBar.quaternion.copy(f.quaternion).invert().multiply(camera.quaternion);u.hpBar.visible=f.visible&&u.alive!==false&&ratio>0});
 if(net&&net.readyState===WebSocket.OPEN&&clock.elapsedTime-netPingAt>10){netPingAt=clock.elapsedTime;sendNet({type:'ping',at:Date.now()})}}if(spectatorMode){const horizontal=Math.cos(cameraPitch)*spectatorRadius;camera.position.set(Math.sin(cameraYaw)*horizontal,2+Math.sin(cameraPitch)*spectatorRadius,Math.cos(cameraYaw)*horizontal);camera.lookAt(0,2,0)}for(let i=effects.length-1;i>=0;i--){const e=effects[i],life=e.life||.25;e.t-=dt;if(e.v){e.m.position.addScaledVector(e.v,dt);e.v.y-=12*dt;e.m.rotation.x+=e.spin*dt;e.m.rotation.y+=e.spin*.7*dt;e.m.scale.multiplyScalar(Math.max(.01,1-dt*1.8))}else if(e.expand){const scale=1+(life-e.t)*e.expandSpeed;e.m.scale.setScalar(scale)}else e.m.scale.setScalar(1+(1-e.t/life)*2);e.m.material.opacity=Math.max(0,e.t/life);if(e.t<=0){scene.remove(e.m);e.m.geometry.dispose();e.m.material.dispose();if(e.texture)e.texture.dispose();effects.splice(i,1)}}renderer.render(scene,camera)}
+
 const spectatorMode=new URLSearchParams(location.search).get('view')==='arena';
+if(spectatorMode){
+  const reset=document.createElement('button');
+  reset.id='spectatorReset';
+  reset.type='button';
+  reset.textContent='GESAMTANSICHT';
+  reset.setAttribute('aria-label','Kamera auf die gesamte Arena zurücksetzen');
+  Object.assign(reset.style,{position:'fixed',zIndex:'30',top:'max(74px,calc(env(safe-area-inset-top) + 62px))',left:'50%',transform:'translateX(-50%)',padding:'11px 16px',borderRadius:'22px',border:'1px solid rgba(235,220,184,.72)',background:'rgba(27,47,49,.88)',color:'#fff2d8',font:'800 11px system-ui',letterSpacing:'.08em',boxShadow:'0 5px 20px #07131b66',touchAction:'manipulation'});
+  document.body.appendChild(reset);
+  reset.addEventListener('click',()=>{cameraYaw=0;cameraPitch=.48;spectatorRadius=43;});
+}
 if(spectatorMode){
   // A calm, combat-free overview: keep the full environment visible and let the user orbit it by dragging.
   document.querySelector('#intro').style.display='none';
