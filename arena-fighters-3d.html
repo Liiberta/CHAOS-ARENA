@@ -2911,6 +2911,7 @@ const tributaryPebbleGeo=new THREE.DodecahedronGeometry(1,0);
 const tributaryPebbleMat=mat(0x68746d,.035,.96),tributaryMossMat=mat(0x526c58,.02,.98);
 const tributaryReedGeo=new THREE.CylinderGeometry(.025,.055,1.15,5);
 const tributaryReedMat=new THREE.MeshStandardMaterial({color:0x82936b,roughness:.92});
+const tributaryDummy=new THREE.Object3D();
 const tributaryRoutes=[
  [[39.5,5.5],[42,0],[43,-9],[43,-19],[43,-28],[43,-36]],
  [[-40,2],[-43,-5],[-45,-12],[-45,-19],[-44,-25],[-43,-30]],
@@ -2929,12 +2930,12 @@ for(let ri=0;ri<tributaryRoutes.length;ri++){
  for(let i=0;i<28;i++){
   const u=(i+.35)/28,p=curve.getPointAt(u),t=curve.getTangentAt(u),side=i%2?1:-1,offset=.42+(i%4)*.13;
   const x=p.x+t.z*side*offset,z=p.z-t.x*side*offset,y=outerValleyHeight(x,z),sc=.22+(i%5)*.11;
-  worldTrailDummy.position.set(x,y+.12,z);worldTrailDummy.scale.set(sc*1.35,sc*.72,sc);worldTrailDummy.rotation.set(.1*Math.sin(i),i*1.73,.12*Math.cos(i));worldTrailDummy.updateMatrix();banks.setMatrixAt(i,worldTrailDummy.matrix);
+  tributaryDummy.position.set(x,y+.12,z);tributaryDummy.scale.set(sc*1.35,sc*.72,sc);tributaryDummy.rotation.set(.1*Math.sin(i),i*1.73,.12*Math.cos(i));tributaryDummy.updateMatrix();banks.setMatrixAt(i,tributaryDummy.matrix);
  }
  for(let i=0;i<18;i++){
   const u=.08+(i/18)*.82,p=curve.getPointAt(u),t=curve.getTangentAt(u),side=i%2?1:-1,offset=.55+(i%3)*.14;
   const x=p.x+t.z*side*offset,z=p.z-t.x*side*offset,y=outerValleyHeight(x,z);
-  worldTrailDummy.position.set(x,y+.48,z);worldTrailDummy.scale.setScalar(.55+(i%4)*.12);worldTrailDummy.rotation.set(.08*Math.sin(i),i*.71,.1*Math.cos(i));worldTrailDummy.updateMatrix();reeds.setMatrixAt(i,worldTrailDummy.matrix);
+  tributaryDummy.position.set(x,y+.48,z);tributaryDummy.scale.setScalar(.55+(i%4)*.12);tributaryDummy.rotation.set(.08*Math.sin(i),i*.71,.1*Math.cos(i));tributaryDummy.updateMatrix();reeds.setMatrixAt(i,tributaryDummy.matrix);
  }
  banks.castShadow=true;banks.receiveShadow=true;scene.add(banks);scene.add(reeds);
  window.__chaos3dPhase='Weltaufbau: Bachsystem – Quellarm '+(ri+1)+' von 3';
