@@ -8964,6 +8964,50 @@ const arenaRimLight=new THREE.DirectionalLight(0x69cfff,.34);
 arenaRimLight.position.set(13,9,-15);arenaFoundation.add(arenaRimLight);
 window.__chaos3dPhase='Weltabschluss: Sci-Fi-Leitsysteme und Lichtakzente abgeschlossen';
 
+/* QUANTUM GATEWAY FRAMES — four monumental, readable portal structures turn
+   the open arena approaches into believable high-tech entrances. All repeated
+   structural pieces are instanced to keep the mobile draw-call budget stable. */
+window.__chaos3dPhase='Weltabschluss: Vier Quantum-Portale werden aufgebaut';
+const arenaPortalFrameMat=mat(0x263e50,.72,.28);
+const arenaPortalGlowMat=new THREE.MeshStandardMaterial({color:0x48dfff,emissive:0x12b9ef,emissiveIntensity:2.1,metalness:.28,roughness:.24});
+const arenaPortalWhiteMat=new THREE.MeshStandardMaterial({color:0xc9f8ff,emissive:0x4bdcff,emissiveIntensity:1.15,metalness:.18,roughness:.2});
+const portalPostGeo=new THREE.BoxGeometry(.48,4.35,.62);
+const portalBeamGeo=new THREE.BoxGeometry(8.15,.52,.72);
+const portalLightGeo=new THREE.BoxGeometry(.075,3.8,.78);
+const portalPosts=new THREE.InstancedMesh(portalPostGeo,arenaPortalFrameMat,8);
+const portalBeams=new THREE.InstancedMesh(portalBeamGeo,arenaPortalFrameMat,4);
+const portalLights=new THREE.InstancedMesh(portalLightGeo,arenaPortalGlowMat,8);
+const portalDummy=new THREE.Object3D();
+let portalPostIndex=0,portalLightIndex=0;
+for(let g=0;g<4;g++){
+ const a=g*Math.PI/2,r=18.0,rot=a+Math.PI/2;
+ for(const side of [-1,1]){
+  const x=Math.cos(a)*r-Math.sin(a)*side*3.82;
+  const z=Math.sin(a)*r+Math.cos(a)*side*3.82;
+  portalDummy.position.set(x,2.18,z);portalDummy.rotation.set(0,rot,0);portalDummy.scale.set(1,1,1);portalDummy.updateMatrix();portalPosts.setMatrixAt(portalPostIndex++,portalDummy.matrix);
+  portalDummy.position.set(x,2.18,z);portalDummy.scale.set(.78,1,.82);portalDummy.updateMatrix();portalLights.setMatrixAt(portalLightIndex++,portalDummy.matrix);
+ }
+ portalDummy.position.set(Math.cos(a)*r,4.28,Math.sin(a)*r);portalDummy.rotation.set(0,rot,0);portalDummy.scale.set(1,1,1);portalDummy.updateMatrix();portalBeams.setMatrixAt(g,portalDummy.matrix);
+}
+portalPosts.castShadow=true;portalBeams.castShadow=true;
+arenaFoundation.add(portalPosts,portalBeams,portalLights);
+// Thin luminous lintel strips and inset white cores create a layered, glass-like portal edge.
+const portalTopGlow=new THREE.InstancedMesh(new THREE.BoxGeometry(7.5,.075,.79),arenaPortalGlowMat,4);
+for(let g=0;g<4;g++){
+ const a=g*Math.PI/2;portalDummy.position.set(Math.cos(a)*18.0,4.22,Math.sin(a)*18.0);
+ portalDummy.rotation.set(0,a+Math.PI/2,0);portalDummy.scale.set(1,1,1);portalDummy.updateMatrix();portalTopGlow.setMatrixAt(g,portalDummy.matrix);
+}
+arenaFoundation.add(portalTopGlow);
+const portalCore=new THREE.InstancedMesh(new THREE.BoxGeometry(.055,3.45,.8),arenaPortalWhiteMat,8);
+for(let i=0;i<8;i++){
+ const g=Math.floor(i/2),side=i%2===0?-1:1,a=g*Math.PI/2,r=18.0;
+ portalDummy.position.set(Math.cos(a)*r-Math.sin(a)*side*3.56,2.12,Math.sin(a)*r+Math.cos(a)*side*3.56);
+ portalDummy.rotation.set(0,a+Math.PI/2,0);portalDummy.scale.set(1,1,1);portalDummy.updateMatrix();portalCore.setMatrixAt(i,portalDummy.matrix);
+}
+arenaFoundation.add(portalCore);
+window.__chaos3dPhase='Weltabschluss: Vier Quantum-Portale und Lichtkanten abgeschlossen';
+
+
 
 
 
