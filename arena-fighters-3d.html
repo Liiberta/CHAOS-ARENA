@@ -1157,6 +1157,43 @@ for(const side of [-1,1]){
 window.__chaos3dPhase='Weltaufbau: Seitliche Tempelpavillons abgeschlossen';
 await yieldWorldBuild();
 
+/* PAVILION GARDEN LINKS — paved side promenades and low garden walls bind the new chapels into the forecourt. */
+window.__chaos3dPhase='Weltaufbau: Pavillonwege und Gartenmauern';
+const pavilionPathMat=mat(0x858779,.08,.92);
+const pavilionWallMat=mat(0x777b70,.12,.9);
+const pavilionBronze=new THREE.MeshStandardMaterial({color:0x9b8052,roughness:.48,metalness:.58});
+const pavilionLampMat=new THREE.MeshStandardMaterial({color:0xa2d5ce,emissive:0x579b91,emissiveIntensity:.72,roughness:.22,metalness:.18});
+const pavilionPathGeo=new THREE.BoxGeometry(1.12,.12,.72);
+const pavilionJointGeo=new THREE.BoxGeometry(.035,.025,.62);
+const pavilionPathLight=new THREE.InstancedMesh(pavilionPathGeo,stoneLight,24);
+const pavilionPathWarm=new THREE.InstancedMesh(pavilionPathGeo,pavilionPathMat,24);
+const pavilionPathJoint=new THREE.InstancedMesh(pavilionJointGeo,pavilionBronze,24);
+const pavilionDummy=new THREE.Object3D();
+let pavilionLightN=0,pavilionWarmN=0,pavilionJointN=0;
+for(const side of [-1,1]){
+ for(let n=0;n<12;n++){
+  const z=-25.25+n*.67;
+  pavilionDummy.position.set(side*12.82,-.39,z);pavilionDummy.rotation.y=.035*Math.sin(n*.8);pavilionDummy.scale.set(1+.05*Math.sin(n),1,1);pavilionDummy.updateMatrix();
+  if(n%3===0)pavilionPathLight.setMatrixAt(pavilionLightN++,pavilionDummy.matrix);else pavilionPathWarm.setMatrixAt(pavilionWarmN++,pavilionDummy.matrix);
+  pavilionDummy.position.set(side*12.82,-.315,z+.34);pavilionDummy.rotation.y=0;pavilionDummy.scale.set(1,1,1);pavilionDummy.updateMatrix();pavilionPathJoint.setMatrixAt(pavilionJointN++,pavilionDummy.matrix);
+ }
+ // Outer garden wall keeps the chapel court visually framed without closing the approach.
+ const gardenWall=new THREE.Mesh(new THREE.BoxGeometry(.38,1.08,7.15),pavilionWallMat);
+ gardenWall.position.set(side*19.25,-.08,-21.55);gardenWall.castShadow=true;gardenWall.receiveShadow=true;scene.add(gardenWall);
+ const wallCoping=new THREE.Mesh(new THREE.BoxGeometry(.58,.16,7.28),pavilionBronze);
+ wallCoping.position.set(side*19.25,.54,-21.55);wallCoping.castShadow=true;scene.add(wallCoping);
+ for(const z of [-24.75,-22.35,-19.95]){
+  const pier=new THREE.Mesh(new THREE.BoxGeometry(.68,1.52,.68),carved);pier.position.set(side*19.25,.12,z);pier.castShadow=true;scene.add(pier);
+  const cap=new THREE.Mesh(new THREE.BoxGeometry(.86,.2,.86),pavilionBronze);cap.position.set(side*19.25,.98,z);scene.add(cap);
+  const lamp=new THREE.Mesh(new THREE.OctahedronGeometry(.2,1),pavilionLampMat);lamp.position.set(side*19.25,1.25,z);lamp.scale.set(.8,1.45,.8);scene.add(lamp);
+ }
+ await yieldWorldBuild();
+}
+pavilionPathLight.count=pavilionLightN;pavilionPathWarm.count=pavilionWarmN;pavilionPathJoint.count=pavilionJointN;
+for(const batch of [pavilionPathLight,pavilionPathWarm,pavilionPathJoint]){batch.instanceMatrix.needsUpdate=true;batch.receiveShadow=true;scene.add(batch);}
+window.__chaos3dPhase='Weltaufbau: Pavillonwege und Gartenmauern abgeschlossen';
+await yieldWorldBuild();
+
 window.__chaos3dPhase='Weltaufbau: Treppen und Zugangswege';
 // Broad ceremonial stair and worn paving lead toward the sanctuary without crossing the combat floor.
 for(let i=0;i<13;i++){const z=-11-i*.78,w=4.8+i*.32;const slab=new THREE.Mesh(new THREE.BoxGeometry(w,.2,.68),i%3?stoneLight:carved);slab.position.set(0,-.78,z);slab.rotation.y=(i%2?-.018:.018);slab.receiveShadow=true;scene.add(slab);for(let side of [-1,1]){const edge=new THREE.Mesh(new THREE.BoxGeometry(.12,.28,.74),bronze);edge.position.set(side*(w/2),-.72,z);scene.add(edge)}}
