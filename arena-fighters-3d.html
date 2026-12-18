@@ -4981,6 +4981,83 @@ for(let i=0;i<5;i++){
 await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
 window.__chaos3dPhase='Weltaufbau: Frostwacht-Verbindungsweg abgeschlossen';
 
+
+/* RIMEWATCH LOWER COURT — a second, open combat space beyond the bastion.
+   A broad broken-stone court, raised northern dais, staggered cover and two
+   approach stairs make this a playable arena zone rather than a prop cluster. */
+window.__chaos3dPhase='Weltaufbau: Rimewatch-Unterhof';
+const rcX=38,rcZ=45.2,rcY=outerValleyHeight(rcX,rcZ)+.52;
+const rcCourt=new THREE.Group();rcCourt.position.set(rcX,rcY,rcZ);scene.add(rcCourt);
+const rcStone=mat(0x747a73,.12,.93),rcPale=mat(0xa6a18e,.18,.86),rcDark=mat(0x424b48,.08,.98),rcBronze=mat(0x8b7654,.58,.48);
+const rcGlow=new THREE.MeshStandardMaterial({color:0xc9d5bd,emissive:0x627d71,emissiveIntensity:.42,roughness:.5});
+const rcBox=(w,h,d,x,y,z,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;rcCourt.add(o);return o};
+// Low foundation and a deliberately irregular, readable paving field.
+rcBox(13.8,.42,10.8,0,0,0,rcDark);
+for(let row=0;row<9;row++)for(let col=0;col<11;col++){
+ const x=-6.05+col*1.21+(row%2)*.08,z=-4.65+row*1.16;
+ const tile=rcBox(1.13,.09,1.07,x,.25,z,(row*7+col*3)%11===0?rcPale:rcStone);
+ tile.rotation.y=((row*5+col*2)%7-3)*.012;
+ if((row*11+col)%17===4){const crack=rcBox(.68,.018,.045,x+.08,.306,z-.04,rcDark);crack.rotation.y=.5+col*.12}
+}
+// Raised northern dais, with broad side cheeks and a three-step ascent.
+rcBox(7.2,.48,3.35,0,.42,-3.48,rcDark);
+for(let r=0;r<3;r++)for(let c=0;c<6;c++)rcBox(1.12,.08,.98,-2.8+c*1.12,.7,-4.25+r*.98,(r+c)%5===0?rcPale:rcStone);
+for(let side of [-1,1]){
+ rcBox(.48,1.02,3.45,side*3.68,.74,-3.42,rcStone);
+ rcBox(.64,.16,3.55,side*3.68,1.32,-3.42,rcPale);
+}
+for(let i=0;i<4;i++)rcBox(2.15,.16,.58,-1.62+i*1.08,.04,5.55+i*.52,i%2?rcStone:rcPale);
+// Broken low perimeter walls: gaps preserve several approach and escape lanes.
+for(const [x,z,w,d] of [[-5.8,-4.8,2.2,.48],[5.8,-4.8,2.2,.48],[-5.9,4.7,2.3,.48],[5.9,4.7,2.3,.48],[-6.45,-1.9,.46,2.2],[-6.45,2.0,.46,1.5],[6.45,-1.8,.46,2.1],[6.45,2.15,.46,1.45]]){
+ rcBox(w,.82,d,x,.57,z,rcStone);rcBox(w+.12,.14,d+.12,x,1.05,z,rcPale);
+}
+// Four offset cover monoliths break long sightlines without closing the court.
+for(const [x,z,rot] of [[-3.9,-.9,.12],[3.85,.85,-.16],[-1.85,2.65,.3],[2.0,-1.65,-.24]]){
+ const cover=rcBox(1.42,1.72,.52,x,1.1,z,rcDark);cover.rotation.y=rot;
+ const cap=rcBox(1.58,.18,.64,x,2.02,z,rcPale);cap.rotation.y=rot;
+ rcBox(.48,.82,.09,x,1.18,z+.29,rcStone).rotation.y=rot;
+}
+// Two gate stumps and a broken lintel frame the eastern entry.
+for(const x of [-2.7,2.7]){
+ rcBox(.72,2.55,.72,x,1.36,5.15,rcDark);
+ rcBox(.92,.22,.9,x,2.72,5.15,rcPale);
+ const inset=rcBox(.13,1.08,.08,x,1.48,5.54,rcGlow);
+}
+rcBox(3.1,.28,.62,0,2.62,5.15,rcStone).rotation.z=.08;
+// A weathered oath marker anchors the dais, offset from the central fighting lane.
+const rcMonument=new THREE.Group();rcMonument.position.set(0,.82,-3.52);rcCourt.add(rcMonument);
+const rcBase=new THREE.Mesh(new THREE.CylinderGeometry(.8,1.02,.34,8),rcDark);rcBase.position.y=.17;rcBase.castShadow=true;rcMonument.add(rcBase);
+const rcPillar=new THREE.Mesh(new THREE.BoxGeometry(.78,1.65,.72),rcPale);rcPillar.position.y=1.12;rcPillar.rotation.y=.16;rcPillar.castShadow=true;rcMonument.add(rcPillar);
+const rcCrown=new THREE.Mesh(new THREE.ConeGeometry(.68,.72,5),rcStone);rcCrown.position.y=2.28;rcCrown.rotation.y=.3;rcMonument.add(rcCrown);
+const rcSigil=new THREE.Mesh(new THREE.OctahedronGeometry(.2,1),rcGlow);rcSigil.position.set(0,1.2,.42);rcMonument.add(rcSigil);
+// A sloped stone approach links the court to the bastion's north-east flank.
+const rcRoute=new THREE.CatmullRomCurve3([
+ new THREE.Vector3(31.55,0,53.15),new THREE.Vector3(32.7,0,51.7),
+ new THREE.Vector3(33.9,0,50.25),new THREE.Vector3(35.0,0,48.8),
+ new THREE.Vector3(36.45,0,47.35)
+]);
+const rcRouteBedPts=rcRoute.getPoints(32).map(p=>new THREE.Vector3(p.x,outerValleyHeight(p.x,p.z)+.22,p.z));
+const rcRouteBedCurve=new THREE.CatmullRomCurve3(rcRouteBedPts);
+const rcRouteBed=new THREE.Mesh(new THREE.TubeGeometry(rcRouteBedCurve,48,.82,7,false),rcDark);rcRouteBed.receiveShadow=true;scene.add(rcRouteBed);
+for(let i=0;i<25;i++){
+ const u=(i+.5)/25,p=rcRoute.getPointAt(u),t=rcRoute.getTangentAt(u),y=outerValleyHeight(p.x,p.z)+.43;
+ const slab=new THREE.Mesh(new THREE.BoxGeometry(1.72,.16,.62),i%6===0?rcPale:rcStone);
+ slab.position.set(p.x,y,p.z);slab.rotation.y=Math.atan2(t.x,t.z);slab.rotation.z=.025*Math.sin(i);slab.castShadow=true;slab.receiveShadow=true;scene.add(slab);
+ if(i%4===1)for(const side of [-1,1]){
+  const q=p.clone().add(new THREE.Vector3(t.z*side*1.05,0,-t.x*side*1.05));
+  const edge=new THREE.Mesh(new THREE.DodecahedronGeometry(.32,0),rcDark);edge.position.set(q.x,outerValleyHeight(q.x,q.z)+.26,q.z);edge.scale.set(1.25,.78,1);edge.castShadow=true;scene.add(edge);
+ }
+}
+for(let i=0;i<4;i++){
+ const p=rcRoute.getPointAt(.16+i*.22),t=rcRoute.getTangentAt(.16+i*.22),post=new THREE.Group();
+ post.position.set(p.x,outerValleyHeight(p.x,p.z)+.42,p.z);post.rotation.y=Math.atan2(t.x,t.z);scene.add(post);
+ const foot=new THREE.Mesh(new THREE.CylinderGeometry(.25,.34,.3,7),rcDark);foot.position.y=.15;post.add(foot);
+ const rune=new THREE.Mesh(new THREE.OctahedronGeometry(.16,1),rcGlow);rune.position.y=.56;rune.scale.set(.7,1.4,.65);post.add(rune);
+}
+await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
+window.__chaos3dPhase='Weltaufbau: Rimewatch-Unterhof abgeschlossen';
+
+
 /* SILVERPINE GROVE — a substantial woodland shoulder above Stonebridge.
    Layered fir crowns, mossy roots, fallen trunks, fern beds and dusk fireflies
    create a natural transition from the hamlet into the high alpine forest. */
