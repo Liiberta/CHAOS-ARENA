@@ -3054,6 +3054,7 @@ const mapRiverPineMaterials=[mat(0x294638,.02,.98),mat(0x365a43,.02,.97),mat(0x4
 const mapRiverShrubGeo=new THREE.IcosahedronGeometry(.42,1);
 const mapRiverPebbleGeo=new THREE.DodecahedronGeometry(.24,1);
 const mapRiverDummy=new THREE.Object3D();
+const outerValleyStreams=[[[-49,-35],[-39,-27],[-30,-20],[-22,-16]],[[48,-42],[38,-33],[31,-24],[25,-18]],[[-45,39],[-34,32],[-26,25],[-19,20]]];
 for(let ri=0;ri<outerValleyStreams.length;ri++){
  const route=outerValleyStreams[ri];
  const curve=new THREE.CatmullRomCurve3(route.map(([x,z])=>new THREE.Vector3(x,outerValleyHeight(x,z),z)));
@@ -3157,7 +3158,7 @@ for(let i=0;i<72;i++){const a=i*2.399963+.4,rad=25+(i%9)*3.1,x=Math.cos(a)*rad,z
 outerValleyOutcrops.castShadow=true;outerValleyOutcrops.receiveShadow=true;scene.add(outerValleyOutcrops);
 await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
 window.__chaos3dPhase='Weltaufbau: Großes Tal – Gebirgsbäche';
-const outerValleyStreams=[[[-49,-35],[-39,-27],[-30,-20],[-22,-16]],[[48,-42],[38,-33],[31,-24],[25,-18]],[[-45,39],[-34,32],[-26,25],[-19,20]]];
+
 for(let i=0;i<outerValleyStreams.length;i++){
  const curve=new THREE.CatmullRomCurve3(outerValleyStreams[i].map(([x,z])=>new THREE.Vector3(x,outerValleyHeight(x,z)+.045,z)));
  const bed=new THREE.Mesh(new THREE.TubeGeometry(curve,64,.34,7,false),outerValleyBedMat),water=new THREE.Mesh(new THREE.TubeGeometry(curve,64,.19,8,false),outerValleyWaterMat);
