@@ -124,6 +124,7 @@ window.__chaos3dPhase='Three.js geladen; Szene wird angelegt';
 const mount=document.querySelector('#game');
 if(!mount)throw new Error('Das Spielfeld-Element #game fehlt');
 const scene=new THREE.Scene();
+const farPassGlowMat=new THREE.MeshBasicMaterial({color:0xb8e6d9});
 window.__chaos3dPhase='Szene angelegt; Kamera wird erstellt';
 /* MAP HORIZON VISIBILITY PASS — preserve visibility across the full outer alpine basin. */
 scene.background=new THREE.Color(0x080e1b);scene.fog=new THREE.Fog(0x080e1b,38,104);
@@ -2970,7 +2971,7 @@ for(let routeIndex=0;routeIndex<linkTrailRoutes.length;routeIndex++){
   cairn.position.set(p.x,outerValleyHeight(p.x,p.z)+.2,p.z);cairn.rotation.y=Math.atan2(t.x,t.z);scene.add(cairn);
   for(let layer=0;layer<3;layer++){const stone=new THREE.Mesh(new THREE.CylinderGeometry(.28-layer*.055,.38-layer*.05,.25,7),layer===2?linkTrailPaleMat:linkTrailEdgeMat);stone.position.y=.12+layer*.23;stone.rotation.y=layer*.7;cairn.add(stone)}
   const plate=new THREE.Mesh(new THREE.BoxGeometry(.38,.22,.07),portalBronzeMat);plate.position.set(0,.65,.29);cairn.add(plate);
-const farPassGlowMat=new THREE.MeshBasicMaterial({color:0xb8e6d9});
+
   const rune=new THREE.Mesh(new THREE.OctahedronGeometry(.095,0),farPassGlowMat);rune.position.set(0,.67,.34);cairn.add(rune);
  }
 }
