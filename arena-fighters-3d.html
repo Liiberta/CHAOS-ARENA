@@ -1706,6 +1706,20 @@ function floatingMesa(x,y,z,scale,seed){
   const body=radialRock(4.8,1.15,5.8,24,farRock,-.2,seed);body.position.y=-.25;g.add(body);
   for(let k=0;k<7;k++){const a=k*2.399,r=3.2+(k%3)*.45;const treeBit=new THREE.Mesh(new THREE.IcosahedronGeometry(.55+(k%2)*.22,1),leafMats[k%3]);treeBit.position.set(Math.cos(a)*r,.85,Math.sin(a)*r);treeBit.scale.y=1.35;g.add(treeBit)}
   for(let k=0;k<5;k++){const tooth=new THREE.Mesh(new THREE.ConeGeometry(.42+(k%2)*.22,2.1+(k%3)*.8,6),rockMat);const a=k*1.26;tooth.position.set(Math.cos(a)*2.1,-3.5-(k%2),Math.sin(a)*2.1);tooth.rotation.z=Math.PI+.12;g.add(tooth)}
+  // Exposed mineral seams and hanging root systems make each island read as a living landform.
+  for(let vein=0;vein<4;vein++){
+    const a=vein*Math.PI*.5+.35,r=2.35+(vein%2)*.35;
+    const points=[new THREE.Vector3(Math.cos(a)*r,-1.05,Math.sin(a)*r),new THREE.Vector3(Math.cos(a+.12)*(r-.18),-2.45,Math.sin(a+.12)*(r-.18)),new THREE.Vector3(Math.cos(a-.08)*(r-.42),-4.1,Math.sin(a-.08)*(r-.42))];
+    const root=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),18,.075+(vein%2)*.025,5,false),vein%2?wood:mossMat);g.add(root);
+    for(let fork=0;fork<2;fork++){
+      const branch=new THREE.Mesh(new THREE.ConeGeometry(.12,.95,6),mossMat);branch.position.set(Math.cos(a+fork*.16)*(r-.35),-2.55-fork*.5,Math.sin(a+fork*.16)*(r-.35));branch.rotation.set(.18,0,Math.PI+.24);g.add(branch);
+    }
+    const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.28+(vein%2)*.08,1),valleyCrystalMat);crystal.position.set(Math.cos(a)*(r-.28),-2.15,Math.sin(a)*(r-.28));crystal.scale.set(.72,1.8,.72);g.add(crystal);
+  }
+  for(let shelf=0;shelf<3;shelf++){
+    const strata=new THREE.Mesh(new THREE.TorusGeometry(3.35-shelf*.42,.075,5,32),shelf%2?cliffShadowMat:rockLit);
+    strata.position.y=-1.05-shelf*.9;strata.scale.set(1,.42,.86);g.add(strata);
+  }
   return g;
 }
 floatingMesa(-34,10,-49,1.15,4);floatingMesa(36,13,-56,1.35,8);floatingMesa(-17,17,-68,.78,11);floatingMesa(15,20,-76,.9,15);
