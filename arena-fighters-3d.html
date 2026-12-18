@@ -4056,11 +4056,12 @@ const finalLandformRocks=new THREE.InstancedMesh(finalLandformRockGeo,finalLandf
 const finalLandformShadows=new THREE.InstancedMesh(finalLandformRockGeo,finalLandformShadowMat,128);
 const finalLandformGrass=new THREE.InstancedMesh(finalLandformGrassGeo,finalLandformGrassMat,224);
 const finalLandformDummy=new THREE.Object3D();let finalLandformRockCount=0,finalLandformGrassCount=0;
+const finalLandformTangent=(curve,t)=>{const before=curve.getPoint(Math.max(0,t-.002)),after=curve.getPoint(Math.min(1,t+.002));return after.sub(before).normalize();};
 for(let ri=0;ri<finalLandformRoutes.length;ri++){
  const curve=new THREE.CatmullRomCurve3(finalLandformRoutes[ri].map(p=>new THREE.Vector3(p[0],0,p[1])));
  const positions=[],indices=[],uvs=[],along=30,across=12;
  for(let j=0;j<=along;j++){
-  const t=j/along,p=curve.getPoint(t),tan=curve.getTangent(t),nx=-tan.z,nz=tan.x;
+  const t=j/along,p=curve.getPoint(t),tan=finalLandformTangent(curve,t),nx=-tan.z,nz=tan.x;
   const envelope=Math.pow(Math.sin(Math.PI*t),.72);
   for(let k=0;k<=across;k++){
    const u=k/across*2-1,w=4.2*(.76+.24*envelope);
@@ -4077,14 +4078,14 @@ for(let ri=0;ri<finalLandformRoutes.length;ri++){
  const land=new THREE.Mesh(geo,ri%2?finalLandformHeatherMat:finalLandformMat);land.receiveShadow=true;scene.add(land);
  // Broken stone clusters anchor each ridge into the existing valley floor.
  for(let n=0;n<16;n++){
-  const t=.09+(n%8)/9.2,p=curve.getPoint(t),tan=curve.getTangent(t),side=n%2?1:-1;
+  const t=.09+(n%8)/9.2,p=curve.getPoint(t),tan=finalLandformTangent(curve,t),side=n%2?1:-1;
   const x=p.x-tan.z*side*(3.1+(underRand()*.9)),z=p.z+tan.x*side*(3.1+(underRand()*.9)),y=outerValleyHeight(x,z);
   finalLandformDummy.position.set(x,y+.22,z);finalLandformDummy.rotation.set(underRand()*.3,underRand()*Math.PI,underRand()*.25);
   const sc=.55+underRand()*.85;finalLandformDummy.scale.set(sc,sc*.72,sc);finalLandformDummy.updateMatrix();finalLandformRocks.setMatrixAt(finalLandformRockCount++,finalLandformDummy.matrix);
   finalLandformDummy.position.set(x,y+.035,z);finalLandformDummy.scale.set(sc*1.12,.12,sc*1.12);finalLandformDummy.updateMatrix();finalLandformShadows.setMatrixAt(finalLandformRockCount-1,finalLandformDummy.matrix);
  }
  for(let n=0;n<48;n++){
-  const t=.08+underRand()*.84,p=curve.getPoint(t),tan=curve.getTangent(t),u=(underRand()-.5)*6.8,x=p.x-tan.z*u,z=p.z+tan.x*u;
+  const t=.08+underRand()*.84,p=curve.getPoint(t),tan=finalLandformTangent(curve,t),u=(underRand()-.5)*6.8,x=p.x-tan.z*u,z=p.z+tan.x*u;
   finalLandformDummy.position.set(x,outerValleyHeight(x,z)+.22,z);finalLandformDummy.rotation.set((underRand()-.5)*.2,underRand()*Math.PI,(underRand()-.5)*.2);
   const sc=.65+underRand()*.8;finalLandformDummy.scale.set(sc,sc,sc);finalLandformDummy.updateMatrix();finalLandformGrass.setMatrixAt(finalLandformGrassCount++,finalLandformDummy.matrix);
  }
