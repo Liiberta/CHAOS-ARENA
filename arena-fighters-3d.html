@@ -1016,10 +1016,16 @@ for(const side of [-1,1]){
  const planterBlossomGeo=new THREE.SphereGeometry(.12,8,7);
  const planterDummy=new THREE.Object3D();
  for(const z of [-1.22,1.22]){
-  window.__chaos3dPhase='Schreingarten '+(side<0?'links':'rechts')+': Pflanztröge – Beet '+(z<0?'1':'2');
+  const bedLabel='Schreingarten '+(side<0?'links':'rechts')+': Pflanztröge – Beet '+(z<0?'1':'2');
+  window.__chaos3dPhase=bedLabel+' – Pflanzgefäß';
   const planter=new THREE.Group();planter.position.set(0,.24,z);court.add(planter);
+  await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
+  window.__chaos3dPhase=bedLabel+' – Erdschicht';
   const basin=new THREE.Mesh(planterBasinGeo,rockLit);basin.position.y=.22;planter.add(basin);
+  await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
   const soil=new THREE.Mesh(planterSoilGeo,mossDark);soil.position.y=.47;planter.add(soil);
+  await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
+  window.__chaos3dPhase=bedLabel+' – Instanzpflanzen';
   const stems=new THREE.InstancedMesh(planterStemGeo,leaves,5);
   for(let n=0;n<5;n++){
    planterDummy.position.set((n-2)*.2,.78+(n%2)*.05,(n%2-.5)*.12);
@@ -1028,6 +1034,8 @@ for(const side of [-1,1]){
    stems.setMatrixAt(n,planterDummy.matrix);
   }
   stems.instanceMatrix.needsUpdate=true;stems.castShadow=true;planter.add(stems);
+  await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
+  window.__chaos3dPhase=bedLabel+' – Blüte';
   const blossom=new THREE.Mesh(planterBlossomGeo,waystoneGlowMat);blossom.position.set(0,1.05,0);planter.add(blossom);
   planters.push(blossom);
   await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
