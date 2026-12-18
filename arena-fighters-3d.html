@@ -5398,6 +5398,84 @@ await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;
 window.__chaos3dPhase='Weltaufbau: Südlicher Pilgerabstieg abgeschlossen';
 
 
+/* ASHENWATCH SOUTH RIDGE BASTION — a broad tactical terrace anchors the
+   southern ridge. An open central floor, raised flank gallery, broken ramparts
+   and a stepped approach make this a distinct playable combat district. */
+window.__chaos3dPhase='Weltaufbau: Aschenwacht-Südbastion';
+const abX=-9.2,abZ=43.15,abY=outerValleyHeight(abX,abZ)+.72;
+const abGroup=new THREE.Group();abGroup.position.set(abX,abY,abZ);scene.add(abGroup);
+const abStone=mat(0x777e76,.12,.94),abPale=mat(0xb4ad98,.14,.86),abDark=mat(0x414d49,.08,.98),abBronze=mat(0x947d58,.56,.48);
+const abBox=(w,h,d,x,y,z,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;abGroup.add(o);return o};
+abBox(12.8,.52,10.4,0,0,0,abDark);
+// A single instanced paving field keeps the large courtyard inexpensive to draw.
+const abTileGeo=new THREE.BoxGeometry(.91,.105,.86),abTiles=new THREE.InstancedMesh(abTileGeo,abStone,132),abDummy=new THREE.Object3D();
+let abN=0;
+for(let row=0;row<11;row++)for(let col=0;col<12;col++){
+ const x=-5.48+col*.995+(row%2)*.045,z=-4.55+row*.91;
+ abDummy.position.set(x,.31,z);abDummy.rotation.set(0,((row*3+col*5)%9-4)*.012,0);abDummy.scale.set(1,1,1);abDummy.updateMatrix();abTiles.setMatrixAt(abN++,abDummy.matrix);
+ if((row*11+col*7)%19===0)abTiles.setColorAt(abN-1,new THREE.Color(0xb4ad98));
+}
+abTiles.count=abN;abTiles.castShadow=true;abTiles.receiveShadow=true;abGroup.add(abTiles);
+// Raised western fighting gallery with a broad two-stage stair.
+abBox(4.35,.48,3.55,-3.9,.55,-2.95,abDark);
+const abGallery=new THREE.InstancedMesh(new THREE.BoxGeometry(.98,.11,.92),abPale,12);let ag=0;
+for(let r=0;r<3;r++)for(let c=0;c<4;c++){abDummy.position.set(-5.4+c*1.02,.86,-4.05+r*.99);abDummy.rotation.set(0,(c%2?-.018:.014),0);abDummy.scale.set(1,1,1);abDummy.updateMatrix();abGallery.setMatrixAt(ag++,abDummy.matrix)}
+abGallery.castShadow=true;abGallery.receiveShadow=true;abGroup.add(abGallery);
+for(let k=0;k<5;k++)abBox(1.02,.18,.72,-3.9,.38+k*.1,-.82+k*.66,abPale);
+// Broken ramparts leave broad entrances on three sides.
+for(const [x,z,w,d] of [[-4.9,-4.85,2.4,.48],[0,-4.85,2.15,.48],[4.9,-4.85,2.4,.48],[-6.15,-2.9,.48,1.9],[-6.15,2.75,.48,1.9],[6.15,-2.8,.48,1.8],[6.15,2.8,.48,1.8],[-4.45,4.85,2.5,.48],[4.35,4.85,2.7,.48]]){
+ abBox(w,.82,d,x,.57,z,abStone);abBox(w+.12,.14,d+.12,x,1.05,z,abPale);
+}
+// Four substantial pieces of cover establish varied sightlines through the yard.
+for(const [x,z,rot] of [[-1.75,-.55,.18],[2.25,.95,-.22],[-4.45,1.75,-.12],[4.55,-1.85,.16]]){
+ const cover=abBox(1.18,1.68,.78,x,1.12,z,abDark);cover.rotation.y=rot;
+ const cap=abBox(1.38,.17,.94,x,2.02,z,abPale);cap.rotation.y=rot;
+}
+// Two gate towers and a bronze crest define the northern entrance.
+for(const x of [-4.25,4.25]){
+ const tower=new THREE.Group();tower.position.set(x,0,-4.55);abGroup.add(tower);
+ const foot=new THREE.Mesh(new THREE.BoxGeometry(1.05,.42,1.05),abDark);foot.position.y=.23;foot.castShadow=true;tower.add(foot);
+ const shaft=new THREE.Mesh(new THREE.BoxGeometry(.68,2.65,.68),abStone);shaft.position.y=1.72;shaft.castShadow=true;shaft.receiveShadow=true;tower.add(shaft);
+ const cap=new THREE.Mesh(new THREE.BoxGeometry(1.2,.22,1.2),abPale);cap.position.y=3.12;cap.castShadow=true;tower.add(cap);
+ const fin=new THREE.Mesh(new THREE.OctahedronGeometry(.26,0),abBronze);fin.position.y=3.42;tower.add(fin);
+}
+const abLintel=new THREE.Mesh(new THREE.BoxGeometry(8.7,.32,.5),abPale);abLintel.position.set(0,3.22,-4.55);abLintel.castShadow=true;abGroup.add(abLintel);
+// Central inlaid oath ring and a low broken marker.
+const abRing=new THREE.Mesh(new THREE.TorusGeometry(1.48,.105,8,48),abBronze);abRing.rotation.x=Math.PI/2;abRing.position.set(0,.39,.2);abGroup.add(abRing);
+const abSeal=new THREE.Mesh(new THREE.CylinderGeometry(.88,.96,.08,12),abPale);abSeal.position.set(0,.34,.2);abSeal.receiveShadow=true;abGroup.add(abSeal);
+const abMarker=new THREE.Mesh(new THREE.BoxGeometry(.42,1.28,.34),abDark);abMarker.position.set(0,1.02,.2);abMarker.rotation.z=-.08;abMarker.castShadow=true;abGroup.add(abMarker);
+const abMarkerCap=new THREE.Mesh(new THREE.BoxGeometry(.62,.15,.54),abBronze);abMarkerCap.position.set(0,1.72,.2);abGroup.add(abMarkerCap);
+// Curved south stair connects the bastion threshold to the existing ridge trail.
+const abPath=new THREE.CatmullRomCurve3([
+ new THREE.Vector3(-.25,outerValleyHeight(-.25,48.05)+.34,48.05),
+ new THREE.Vector3(-1.35,outerValleyHeight(-1.35,48.75)+.34,48.75),
+ new THREE.Vector3(-3.1,outerValleyHeight(-3.1,49.25)+.34,49.25),
+ new THREE.Vector3(-5.6,outerValleyHeight(-5.6,49.55)+.34,49.55),
+ new THREE.Vector3(-8.0,outerValleyHeight(-8.0,49.35)+.34,49.35)
+]);
+const abPathBed=new THREE.Mesh(new THREE.TubeGeometry(abPath,64,.86,7,false),abDark);abPathBed.receiveShadow=true;scene.add(abPathBed);
+const abStepGeo=new THREE.BoxGeometry(2.15,.15,.72),abSteps=new THREE.InstancedMesh(abStepGeo,abStone,28);
+for(let i=0;i<28;i++){
+ const u=(i+.5)/28,p=abPath.getPointAt(u),t=abPath.getTangentAt(u);
+ abDummy.position.set(p.x,outerValleyHeight(p.x,p.z)+.42,p.z);abDummy.rotation.set(0,Math.atan2(t.x,t.z),0);abDummy.scale.set(1,1,1);abDummy.updateMatrix();abSteps.setMatrixAt(i,abDummy.matrix);
+}
+abSteps.castShadow=true;abSteps.receiveShadow=true;scene.add(abSteps);
+// Paired low shoulders and two waystones make the junction legible from the trail.
+for(const side of [-1,1]){
+ const p=abPath.getPointAt(.52),t=abPath.getTangentAt(.52),x=p.x+side*t.z*1.42,z=p.z-side*t.x*1.42;
+ const shoulder=new THREE.Mesh(new THREE.BoxGeometry(2.25,.58,.34),abDark);shoulder.position.set(x,outerValleyHeight(x,z)+.36,z);shoulder.rotation.y=Math.atan2(t.x,t.z);shoulder.castShadow=true;scene.add(shoulder);
+}
+for(const [x,z] of [[-7.9,49.3],[-1.2,48.7]]){
+ const post=new THREE.Group();post.position.set(x,outerValleyHeight(x,z),z);scene.add(post);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.42,.52,.24,8),abDark);base.position.y=.12;base.castShadow=true;post.add(base);
+ const shaft=new THREE.Mesh(new THREE.BoxGeometry(.38,1.42,.34),abStone);shaft.position.y=.94;shaft.castShadow=true;post.add(shaft);
+ const cap=new THREE.Mesh(new THREE.BoxGeometry(.62,.15,.54),abPale);cap.position.y=1.72;post.add(cap);
+}
+await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
+window.__chaos3dPhase='Weltaufbau: Aschenwacht-Südbastion abgeschlossen';
+
+
+
 
 /* SILVERPINE GROVE — a substantial woodland shoulder above Stonebridge.
    Layered fir crowns, mossy roots, fallen trunks, fern beds and dusk fireflies
