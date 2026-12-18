@@ -3198,6 +3198,53 @@ for(const mesh of [meadowGrass,meadowGrassLight,meadowGrassDark,meadowShrubs,mea
 window.__chaos3dPhase='Weltaufbau: Alpine Matten – abgeschlossen';
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
+
+/* BOULDER GROVES & DWARF PINE CLUMPS — larger exposed rock groups and
+   clustered young conifers stitch meadow shelves into the surrounding forest. */
+window.__chaos3dPhase='Weltaufbau: Felsgruppen – alpine Blockfelder';
+const groveRockGeo=new THREE.DodecahedronGeometry(1,1);
+const groveRockMat=mat(0x68716b,.045,.98),groveShadowMat=mat(0x414d49,.035,.99);
+const groveRocks=new THREE.InstancedMesh(groveRockGeo,groveRockMat,240);
+const groveShadows=new THREE.InstancedMesh(groveRockGeo,groveShadowMat,240);
+const groveDummy=new THREE.Object3D();let groveCount=0;
+const groveRand=n=>{const v=Math.sin(n*73.17+11.91)*24631.731;return v-Math.floor(v)};
+const pineTrunks=new THREE.InstancedMesh(valleyPineTrunkGeo,wood,120);
+const pineTierA=new THREE.InstancedMesh(valleyPineCrownGeo[0],valleyPineMats[0],120);
+const pineTierB=new THREE.InstancedMesh(valleyPineCrownGeo[1],valleyPineMats[1],120);
+const pineTierC=new THREE.InstancedMesh(valleyPineCrownGeo[2],valleyPineMats[2],120);
+let pineCount=0;
+for(let gi=0;gi<seepRoutes.length;gi++){
+ const pts=seepRoutes[gi].map(([x,z])=>new THREE.Vector3(x,outerValleyHeight(x,z),z));
+ const route=new THREE.CatmullRomCurve3(pts);
+ for(let cluster=0;cluster<5;cluster++){
+  const u=.12+cluster*.18+groveRand(gi*31+cluster)*.035,p=route.getPointAt(u),t=route.getTangentAt(u),len=Math.hypot(t.x,t.z)||1;
+  const side=cluster%2?1:-1,cx=p.x+t.z/len*side*(5.2+groveRand(gi*47+cluster)*2.1),cz=p.z-t.x/len*side*(5.2+groveRand(gi*53+cluster)*2.1);
+  for(let k=0;k<8;k++){
+   const angle=groveRand(gi*101+cluster*17+k)*Math.PI*2,rad=.35+groveRand(gi*137+cluster*23+k)*1.9;
+   const x=cx+Math.cos(angle)*rad,z=cz+Math.sin(angle)*rad,y=outerValleyHeight(x,z),sc=.48+groveRand(gi*149+cluster*29+k)*.82;
+   groveDummy.position.set(x,y+sc*.34,z);groveDummy.scale.set(sc*1.35,sc*.78,sc);groveDummy.rotation.set(groveRand(k+cluster)*.18,angle,.1*Math.cos(k));groveDummy.updateMatrix();groveRocks.setMatrixAt(groveCount,groveDummy.matrix);
+   groveDummy.position.set(x+.2,y+.08,z-.14);groveDummy.scale.set(sc*1.2,.16+sc*.16,sc*.88);groveDummy.rotation.set(0,angle+.2,.04);groveDummy.updateMatrix();groveShadows.setMatrixAt(groveCount++,groveDummy.matrix);
+  }
+  for(let tree=0;tree<4;tree++){
+   if(pineCount>=120)break;
+   const angle=groveRand(gi*211+cluster*37+tree)*Math.PI*2,rad=.8+groveRand(gi*223+cluster*41+tree)*2.35;
+   const x=cx+Math.cos(angle)*rad,z=cz+Math.sin(angle)*rad,y=outerValleyHeight(x,z),h=.72+groveRand(gi*227+cluster*43+tree)*.52;
+   groveDummy.position.set(x,y+h*.52,z);groveDummy.scale.set(h,h,h);groveDummy.rotation.set(0,angle,0);groveDummy.updateMatrix();pineTrunks.setMatrixAt(pineCount,groveDummy.matrix);
+   groveDummy.position.set(x,y+h*1.04,z);groveDummy.scale.set(h,h,h);groveDummy.rotation.set(0,angle,0);groveDummy.updateMatrix();pineTierA.setMatrixAt(pineCount,groveDummy.matrix);
+   groveDummy.position.set(x,y+h*1.39,z);groveDummy.scale.set(h,h,h);groveDummy.rotation.set(0,angle+.6,0);groveDummy.updateMatrix();pineTierB.setMatrixAt(pineCount,groveDummy.matrix);
+   groveDummy.position.set(x,y+h*1.68,z);groveDummy.scale.set(h,h,h);groveDummy.rotation.set(0,angle+1.1,0);groveDummy.updateMatrix();pineTierC.setMatrixAt(pineCount,groveDummy.matrix);
+   pineCount++;
+  }
+ }
+ window.__chaos3dPhase='Weltaufbau: Felsgruppen – Hang '+(gi+1)+' von 6';
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+groveRocks.count=groveCount;groveShadows.count=groveCount;
+pineTrunks.count=pineCount;pineTierA.count=pineCount;pineTierB.count=pineCount;pineTierC.count=pineCount;
+for(const mesh of [groveRocks,groveShadows,pineTrunks,pineTierA,pineTierB,pineTierC]){mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh)}
+window.__chaos3dPhase='Weltaufbau: Felsgruppen – abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
+
 /* TRIBUTARY NETWORK — small feeder creeks visibly connect the eastern tarn,
    western pine shelf and southern meltwater basin to the existing cascades. */
 window.__chaos3dPhase='Weltaufbau: Bachsystem – Quellarme';
