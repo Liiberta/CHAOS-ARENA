@@ -3099,6 +3099,32 @@ for(let i=0;i<108;i++){
 meadow2Flowers.count=meadow2FlowerPlaced;meadow2Flowers.castShadow=false;scene.add(meadow2Flowers);
 window.__chaos3dPhase='Weltaufbau: Alpine Wiesen abgeschlossen';
 
+/* DWARF PINE COLONIES — low alpine krummholz clusters anchor the meadow edges
+   and rocky shelves without obscuring the stream corridors or footpaths. */
+window.__chaos3dPhase='Weltaufbau: Alpine Legföhren und Krummholz';
+const krummholzCount=84;
+const krummholzConeGeo=new THREE.ConeGeometry(.38,.92,7,2);
+const krummholzStemGeo=new THREE.CylinderGeometry(.045,.075,.28,6);
+const krummholzDarkMat=new THREE.MeshStandardMaterial({color:0x344d3d,roughness:1});
+const krummholzLightMat=new THREE.MeshStandardMaterial({color:0x52694b,roughness:1});
+const krummholzStemMat=new THREE.MeshStandardMaterial({color:0x655b46,roughness:1});
+const krummholzLower=new THREE.InstancedMesh(krummholzConeGeo,krummholzDarkMat,krummholzCount);
+const krummholzUpper=new THREE.InstancedMesh(krummholzConeGeo,krummholzLightMat,krummholzCount);
+const krummholzStems=new THREE.InstancedMesh(krummholzStemGeo,krummholzStemMat,krummholzCount);
+let krummholzPlaced=0;
+for(let i=0;i<krummholzCount*4&&krummholzPlaced<krummholzCount;i++){
+ const a=meadow2Rand(i+1701)*Math.PI*2,r=30+meadow2Rand(i+1901)*25,x=Math.cos(a)*r,z=Math.sin(a)*r;
+ if(meadow2Routes.some(route=>meadow2Distance(x,z,route)<2.8))continue;
+ const y=outerValleyHeight(x,z),h=.78+meadow2Rand(i+2101)*.52,rot=meadow2Rand(i+2301)*Math.PI*2;
+ meadow2Dummy.position.set(x,y+.24*h,z);meadow2Dummy.scale.set(.78*h,h,.78*h);meadow2Dummy.rotation.set(.025*Math.sin(i),rot,.025*Math.cos(i));meadow2Dummy.updateMatrix();krummholzLower.setMatrixAt(krummholzPlaced,meadow2Dummy.matrix);
+ meadow2Dummy.position.set(x+.025*Math.cos(rot),y+.69*h,z+.025*Math.sin(rot));meadow2Dummy.scale.set(.58*h,.72*h,.58*h);meadow2Dummy.rotation.set(.02*Math.cos(i),rot+.4,.02*Math.sin(i));meadow2Dummy.updateMatrix();krummholzUpper.setMatrixAt(krummholzPlaced,meadow2Dummy.matrix);
+ meadow2Dummy.position.set(x,y+.11*h,z);meadow2Dummy.scale.setScalar(.8*h);meadow2Dummy.rotation.set(0,rot,0);meadow2Dummy.updateMatrix();krummholzStems.setMatrixAt(krummholzPlaced,meadow2Dummy.matrix);
+ krummholzPlaced++;
+}
+for(const colony of [krummholzLower,krummholzUpper,krummholzStems]){colony.count=krummholzPlaced;colony.castShadow=false;colony.receiveShadow=true;scene.add(colony)}
+window.__chaos3dPhase='Weltaufbau: Alpine Krummholz abgeschlossen';
+
+
 
 
 
