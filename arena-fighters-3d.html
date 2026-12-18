@@ -8898,6 +8898,38 @@ for(let i=0;i<96;i++){
 arenaFoundation.add(arenaInlays);
 window.__chaos3dPhase='Weltabschluss: Arenafundament und vier Zugangsschwellen abgeschlossen';
 
+/* ARENA PERIMETER BATTLEMENTS — a low, continuous outer parapet closes the
+   spectator ring while preserving four broad, unmistakable entrance openings.
+   Instanced masonry keeps the final silhouette inexpensive on mobile devices. */
+window.__chaos3dPhase='Weltabschluss: Äußerer Arenaring und Wehrbrüstung';
+const arenaParapetStone=mat(0x69736f,.16,.9),arenaParapetCap=mat(0xa69e88,.18,.78),arenaParapetBronze=mat(0x92784f,.62,.42);
+const parapetAngles=[];
+for(let i=0;i<128;i++){
+ const a=i*Math.PI*2/128;
+ const gateAngles=[0,Math.PI/2,Math.PI,Math.PI*1.5];
+ const atGate=gateAngles.some(g=>Math.abs(Math.atan2(Math.sin(a-g),Math.cos(a-g)))<.145);
+ if(!atGate)parapetAngles.push(a);
+}
+const parapetBlocks=new THREE.InstancedMesh(new THREE.BoxGeometry(.91,.82,.62),arenaParapetStone,parapetAngles.length);
+const parapetCaps=new THREE.InstancedMesh(new THREE.BoxGeometry(.96,.13,.69),arenaParapetCap,parapetAngles.length);
+const parapetDummy=new THREE.Object3D();
+for(let i=0;i<parapetAngles.length;i++){
+ const a=parapetAngles[i],x=Math.cos(a)*19.05,z=Math.sin(a)*19.05,rot=Math.PI/2-a;
+ parapetDummy.position.set(x,1.08,z);parapetDummy.rotation.set(0,rot,0);parapetDummy.scale.set(1,1,1);parapetDummy.updateMatrix();parapetBlocks.setMatrixAt(i,parapetDummy.matrix);
+ parapetDummy.position.y=1.555;parapetDummy.updateMatrix();parapetCaps.setMatrixAt(i,parapetDummy.matrix);
+}
+parapetBlocks.castShadow=true;parapetBlocks.receiveShadow=true;parapetCaps.castShadow=true;parapetCaps.receiveShadow=true;arenaFoundation.add(parapetBlocks,parapetCaps);
+// Bronze crest plates repeat between the four gates as a subtle continuous band.
+const parapetCrests=new THREE.InstancedMesh(new THREE.BoxGeometry(.34,.055,.035),arenaParapetBronze,parapetAngles.length);
+for(let i=0;i<parapetAngles.length;i++){
+ const a=parapetAngles[i],x=Math.cos(a)*19.37,z=Math.sin(a)*19.37;
+ parapetDummy.position.set(x,1.58,z);parapetDummy.rotation.set(0,Math.PI/2-a,0);parapetDummy.scale.set(1,1,1);parapetDummy.updateMatrix();parapetCrests.setMatrixAt(i,parapetDummy.matrix);
+}
+arenaFoundation.add(parapetCrests);
+window.__chaos3dPhase='Weltabschluss: Wehrbrüstung mit vier offenen Toren abgeschlossen';
+
+
+
 // Draw the completed world once synchronously before starting any per-frame animation.
 // This guarantees that a first-frame animation/update error cannot leave the iPhone with
 // only the pale CSS page background and no arena image.
