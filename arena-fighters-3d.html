@@ -594,6 +594,39 @@ for(let row=0;row<3;row++)for(let i=0;i<13;i++){const a=-Math.PI*.82+i/12*Math.P
 const cloudMat=new THREE.MeshStandardMaterial({color:0xf4f2e8,roughness:1,transparent:true,opacity:.48,depthWrite:false});
 const cloudBanks=[];
 for(let i=0;i<18;i++){const cloud=new THREE.Group(),a=i/18*Math.PI*2,r=34+(i%4)*5;cloud.position.set(Math.cos(a)*r,5+(i%5)*1.3,Math.sin(a)*r-13);for(let j=0;j<5;j++){const puff=new THREE.Mesh(new THREE.IcosahedronGeometry(1.7+(j%3)*.5,1),cloudMat);puff.position.set((j-2)*1.05,Math.sin(j*2)*.35,Math.cos(j*3)*.55);puff.scale.y=.48;cloud.add(puff)}scene.add(cloud);cloudBanks.push({mesh:cloud,baseX:cloud.position.x,baseY:cloud.position.y,speed:.12+(i%4)*.035,phase:i*1.31})}
+/* VALLEY TERRACES — eight forested cliff shelves create a continuous world beyond the sanctuary rim.
+   Each shelf combines layered geology, wind-shaped pines, a broken pilgrim ruin and a small crystal marker. */
+window.__chaos3dPhase='Weltaufbau: Bewaldete Felsenterrassen im Tal';
+const valleyTerraces=[];
+const valleyRockGeo=new THREE.DodecahedronGeometry(1,1);
+const valleyShelfGeo=new THREE.CylinderGeometry(1,1.08,.72,12,1);
+const valleyPineTrunkGeo=new THREE.CylinderGeometry(.075,.12,1.05,7);
+const valleyPineCrownGeo=[new THREE.ConeGeometry(.58,.95,8),new THREE.ConeGeometry(.43,.82,8),new THREE.ConeGeometry(.29,.68,8)];
+const valleyPineMats=[mat(0x294a3d,.02,.96),mat(0x3c624b,.02,.94),mat(0x557657,.02,.92)];
+const valleyCrystalMat=new THREE.MeshStandardMaterial({color:0x9edbd0,emissive:0x367e78,emissiveIntensity:.7,roughness:.22,metalness:.18});
+const valleyRuinMat=mat(0x898c7e,.2,.82);
+for(let n=0;n<8;n++){
+ const a=n*Math.PI/4+.18,r=31+(n%3)*2.1,h=-6.4-(n%3)*.85;
+ const shelf=new THREE.Group();shelf.position.set(Math.cos(a)*r,h,Math.sin(a)*r);shelf.rotation.y=-a+.35;scene.add(shelf);
+ const cap=new THREE.Mesh(valleyShelfGeo,valleyRuinMat);cap.scale.set(3.2+(n%2)*.55,1,2.55+(n%3)*.25);cap.position.y=.12;cap.castShadow=true;cap.receiveShadow=true;shelf.add(cap);
+ const turf=new THREE.Mesh(new THREE.CylinderGeometry(3.05,3.2,.18,12),mossMat);turf.scale.z=.82;turf.position.y=.56;turf.receiveShadow=true;shelf.add(turf);
+ for(let k=0;k<11;k++){
+  const q=k*2.399+n*.71,rr=2.1+(k%4)*.31,rock=new THREE.Mesh(valleyRockGeo,k%3?rockMat:rockLit);
+  rock.position.set(Math.cos(q)*rr,-.35-(k%3)*.19,Math.sin(q)*rr*.78);rock.scale.set(.55+(k%3)*.22,.55+(k%4)*.2,.48+(k%2)*.22);rock.rotation.set(k*.21,q,k*.13);rock.castShadow=true;shelf.add(rock);
+ }
+ for(let k=0;k<5;k++){
+  const q=k*2.4+n*.83,rr=.75+(k%3)*.47,tree=new THREE.Group();tree.position.set(Math.cos(q)*rr,.66,Math.sin(q)*rr*.72);
+  const trunk=new THREE.Mesh(valleyPineTrunkGeo,wood);trunk.position.y=.52;trunk.castShadow=true;tree.add(trunk);
+  for(let tier=0;tier<3;tier++){const crown=new THREE.Mesh(valleyPineCrownGeo[tier],valleyPineMats[(n+k+tier)%3]);crown.position.y=.82+tier*.39;crown.rotation.y=tier*.8;tree.add(crown)}
+  shelf.add(tree);
+ }
+ // Weathered paired pillars and a deliberately broken lintel read as an old waystation, not a second arena.
+ const ruin=new THREE.Group();ruin.position.set((n%2?-.95:.95),.68,-.45);ruin.rotation.y=.35; shelf.add(ruin);
+ for(let side=-1;side<=1;side+=2){const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.16,.21,1.85,8),valleyRuinMat);pillar.position.set(side*.78,.92,0);pillar.castShadow=true;ruin.add(pillar);const capital=new THREE.Mesh(new THREE.BoxGeometry(.52,.18,.52),carved);capital.position.set(side*.78,1.9,0);ruin.add(capital)}
+ const lintel=new THREE.Mesh(new THREE.BoxGeometry(1.95,.22,.38),valleyRuinMat);lintel.position.set(.08,2.02,.02);lintel.rotation.z=(n%2?.11:-.08);ruin.add(lintel);
+ const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.27,1),valleyCrystalMat);crystal.position.set(-.05,.95,.8);crystal.scale.set(.72,1.45,.72);shelf.add(crystal);
+ valleyTerraces.push({shelf,crystal,phase:n*1.17,trees:shelf.children.filter(o=>o.type==='Group')});
+}
 /* SKY ARCHIPELAGO — four distant, fully modelled floating garden-isles extend the sanctuary into the valley.
    Shared geometry keeps the added silhouette rich without multiplying draw-call cost. */
 window.__chaos3dPhase='Weltaufbau: Schwebende Inselgärten und Wasserfälle';
