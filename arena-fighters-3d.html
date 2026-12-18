@@ -648,6 +648,7 @@ const valleyPineMats=[mat(0x294a3d,.02,.96),mat(0x3c624b,.02,.94),mat(0x557657,.
 const valleyCrystalMat=new THREE.MeshStandardMaterial({color:0x9edbd0,emissive:0x367e78,emissiveIntensity:.7,roughness:.22,metalness:.18});
 const valleyRuinMat=mat(0x898c7e,.2,.82);
 for(let n=0;n<8;n++){
+ window.__chaos3dPhase='Weltaufbau: Felsenterrassen – Terrasse '+(n+1)+' von 8';
  const a=n*Math.PI/4+.18,r=31+(n%3)*2.1,h=-6.4-(n%3)*.85;
  const shelf=new THREE.Group();shelf.position.set(Math.cos(a)*r,h,Math.sin(a)*r);shelf.rotation.y=-a+.35;scene.add(shelf);
  const cap=new THREE.Mesh(valleyShelfGeo,valleyRuinMat);cap.scale.set(3.2+(n%2)*.55,1,2.55+(n%3)*.25);cap.position.y=.12;cap.castShadow=true;cap.receiveShadow=true;shelf.add(cap);
@@ -668,6 +669,8 @@ for(let n=0;n<8;n++){
  const lintel=new THREE.Mesh(new THREE.BoxGeometry(1.95,.22,.38),valleyRuinMat);lintel.position.set(.08,2.02,.02);lintel.rotation.z=(n%2?.11:-.08);ruin.add(lintel);
  const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.27,1),valleyCrystalMat);crystal.position.set(-.05,.95,.8);crystal.scale.set(.72,1.45,.72);shelf.add(crystal);
  valleyTerraces.push({shelf,crystal,phase:n*1.17,trees:shelf.children.filter(o=>o.type==='Group')});
+ window.__chaos3dPhase='Weltaufbau: Felsenterrasse '+(n+1)+' von 8 abgeschlossen';
+ await new Promise(resolve=>requestAnimationFrame(resolve));
 }
 /* SKY ARCHIPELAGO — four distant, fully modelled floating garden-isles extend the sanctuary into the valley.
    Shared geometry keeps the added silhouette rich without multiplying draw-call cost. */
