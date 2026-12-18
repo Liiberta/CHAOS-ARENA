@@ -1068,6 +1068,36 @@ for(const batch of [courtShrubs,courtShrubsLight,courtCrystalBatch]){batch.insta
 window.__chaos3dPhase='Weltaufbau: Seitliche Tempelterrassen abgeschlossen';
 await yieldWorldBuild();
 
+/* SIDE CLOISTER ARCADES — open stone colonnades complete the paired garden courts. */
+window.__chaos3dPhase='Weltaufbau: Seitliche Kreuzgangarkaden';
+const cloisterShaftGeo=new THREE.CylinderGeometry(.22,.29,3.05,12,1);
+const cloisterCapitalGeo=new THREE.BoxGeometry(.78,.22,.78);
+const cloisterBaseGeo=new THREE.BoxGeometry(.68,.18,.68);
+const cloisterBeamGeo=new THREE.BoxGeometry(.72,.34,5.55);
+const cloisterRoofGeo=new THREE.BoxGeometry(1.02,.18,5.82);
+const cloisterBronzeMat=new THREE.MeshStandardMaterial({color:0x9b8052,roughness:.5,metalness:.55});
+const cloisterCrystalMat=new THREE.MeshStandardMaterial({color:0x9ccdc4,emissive:0x4d8c82,emissiveIntensity:.55,roughness:.27,metalness:.22});
+for(const side of [-1,1]){
+ const arcade=new THREE.Group();arcade.position.set(side*11.55,0,-21.55);scene.add(arcade);
+ for(const z of [-2.35,0,2.35]){
+  const base=new THREE.Mesh(cloisterBaseGeo,rockLit);base.position.set(0,-.28,z);base.castShadow=true;base.receiveShadow=true;arcade.add(base);
+  const shaft=new THREE.Mesh(cloisterShaftGeo,carved);shaft.position.set(0,1.32,z);shaft.castShadow=true;shaft.receiveShadow=true;arcade.add(shaft);
+  const footBand=new THREE.Mesh(new THREE.TorusGeometry(.27,.045,8,16),cloisterBronzeMat);footBand.position.set(0,.35,z);footBand.rotation.x=Math.PI/2;arcade.add(footBand);
+  const capital=new THREE.Mesh(cloisterCapitalGeo,stoneLight);capital.position.set(0,2.94,z);capital.castShadow=true;arcade.add(capital);
+  const crown=new THREE.Mesh(cloisterCapitalGeo,cloisterBronzeMat);crown.scale.set(1.08,.24,1.08);crown.position.set(0,3.08,z);arcade.add(crown);
+ }
+ const beam=new THREE.Mesh(cloisterBeamGeo,rockMat);beam.position.set(0,3.25,0);beam.castShadow=true;beam.receiveShadow=true;arcade.add(beam);
+ const roof=new THREE.Mesh(cloisterRoofGeo,carved);roof.position.set(0,3.49,0);roof.castShadow=true;roof.receiveShadow=true;arcade.add(roof);
+ for(const z of [-1.17,1.17]){
+  const lampBase=new THREE.Mesh(new THREE.BoxGeometry(.48,.16,.48),cloisterBronzeMat);lampBase.position.set(0,3.66,z);arcade.add(lampBase);
+  const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.23,1),cloisterCrystalMat);crystal.position.set(0,4.02,z);crystal.scale.set(.8,1.5,.8);arcade.add(crystal);
+ }
+ const fascia=new THREE.Mesh(new THREE.BoxGeometry(.12,.2,5.3),cloisterBronzeMat);fascia.position.set(side*.48,3.29,0);arcade.add(fascia);
+ await yieldWorldBuild();
+}
+window.__chaos3dPhase='Weltaufbau: Seitliche Kreuzgangarkaden abgeschlossen';
+await yieldWorldBuild();
+
 window.__chaos3dPhase='Weltaufbau: Treppen und Zugangswege';
 // Broad ceremonial stair and worn paving lead toward the sanctuary without crossing the combat floor.
 for(let i=0;i<13;i++){const z=-11-i*.78,w=4.8+i*.32;const slab=new THREE.Mesh(new THREE.BoxGeometry(w,.2,.68),i%3?stoneLight:carved);slab.position.set(0,-.78,z);slab.rotation.y=(i%2?-.018:.018);slab.receiveShadow=true;scene.add(slab);for(let side of [-1,1]){const edge=new THREE.Mesh(new THREE.BoxGeometry(.12,.28,.74),bronze);edge.position.set(side*(w/2),-.72,z);scene.add(edge)}}
