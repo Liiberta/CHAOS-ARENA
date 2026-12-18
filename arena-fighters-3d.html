@@ -1194,6 +1194,52 @@ for(const batch of [pavilionPathLight,pavilionPathWarm,pavilionPathJoint]){batch
 window.__chaos3dPhase='Weltaufbau: Pavillonwege und Gartenmauern abgeschlossen';
 await yieldWorldBuild();
 
+
+/* TWIN REFLECTING POOLS — quiet water gardens complete the approach between the stair and pavilion walks. */
+window.__chaos3dPhase='Weltaufbau: Spiegelbecken am Sanktuarium';
+const reflectionStoneMat=mat(0x858779,.12,.88);
+const reflectionShadowMat=mat(0x354b49,.08,.42);
+const reflectionBronzeMat=new THREE.MeshStandardMaterial({color:0x987c50,roughness:.42,metalness:.62});
+const reflectionWaterMat=new THREE.MeshPhysicalMaterial({color:0x5caeb5,roughness:.16,metalness:.12,transparent:true,opacity:.76,clearcoat:1,clearcoatRoughness:.06,side:THREE.DoubleSide,depthWrite:false});
+const reflectionCrystalMat=new THREE.MeshStandardMaterial({color:0xa8d8ce,emissive:0x4c9588,emissiveIntensity:.62,roughness:.2,metalness:.22});
+const reflectionPools=[];
+for(const side of [-1,1]){
+ const pool=new THREE.Group();pool.position.set(side*10.55,-.58,-15.4);scene.add(pool);
+ const foundation=new THREE.Mesh(new THREE.BoxGeometry(2.72,.38,4.12),rockMat);foundation.position.y=-.02;foundation.castShadow=true;foundation.receiveShadow=true;pool.add(foundation);
+ const basinBed=new THREE.Mesh(new THREE.BoxGeometry(2.38,.12,3.78),reflectionShadowMat);basinBed.position.y=.205;pool.add(basinBed);
+ const waterSurface=new THREE.Mesh(new THREE.PlaneGeometry(2.12,3.5,1,1),reflectionWaterMat);waterSurface.rotation.x=-Math.PI/2;waterSurface.position.y=.29;pool.add(waterSurface);
+ const rimParts=[
+  [2.82,.22,.24,0,.235,-1.98],[2.82,.22,.24,0,.235,1.98],
+  [.24,.22,3.72,-1.29,.235,0],[.24,.22,3.72,1.29,.235,0]
+ ];
+ for(const [w,h,d,x,y,z] of rimParts){const rim=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),reflectionStoneMat);rim.position.set(x,y,z);rim.castShadow=true;rim.receiveShadow=true;pool.add(rim);}
+ const bronzeLines=[
+  [2.52,.035,.045,0,.35,-1.82],[2.52,.035,.045,0,.35,1.82],
+  [.045,.035,3.52,-1.13,.35,0],[.045,.035,3.52,1.13,.35,0]
+ ];
+ for(const [w,h,d,x,y,z] of bronzeLines){const line=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),reflectionBronzeMat);line.position.set(x,y,z);pool.add(line);}
+ for(const z of [-1.72,1.72])for(const x of [-1,1]){
+  const corner=new THREE.Mesh(new THREE.BoxGeometry(.38,.34,.38),carved);corner.position.set(x*1.12,.29,z);corner.castShadow=true;pool.add(corner);
+  const cap=new THREE.Mesh(new THREE.OctahedronGeometry(.13,1),reflectionCrystalMat);cap.position.set(x*1.12,.55,z);cap.scale.set(.72,1.35,.72);pool.add(cap);
+ }
+ // A restrained pair of stone spouts breaks the mirror surface with small, readable streams.
+ for(const z of [-.82,.82]){
+  const socket=new THREE.Mesh(new THREE.CylinderGeometry(.19,.25,.18,12),reflectionBronzeMat);socket.position.set(0,.39,z);pool.add(socket);
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.075,.12,.48,10),stoneLight);stem.position.set(0,.66,z);pool.add(stem);
+  const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.16,1),reflectionCrystalMat);gem.position.set(0,.96,z);gem.scale.set(.72,1.4,.72);pool.add(gem);
+  const ripple=new THREE.Mesh(new THREE.TorusGeometry(.28,.018,6,40),waterFoam);ripple.rotation.x=Math.PI/2;ripple.position.set(0,.305,z);pool.add(ripple);
+ }
+ for(let n=0;n<6;n++){
+  const z=-1.38+n*.55,x=(n%2?1:-1)*1.62;
+  const stone=new THREE.Mesh(new THREE.DodecahedronGeometry(.19+(n%3)*.035,0),n%2?rockLit:reflectionStoneMat);
+  stone.position.set(x,-.06,z);stone.scale.set(1.15,.62,.9);stone.rotation.y=n*.8;stone.castShadow=true;pool.add(stone);
+ }
+ reflectionPools.push({pool,waterSurface});
+ await yieldWorldBuild();
+}
+window.__chaos3dPhase='Weltaufbau: Spiegelbecken am Sanktuarium abgeschlossen';
+await yieldWorldBuild();
+
 window.__chaos3dPhase='Weltaufbau: Treppen und Zugangswege';
 // Broad ceremonial stair and worn paving lead toward the sanctuary without crossing the combat floor.
 for(let i=0;i<13;i++){const z=-11-i*.78,w=4.8+i*.32;const slab=new THREE.Mesh(new THREE.BoxGeometry(w,.2,.68),i%3?stoneLight:carved);slab.position.set(0,-.78,z);slab.rotation.y=(i%2?-.018:.018);slab.receiveShadow=true;scene.add(slab);for(let side of [-1,1]){const edge=new THREE.Mesh(new THREE.BoxGeometry(.12,.28,.74),bronze);edge.position.set(side*(w/2),-.72,z);scene.add(edge)}}
