@@ -3669,6 +3669,43 @@ for(let ri=0;ri<forestEdgeRoutes.length;ri++){
 }
 window.__chaos3dPhase='Weltaufbau: Waldhänge – Fels und Quellbäche abgeschlossen';
 
+/* SPRING CASCADES & BANK STONES — small stepped basins soften the forest runnels. */
+window.__chaos3dPhase='Weltaufbau: Waldquellen – Kaskadenbecken';
+const springBasinMat=new THREE.MeshStandardMaterial({color:0x719b98,roughness:.2,metalness:.06,transparent:true,opacity:.76});
+const springRimMat=mat(0x69736c,.035,.98),springRimDarkMat=mat(0x46514c,.02,1);
+const springBankGeo=new THREE.DodecahedronGeometry(1,0);
+const springBanks=new THREE.InstancedMesh(springBankGeo,springRimMat,144);
+const springBankShadows=new THREE.InstancedMesh(springBankGeo,springRimDarkMat,144);
+const springBankDummy=new THREE.Object3D();let springBankCount=0;
+for(let ri=0;ri<forestEdgeRoutes.length;ri++){
+ const route=forestEdgeRoutes[ri].map(([x,z])=>new THREE.Vector3(x,outerValleyHeight(x,z),z));
+ const curve=new THREE.CatmullRomCurve3(route);
+ for(let basin=0;basin<3;basin++){
+  const u=.22+basin*.27,p=curve.getPointAt(u),t=curve.getTangentAt(u),len=Math.hypot(t.x,t.z)||1;
+  const radius=.34+(basin%2)*.1;
+  const pool=new THREE.Mesh(new THREE.CircleGeometry(radius,18),springBasinMat);
+  pool.rotation.x=-Math.PI/2;pool.position.set(p.x,p.y+.065,p.z);pool.scale.set(1.45,.82,1);scene.add(pool);
+  const ripple=new THREE.Mesh(new THREE.TorusGeometry(radius*.72,.018,5,24),springRimMat);
+  ripple.rotation.x=Math.PI/2;ripple.position.set(p.x,p.y+.078,p.z);scene.add(ripple);
+  for(let k=0;k<4;k++){
+   const angle=k*Math.PI*.5+ri*.63+basin*.37;
+   const sideX=t.z/len,sideZ=-t.x/len;
+   const x=p.x+sideX*Math.cos(angle)*.55+t.x/len*Math.sin(angle)*.48;
+   const z=p.z+sideZ*Math.cos(angle)*.55+t.z/len*Math.sin(angle)*.48;
+   const y=outerValleyHeight(x,z),size=.22+underRand(ri*173+basin*31+k*7)*.22;
+   springBankDummy.position.set(x,y+.11,z);springBankDummy.scale.set(size*1.5,size*.72,size);springBankDummy.rotation.set(.1,underRand(ri*197+basin*41+k*11)*Math.PI,.08);springBankDummy.updateMatrix();springBanks.setMatrixAt(springBankCount,springBankDummy.matrix);
+   springBankDummy.position.set(x,y+.025,z);springBankDummy.scale.set(size*1.7,.09,size*1.15);springBankDummy.rotation.set(0,0,0);springBankDummy.updateMatrix();springBankShadows.setMatrixAt(springBankCount++,springBankDummy.matrix);
+  }
+ }
+ window.__chaos3dPhase='Weltaufbau: Waldquellen – Becken '+(ri+1)+' von 4';
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+springBanks.count=springBankCount;springBankShadows.count=springBankCount;
+springBanks.castShadow=true;springBanks.receiveShadow=true;springBankShadows.receiveShadow=true;
+scene.add(springBankShadows);scene.add(springBanks);
+window.__chaos3dPhase='Weltaufbau: Waldquellen – Kaskadenbecken abgeschlossen';
+
+
 
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
