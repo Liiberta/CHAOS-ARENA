@@ -1559,16 +1559,37 @@ window.__chaos3dPhase='Weltaufbau: Gebirge, Seitentempel und Landschaft';
 /* EXPANDED WORLD PASS — distant geography, side sanctuaries, cliff gardens and readable depth.
    All additions stay outside the circular combat footprint. */
 const distantRock=mat(0x68746f,.04,.96),farRock=mat(0x7d8983,.02,.98);
+const mountainSnowMat=mat(0xc5d0c9,.02,.9),mountainStrataMat=mat(0x596760,.02,.98);
+const mountainLichenMat=mat(0x87927c,.01,.98);
 const reedMat=mat(0x8b9b70,.01,.98);
 // Layered valley walls continue the floating island into a much larger landscape.
+// Carved summit caps, exposed geological bands and broken talus make the skyline read as real mountains.
 for(let side of [-1,1]){
   for(let row=0;row<3;row++){
     const ridge=new THREE.Group();ridge.position.set(side*(25+row*5),-1.6-row*.6,-15-row*10);ridge.rotation.y=side*.16;scene.add(ridge);
     for(let i=0;i<9;i++){
-      const h=7+(i%4)*2.8+(row%2)*1.5,w=3.4+(i%3)*1.1;
+      const h=7+(i%4)*2.8+(row%2)*1.5,w=3.4+(i%3)*1.1,x=(i-4)*4.5,z=(i%3)*-2.8;
       const peak=new THREE.Mesh(new THREE.ConeGeometry(w,h,7),row===2?farRock:distantRock);
-      peak.position.set((i-4)*4.5,h*.34,(i%3)*-2.8);peak.rotation.z=(i%2?.08:-.07);peak.rotation.y=i*.31;peak.castShadow=true;ridge.add(peak);
-      if(i%3===0){const ledge=new THREE.Mesh(new THREE.BoxGeometry(w*1.65,.42,2.1),mossDark);ledge.position.set((i-4)*4.5,h*.45,-.5);ledge.rotation.z=.08;ridge.add(ledge)}
+      peak.position.set(x,h*.34,z);peak.rotation.z=(i%2?.08:-.07);peak.rotation.y=i*.31;peak.castShadow=true;peak.receiveShadow=true;ridge.add(peak);
+      // Pale weathered summit crowns on the tallest distant peaks.
+      if(h>12.5&&(i+row)%3!==1){
+        const crown=new THREE.Mesh(new THREE.ConeGeometry(w*.47,h*.2,7),mountainSnowMat);
+        crown.position.set(x,h*.34+h*.39,z);crown.rotation.z=peak.rotation.z*.72;crown.rotation.y=peak.rotation.y+.18;crown.castShadow=true;ridge.add(crown);
+        const shoulder=new THREE.Mesh(new THREE.DodecahedronGeometry(w*.24,1),mountainLichenMat);
+        shoulder.position.set(x-w*.46,h*.36,z+.32);shoulder.scale.set(1.25,.42,.7);ridge.add(shoulder);
+      }
+      // Dark exposed rock strata cut across the lower mountain faces.
+      for(let band=0;band<2;band++){
+        const strata=new THREE.Mesh(new THREE.CylinderGeometry(w*(.91-band*.12),w*(1.02-band*.12),.16,7),mountainStrataMat);
+        strata.position.set(x,h*(.12+band*.17),z);strata.rotation.z=peak.rotation.z;strata.rotation.y=peak.rotation.y;strata.scale.z=.72;ridge.add(strata);
+      }
+      // Broken talus fans at the foot of each summit tie the peaks into the valley floor.
+      for(let rock=0;rock<3;rock++){
+        const talus=new THREE.Mesh(new THREE.DodecahedronGeometry(.55+(rock%2)*.24,1),rock%2?farRock:rockLit);
+        talus.position.set(x+(rock-1)*w*.48,.18+rock*.08,z+.9+rock*.32);
+        talus.scale.set(1.35,.72,.92);talus.rotation.set(rock*.12,rock*1.7,-.08*rock);ridge.add(talus);
+      }
+      if(i%3===0){const ledge=new THREE.Mesh(new THREE.BoxGeometry(w*1.65,.42,2.1),mossDark);ledge.position.set(x,h*.45,-.5);ledge.rotation.z=.08;ridge.add(ledge)}
     }
   }
 }
