@@ -5124,6 +5124,59 @@ await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;
 window.__chaos3dPhase='Weltaufbau: Rimewatch-Ostwall abgeschlossen';
 
 
+
+/* FROSTWATCH–RIMEWATCH LINK — closes the western gap between the bastion
+   stair and the lower court's north-west approach, completing a continuous
+   walkable sequence through the three Rimewatch elevations. */
+window.__chaos3dPhase='Weltaufbau: Frostwacht-Rimewatch-Verbindung';
+const frStone=mat(0x788078,.12,.92),frEdge=mat(0x46514d,.08,.98),frPale=mat(0xaaa38f,.17,.86);
+const frCurve=new THREE.CatmullRomCurve3([
+ new THREE.Vector3(31.85,0,59.15),
+ new THREE.Vector3(32.15,0,57.85),
+ new THREE.Vector3(32.05,0,56.55),
+ new THREE.Vector3(31.75,0,55.35),
+ new THREE.Vector3(31.48,0,54.15),
+ new THREE.Vector3(31.55,0,53.15)
+],false,'centripetal');
+const frBedPoints=frCurve.getPoints(48).map(p=>new THREE.Vector3(p.x,outerValleyHeight(p.x,p.z)+.23,p.z));
+const frBedCurve=new THREE.CatmullRomCurve3(frBedPoints);
+const frBed=new THREE.Mesh(new THREE.TubeGeometry(frBedCurve,72,1.08,8,false),frEdge);frBed.receiveShadow=true;scene.add(frBed);
+for(let i=0;i<30;i++){
+ const u=(i+.5)/30,p=frCurve.getPointAt(u),t=frCurve.getTangentAt(u),y=outerValleyHeight(p.x,p.z)+.47;
+ const tread=new THREE.Mesh(new THREE.BoxGeometry(2.42,.18,.68+(i%3)*.07),i%7===0?frPale:frStone);
+ tread.position.set(p.x,y,p.z);tread.rotation.y=Math.atan2(t.x,t.z);tread.rotation.x=.025*Math.sin(i*.62);tread.rotation.z=.018*Math.cos(i*.8);tread.castShadow=true;tread.receiveShadow=true;scene.add(tread);
+ if(i%2===0)for(const side of [-1,1]){
+  const q=p.clone().add(new THREE.Vector3(t.z*side*1.38,0,-t.x*side*1.38)),h=outerValleyHeight(q.x,q.z);
+  const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.34+(i%4)*.07,0),frEdge);
+  rock.position.set(q.x,h+.27,q.z);rock.scale.set(1.42,.78,1.08);rock.rotation.y=i*.47;rock.castShadow=true;rock.receiveShadow=true;scene.add(rock);
+ }
+}
+// A low retaining shoulder stabilizes the steeper outside bend.
+for(let i=0;i<9;i++){
+ const u=.2+i*.065,p=frCurve.getPointAt(u),t=frCurve.getTangentAt(u),side=1;
+ const x=p.x+t.z*side*1.78,z=p.z-t.x*side*1.78,y=outerValleyHeight(x,z);
+ const block=new THREE.Mesh(new THREE.BoxGeometry(.78,.48,.62),i%3===0?frPale:frEdge);
+ block.position.set(x,y+.28,z);block.rotation.y=Math.atan2(t.x,t.z);block.castShadow=true;block.receiveShadow=true;scene.add(block);
+}
+// Two small landing pads widen the turn and make the elevation change legible.
+for(const u of [.22,.72]){
+ const p=frCurve.getPointAt(u),t=frCurve.getTangentAt(u),landing=new THREE.Group();
+ landing.position.set(p.x,outerValleyHeight(p.x,p.z)+.43,p.z);landing.rotation.y=Math.atan2(t.x,t.z);scene.add(landing);
+ const pad=new THREE.Mesh(new THREE.BoxGeometry(3.15,.16,1.45),frPale);pad.receiveShadow=true;pad.castShadow=true;landing.add(pad);
+ for(const side of [-1,1]){
+  const inset=new THREE.Mesh(new THREE.BoxGeometry(.12,.025,1.08),frEdge);inset.position.set(side*1.36,.095,0);landing.add(inset);
+ }
+}
+for(let i=0;i<4;i++){
+ const p=frCurve.getPointAt(.12+i*.24),t=frCurve.getTangentAt(.12+i*.24),marker=new THREE.Group();
+ marker.position.set(p.x,outerValleyHeight(p.x,p.z)+.48,p.z);marker.rotation.y=Math.atan2(t.x,t.z);scene.add(marker);
+ const plinth=new THREE.Mesh(new THREE.CylinderGeometry(.24,.34,.3,7),frEdge);plinth.position.y=.15;marker.add(plinth);
+ const rune=new THREE.Mesh(new THREE.OctahedronGeometry(.16,1),frPale);rune.position.y=.52;rune.scale.set(.72,1.35,.58);marker.add(rune);
+}
+await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
+window.__chaos3dPhase='Weltaufbau: Frostwacht-Rimewatch-Verbindung abgeschlossen';
+
+
 /* SILVERPINE GROVE — a substantial woodland shoulder above Stonebridge.
    Layered fir crowns, mossy roots, fallen trunks, fern beds and dusk fireflies
    create a natural transition from the hamlet into the high alpine forest. */
