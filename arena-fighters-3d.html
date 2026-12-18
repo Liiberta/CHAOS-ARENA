@@ -5403,6 +5403,48 @@ scene.add(ledgeMain);scene.add(ledgeShadow);scene.add(ledgeLichen);
 window.__chaos3dPhase='Weltaufbau: Höhenrücken – abgeschlossen';
 await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
 
+
+/* WESTERN RUNNEL SUSPENSION BRIDGE — a timber crossing links the west-bank
+   meadow paths across the feeder stream, with stone abutments and rope rails. */
+window.__chaos3dPhase='Weltaufbau: Hängebrücke über den westlichen Gebirgsbach';
+const mapRunnelWood=mat(0x624a32,.06,.96),mapRunnelPlank=mat(0x987653,.1,.92),mapRunnelStone=mat(0x777d73,.08,.96),mapRunnelRope=mat(0x9a896b,.12,.9),mapRunnelIron=mat(0x4e5e5a,.32,.62);
+const mapBridgeCenter=new THREE.Vector3(-34,outerValleyHeight(-34,32)+.62,32);
+const mapBridge=new THREE.Group();mapBridge.position.copy(mapBridgeCenter);mapBridge.rotation.y=Math.PI/4;scene.add(mapBridge);
+// Two stout abutments seat the bridge above the stream banks.
+for(const side of [-1,1]){
+ const abut=new THREE.Mesh(new THREE.DodecahedronGeometry(1.05,1),mapRunnelStone);abut.position.set(side*4.25,-.2,0);abut.scale.set(1.22,.72,1.52);abut.castShadow=true;abut.receiveShadow=true;mapBridge.add(abut);
+ const footing=new THREE.Mesh(new THREE.BoxGeometry(1.35,.34,3.05),mapRunnelStone);footing.position.set(side*3.8,.22,0);footing.castShadow=true;mapBridge.add(footing);
+}
+// Longitudinal beams and individually spaced, slightly uneven deck planks.
+for(const z of [-.92,.92]){
+ const beam=new THREE.Mesh(new THREE.BoxGeometry(9.2,.3,.22),mapRunnelWood);beam.position.set(0,-.02,z);beam.castShadow=true;mapBridge.add(beam);
+}
+for(let i=0;i<27;i++){
+ const x=-4.15+i*.32,plank=new THREE.Mesh(new THREE.BoxGeometry(.29,.14,2.12),i%5===0?mapRunnelPlank:mapRunnelWood);
+ plank.position.set(x,.16,.025);plank.rotation.z=.012*Math.sin(i*1.7);plank.castShadow=true;plank.receiveShadow=true;mapBridge.add(plank);
+}
+// Timber uprights, dark iron collars, and gently sagging paired hand ropes.
+for(const side of [-1,1])for(let i=0;i<7;i++){
+ const x=-4.05+i*1.35;
+ const post=new THREE.Mesh(new THREE.CylinderGeometry(.075,.105,1.32,7),mapRunnelWood);post.position.set(x,.78,side*1.02);post.castShadow=true;mapBridge.add(post);
+ const collar=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.13,7),mapRunnelIron);collar.position.set(x,.62,side*1.02);mapBridge.add(collar);
+ const cap=new THREE.Mesh(new THREE.SphereGeometry(.12,8,7),mapRunnelPlank);cap.position.set(x,1.47,side*1.02);mapBridge.add(cap);
+}
+for(const side of [-1,1])for(const height of [.98,1.32]){
+ const pts=[];for(let i=0;i<=24;i++){const u=i/24,x=-4.1+u*8.2,z=side*1.02,y=height-.24*Math.sin(Math.PI*u);pts.push(new THREE.Vector3(x,y,z))}
+ const ropeCurve=new THREE.CatmullRomCurve3(pts),rope=new THREE.Mesh(new THREE.TubeGeometry(ropeCurve,64,.045,6,false),mapRunnelRope);mapBridge.add(rope);
+}
+// A short flagstone approach and mossy stepping stones blend both ends into terrain.
+const mapBridgeApproach=[[-5.7,-.5],[-6.7,-.9],[-7.8,-1.3],[-8.9,-1.8],[5.7,.5],[6.7,.9],[7.8,1.3],[8.9,1.8]];
+for(let i=0;i<mapBridgeApproach.length;i++){
+ const [x,z]=mapBridgeApproach[i],y=outerValleyHeight(mapBridgeCenter.x+x*.707+z*.707,mapBridgeCenter.z-x*.707+z*.707);
+ const stone=new THREE.Mesh(new THREE.BoxGeometry(1.22,.17,.92),mapRunnelStone);stone.position.set(x,y-mapBridgeCenter.y+.24,z);stone.rotation.y=.08*Math.sin(i);stone.castShadow=true;stone.receiveShadow=true;mapBridge.add(stone);
+}
+for(let side of [-1,1]){
+ const marker=new THREE.Mesh(new THREE.DodecahedronGeometry(.42,1),mapRunnelStone);marker.position.set(side*4.55,.55,side*.18);marker.scale.set(1.15,.82,1);marker.castShadow=true;mapBridge.add(marker);
+ const cap=new THREE.Mesh(new THREE.OctahedronGeometry(.16,0),farPassGlowMat);cap.position.set(side*4.55,1.15,side*.18);mapBridge.add(cap);
+}
+
 /* TRIBUTARY NETWORK — small feeder creeks visibly connect the eastern tarn,
    western pine shelf and southern meltwater basin to the existing cascades. */
 window.__chaos3dPhase='Weltaufbau: Bachsystem – Quellarme';
