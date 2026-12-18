@@ -4188,6 +4188,63 @@ await new Promise(resolve=>requestAnimationFrame(resolve));
 window.__chaos3dPhase='Weltaufbau: Vorland – Geländerücken abgeschlossen';
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
+/* SOUTHERN TARN BOARDWALK — a weathered timber promenade and short pier
+   make the glacial lake a reachable, legible destination in the outer map. */
+window.__chaos3dPhase='Weltaufbau: Südlicher Gletschersee – Holzsteg';
+const tarnWalkWood=new THREE.MeshStandardMaterial({color:0x665b49,roughness:.94,metalness:0});
+const tarnWalkEdge=new THREE.MeshStandardMaterial({color:0x3f493f,roughness:1});
+const tarnWalkBronze=new THREE.MeshStandardMaterial({color:0x927c54,roughness:.62,metalness:.48});
+const tarnWalkDeckGeo=new THREE.BoxGeometry(1,1,1);
+const tarnWalkPostGeo=new THREE.CylinderGeometry(.075,.105,1,7);
+const tarnWalkRailGeo=new THREE.CylinderGeometry(.055,.055,1,7);
+const tarnWalkDummy=new THREE.Object3D();
+const tarnWalkDeck=new THREE.Group();
+for(let i=0;i<18;i++){
+ const t=i/17,x=-10.2+t*20.4,z=59.1+Math.sin(t*Math.PI*2)*.48;
+ const y=outerValleyHeight(x,z)+.34;
+ const plank=new THREE.Mesh(new THREE.BoxGeometry(1.12,.16,1.02),i%4===0?tarnWalkEdge:tarnWalkWood);
+ plank.position.set(x,y,z);plank.rotation.y=-Math.sin(t*Math.PI*2)*.12;plank.rotation.z=.018*Math.sin(i*1.7);
+ plank.castShadow=true;plank.receiveShadow=true;tarnWalkDeck.add(plank);
+ if(i%3===0){
+  const ring=new THREE.Mesh(new THREE.BoxGeometry(.045,.018,.15),tarnWalkBronze);
+  ring.position.set(x,y+.09,z);ring.rotation.y=plank.rotation.y;tarnWalkDeck.add(ring);
+ }
+}
+for(const side of [-1,1]){
+ const railPoints=[];
+ for(let i=0;i<10;i++){
+  const t=i/9,x=-10.1+t*20.2,z=59.1+Math.sin(t*Math.PI*2)*.48+side*.49,y=outerValleyHeight(x,z)+.83;
+  const post=new THREE.Mesh(tarnWalkPostGeo,tarnWalkWood);post.position.set(x,y,z);post.scale.y=1.05;post.castShadow=true;tarnWalkDeck.add(post);
+  railPoints.push(new THREE.Vector3(x,y+.22,z));
+ }
+ const railCurve=new THREE.CatmullRomCurve3(railPoints);
+ const rail=new THREE.Mesh(new THREE.TubeGeometry(railCurve,32,.055,7,false),tarnWalkWood);rail.castShadow=true;tarnWalkDeck.add(rail);
+}
+scene.add(tarnWalkDeck);
+await new Promise(resolve=>requestAnimationFrame(resolve));
+// A narrow central pier reaches from the southern bank to the water's edge.
+const tarnPier=new THREE.Group();
+for(let i=0;i<5;i++){
+ const z=59.1-i*.72,x=1.5+Math.sin(i*.22)*.12,y=outerValleyHeight(x,z)+.38;
+ const plank=new THREE.Mesh(new THREE.BoxGeometry(1.72,.15,.78),i%2?tarnWalkWood:tarnWalkEdge);
+ plank.position.set(x,y,z);plank.castShadow=true;plank.receiveShadow=true;tarnPier.add(plank);
+ if(i===0||i===4){
+  for(const side of [-1,1]){
+   const post=new THREE.Mesh(tarnWalkPostGeo,tarnWalkWood);post.position.set(x+side*.76,y+.53,z);post.scale.y=1.05;tarnPier.add(post);
+  }
+ }
+}
+scene.add(tarnPier);
+const tarnPierEnd=new THREE.Mesh(new THREE.BoxGeometry(2.05,.13,1.05),tarnWalkWood);
+tarnPierEnd.position.set(1.5,outerValleyHeight(1.5,55.15)+.43,55.15);tarnPierEnd.castShadow=true;scene.add(tarnPierEnd);
+for(let i=0;i<4;i++){
+ const x=-8.2+i*5.45,z=60.05+Math.sin(i*1.2)*.35,y=outerValleyHeight(x,z)+.18;
+ const marker=new THREE.Mesh(new THREE.BoxGeometry(.42,.12,.32),tarnWalkBronze);
+ marker.position.set(x,y,z);marker.rotation.y=.2*Math.sin(i);scene.add(marker);
+}
+window.__chaos3dPhase='Weltaufbau: Südlicher Gletschersee – Holzsteg abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
+
 window.__chaos3dPhase='Weltaufbau: Großes Tal abgeschlossen';
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
