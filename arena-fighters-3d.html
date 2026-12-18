@@ -4036,6 +4036,67 @@ scene.add(valleyTransitionShadows);scene.add(valleyTransitionRocks);scene.add(va
 window.__chaos3dPhase='Weltaufbau: Waldtal – Übergangsterrassen abgeschlossen';
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
+
+/* FINAL FOOTHILL LANDFORMS — broad, low ridges soften the transition from
+   the open alluvial basin into the wooded mountain skirts. */
+window.__chaos3dPhase='Weltaufbau: Vorland – Geländerücken';
+const finalLandformMat=new THREE.MeshStandardMaterial({color:0x68775e,roughness:1,metalness:0,side:THREE.DoubleSide});
+const finalLandformHeatherMat=new THREE.MeshStandardMaterial({color:0x858d6a,roughness:1,side:THREE.DoubleSide});
+const finalLandformRockMat=mat(0x74776c,.015,.98),finalLandformShadowMat=mat(0x303b36,.01,1);
+const finalLandformRockGeo=new THREE.DodecahedronGeometry(1,1);
+const finalLandformGrassGeo=new THREE.ConeGeometry(.085,.38,5);
+const finalLandformGrassMat=new THREE.MeshStandardMaterial({color:0x9a9a70,roughness:1});
+const finalLandformRoutes=[
+ [[-39,-24],[-32,-29],[-24,-31],[-16,-30],[-9,-26]],
+ [[22,-43],[28,-39],[33,-33],[36,-26],[35,-19]],
+ [[-34,30],[-27,34],[-19,36],[-11,34],[-5,29]],
+ [[12,43],[19,40],[26,36],[31,30],[33,23]]
+];
+const finalLandformRocks=new THREE.InstancedMesh(finalLandformRockGeo,finalLandformRockMat,128);
+const finalLandformShadows=new THREE.InstancedMesh(finalLandformRockGeo,finalLandformShadowMat,128);
+const finalLandformGrass=new THREE.InstancedMesh(finalLandformGrassGeo,finalLandformGrassMat,224);
+const finalLandformDummy=new THREE.Object3D();let finalLandformRockCount=0,finalLandformGrassCount=0;
+for(let ri=0;ri<finalLandformRoutes.length;ri++){
+ const curve=new THREE.CatmullRomCurve3(finalLandformRoutes[ri].map(p=>new THREE.Vector3(p[0],0,p[1])));
+ const positions=[],indices=[],uvs=[],along=30,across=12;
+ for(let j=0;j<=along;j++){
+  const t=j/along,p=curve.getPoint(t),tan=curve.getTangent(t),nx=-tan.z,nz=tan.x;
+  const envelope=Math.pow(Math.sin(Math.PI*t),.72);
+  for(let k=0;k<=across;k++){
+   const u=k/across*2-1,w=4.2*(.76+.24*envelope);
+   const x=p.x+nx*u*w,z=p.z+nz*u*w;
+   const crown=Math.exp(-u*u*3.1)*envelope*(.62+ri%2*.12);
+   positions.push(x,outerValleyHeight(x,z)+.035+crown,z);uvs.push(t,k/across);
+  }
+ }
+ for(let j=0;j<along;j++)for(let k=0;k<across;k++){
+  const a=j*(across+1)+k,b=a+across+1;
+  indices.push(a,b,a+1,b,b+1,a+1);
+ }
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));geo.setIndex(indices);geo.computeVertexNormals();
+ const land=new THREE.Mesh(geo,ri%2?finalLandformHeatherMat:finalLandformMat);land.receiveShadow=true;scene.add(land);
+ // Broken stone clusters anchor each ridge into the existing valley floor.
+ for(let n=0;n<16;n++){
+  const t=.09+(n%8)/9.2,p=curve.getPoint(t),tan=curve.getTangent(t),side=n%2?1:-1;
+  const x=p.x-tan.z*side*(3.1+(underRand()*.9)),z=p.z+tan.x*side*(3.1+(underRand()*.9)),y=outerValleyHeight(x,z);
+  finalLandformDummy.position.set(x,y+.22,z);finalLandformDummy.rotation.set(underRand()*.3,underRand()*Math.PI,underRand()*.25);
+  const sc=.55+underRand()*.85;finalLandformDummy.scale.set(sc,sc*.72,sc);finalLandformDummy.updateMatrix();finalLandformRocks.setMatrixAt(finalLandformRockCount++,finalLandformDummy.matrix);
+  finalLandformDummy.position.set(x,y+.035,z);finalLandformDummy.scale.set(sc*1.12,.12,sc*1.12);finalLandformDummy.updateMatrix();finalLandformShadows.setMatrixAt(finalLandformRockCount-1,finalLandformDummy.matrix);
+ }
+ for(let n=0;n<48;n++){
+  const t=.08+underRand()*.84,p=curve.getPoint(t),tan=curve.getTangent(t),u=(underRand()-.5)*6.8,x=p.x-tan.z*u,z=p.z+tan.x*u;
+  finalLandformDummy.position.set(x,outerValleyHeight(x,z)+.22,z);finalLandformDummy.rotation.set((underRand()-.5)*.2,underRand()*Math.PI,(underRand()-.5)*.2);
+  const sc=.65+underRand()*.8;finalLandformDummy.scale.set(sc,sc,sc);finalLandformDummy.updateMatrix();finalLandformGrass.setMatrixAt(finalLandformGrassCount++,finalLandformDummy.matrix);
+ }
+ window.__chaos3dPhase='Weltaufbau: Vorland – Rücken '+(ri+1)+' von 4';
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+finalLandformRocks.count=finalLandformRockCount;finalLandformShadows.count=finalLandformRockCount;finalLandformGrass.count=finalLandformGrassCount;
+finalLandformRocks.castShadow=true;finalLandformRocks.receiveShadow=true;finalLandformGrass.castShadow=true;
+scene.add(finalLandformShadows);scene.add(finalLandformRocks);scene.add(finalLandformGrass);
+window.__chaos3dPhase='Weltaufbau: Vorland – Geländerücken abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
+
 window.__chaos3dPhase='Weltaufbau: Großes Tal abgeschlossen';
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
