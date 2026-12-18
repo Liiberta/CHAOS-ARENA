@@ -3114,6 +3114,44 @@ scene.add(feederBankBases);scene.add(feederBanks);
 window.__chaos3dPhase='Weltaufbau: Waldtal – Zulaufbäche abgeschlossen';
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
+/* BRAIDED GRAVEL BARS — shallow deposits split the meltwater into natural
+   bends and shoals, with damp pebbles and sparse sedges along the waterline. */
+window.__chaos3dPhase='Weltaufbau: Schmelzwasser – Kiesbänke';
+const streamBarBedMat=new THREE.MeshStandardMaterial({color:0x817c68,roughness:1});
+const streamBarStoneMat=mat(0x74776d,.025,.99),streamBarDarkMat=mat(0x46514c,.01,1);
+const streamBarSedgeMat=new THREE.MeshStandardMaterial({color:0x89916d,roughness:1});
+const streamBarStoneGeo=new THREE.DodecahedronGeometry(1,0),streamBarSedgeGeo=new THREE.ConeGeometry(.075,.62,5);
+const streamBarStones=new THREE.InstancedMesh(streamBarStoneGeo,streamBarStoneMat,144),streamBarBases=new THREE.InstancedMesh(streamBarStoneGeo,streamBarDarkMat,144),streamBarSedges=new THREE.InstancedMesh(streamBarSedgeGeo,streamBarSedgeMat,96);
+const streamBarDummy=new THREE.Object3D();let streamBarStoneCount=0,streamBarSedgeCount=0;
+const streamBarRand=n=>{const v=Math.sin(n*83.17+19.73)*15731.743;return v-Math.floor(v)};
+for(let bi=0;bi<seepRoutes.length;bi++){
+ const pts=seepRoutes[bi].map(([x,z])=>new THREE.Vector3(x,outerValleyHeight(x,z)+.23,z));
+ const curve=new THREE.CatmullRomCurve3(pts);
+ for(let bar=0;bar<2;bar++){
+  const t=.27+bar*.43,p=curve.getPointAt(t),tan=curve.getTangentAt(t),len=Math.hypot(tan.x,tan.z)||1,nx=tan.z/len,nz=-tan.x/len,side=(bi+bar)%2?1:-1;
+  const cx=p.x+nx*side*.48,cz=p.z+nz*side*.48,y=outerValleyHeight(cx,cz)+.075;
+  const bed=new THREE.Mesh(new THREE.CircleGeometry(.82+(bi%3)*.13,24),streamBarBedMat);
+  bed.rotation.set(-Math.PI/2,Math.atan2(tan.x,tan.z),0);bed.position.set(cx,y,cz);bed.scale.set(1.7,.72,1);bed.receiveShadow=true;scene.add(bed);
+  for(let j=0;j<12;j++){
+   const a=streamBarRand(bi*101+bar*29+j)*Math.PI*2,r=.18+streamBarRand(bi*211+bar*43+j)*.68;
+   const x=cx+Math.cos(a)*r*1.35,z=cz+Math.sin(a)*r*.62,yy=outerValleyHeight(x,z),sc=.11+streamBarRand(bi*307+bar*59+j)*.13;
+   streamBarDummy.position.set(x,yy+.12,z);streamBarDummy.rotation.set(.16*Math.sin(j),streamBarRand(j+bi*17)*Math.PI,.12*Math.cos(j));streamBarDummy.scale.set(sc*1.5,sc*.68,sc);streamBarDummy.updateMatrix();streamBarStones.setMatrixAt(streamBarStoneCount,streamBarDummy.matrix);
+   streamBarDummy.position.y=yy+.018;streamBarDummy.scale.set(sc*1.8,.09,sc*1.2);streamBarDummy.updateMatrix();streamBarBases.setMatrixAt(streamBarStoneCount++,streamBarDummy.matrix);
+  }
+  for(let j=0;j<8;j++){
+   const a=streamBarRand(bi*401+bar*71+j)*Math.PI*2,r=.48+streamBarRand(j+bi*23)*.45,x=cx+Math.cos(a)*r*1.25,z=cz+Math.sin(a)*r*.58;
+   streamBarDummy.position.set(x,outerValleyHeight(x,z)+.28,z);streamBarDummy.rotation.set((streamBarRand(j+4)-.5)*.24,streamBarRand(j+9)*Math.PI,(streamBarRand(j+14)-.5)*.2);const sc=.62+streamBarRand(j+bi*31)*.48;streamBarDummy.scale.set(sc,sc,sc);streamBarDummy.updateMatrix();streamBarSedges.setMatrixAt(streamBarSedgeCount++,streamBarDummy.matrix);
+  }
+ }
+ window.__chaos3dPhase='Weltaufbau: Schmelzwasser – Kiesbänke '+(bi+1)+' von 6';
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+streamBarStones.count=streamBarStoneCount;streamBarBases.count=streamBarStoneCount;streamBarSedges.count=streamBarSedgeCount;
+streamBarStones.castShadow=true;streamBarStones.receiveShadow=true;streamBarSedges.castShadow=true;
+scene.add(streamBarBases);scene.add(streamBarStones);scene.add(streamBarSedges);
+window.__chaos3dPhase='Weltaufbau: Schmelzwasser – Kiesbänke abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
+
 const seepPoolGeo=new THREE.SphereGeometry(1,16,10);
 const seepPoolMat=new THREE.MeshPhysicalMaterial({color:0x638f8d,roughness:.2,metalness:.04,transparent:true,opacity:.8,clearcoat:.9});
 const seepFoamMat=new THREE.MeshBasicMaterial({color:0xe6eee5,transparent:true,opacity:.48});
