@@ -1838,6 +1838,7 @@ for(let side of [-1,1]){
 const alpineGateBanners=[];
 const mountainRoads=[];
 for(const side of [-1,1]){
+  window.__chaos3dPhase='Weltaufbau: Serpentinenstraße – '+(side<0?'linke':'rechte')+' Bergroute';
   const routePoints=[
     new THREE.Vector3(side*20.8,-.05,-17.8),
     new THREE.Vector3(side*25.5,.15,-24.5),
@@ -1863,11 +1864,14 @@ for(const side of [-1,1]){
   }
   const paving=[];
   for(let i=0;i<32;i++){
+    if(i%8===0)window.__chaos3dPhase='Weltaufbau: Bergstraße – Pflasterabschnitt '+(Math.floor(i/8)+1)+' von 4';
     const t=(i+.5)/32,p=route.getPoint(t),tan=route.getTangent(t);
     const slab=new THREE.Mesh(new THREE.BoxGeometry(1.72,.13,2.15),i%5===0?carved:stoneLight);
     slab.position.copy(p);slab.position.y+=.14;slab.rotation.y=Math.atan2(tan.x,tan.z);
     slab.rotation.z=(i%2?.012:-.012);slab.receiveShadow=true;scene.add(slab);paving.push(slab);
   }
+  await new Promise(resolve=>requestAnimationFrame(resolve));
+  window.__chaos3dPhase='Weltaufbau: Bergstraße – Stützmauern und Entwässerung';
   // SWITCHBACK RETAINING WORKS — masonry buttresses and drainage cuts make the steep road feel engineered into the mountain.
   const roadButtresses=[];
   for(let i=0;i<9;i++){
@@ -1887,6 +1891,8 @@ for(const side of [-1,1]){
     drainPoints.push(p.clone().addScaledVector(normal,-1.03).add(new THREE.Vector3(0,-.015,0)));
   }
   const drain=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(drainPoints),90,.075,6,false),cliffShadowMat);scene.add(drain);
+  await new Promise(resolve=>requestAnimationFrame(resolve));
+  window.__chaos3dPhase='Weltaufbau: Bergstraße – Weglaternen und Runen';
   const beacons=[];
   for(let i=0;i<7;i++){
     const t=.08+i*.137,p=route.getPoint(t),tan=route.getTangent(t),sideVec=new THREE.Vector3(-tan.z,0,tan.x).normalize();
@@ -1946,10 +1952,14 @@ for(const side of [-1,1]){
     const threshold=new THREE.Mesh(new THREE.BoxGeometry(4.55,.16,1.45),stoneLight);threshold.position.set(0,.12,0);threshold.receiveShadow=true;gate.add(threshold);
   }
   mountainRoads.push({route,paving,beacons,side});
+  await new Promise(resolve=>requestAnimationFrame(resolve));
 }
+window.__chaos3dPhase='Weltaufbau: Beide Serpentinenstraßen abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
 // HIGH-PASS LOOKOUTS — sheltered stone belvederes open the switchbacks toward the valley.
 const mountainLookouts=[];
 for(const side of [-1,1]){
+  window.__chaos3dPhase='Weltaufbau: Aussichtsterrassen – '+(side<0?'linke':'rechte')+' Bergseite';
   const road=mountainRoads.find(r=>r.side===side);
   for(let n=0;n<2;n++){
     const t=n===0?.34:.76,p=road.route.getPoint(t),tangent=road.route.getTangent(t);
@@ -1973,11 +1983,15 @@ for(const side of [-1,1]){
     for(let k=0;k<4;k++){const contour=new THREE.Mesh(new THREE.TorusGeometry(.13+k*.12,.018,5,24,.9*Math.PI),portalBronzeMat);contour.rotation.x=-Math.PI/2;contour.position.set((k-1.5)*.12,.69,.78);contour.scale.set(1,.7,1);deck.add(contour)}
     const marker=new THREE.Mesh(new THREE.OctahedronGeometry(.2,1),waystoneGlowMat);marker.position.set(0,1.05,.78);deck.add(marker);
     mountainLookouts.push({deck,marker,phase:side+n*1.7});
+    await new Promise(resolve=>requestAnimationFrame(resolve));
   }
 }
+window.__chaos3dPhase='Weltaufbau: Vier Aussichtsterrassen abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
 // ANCIENT PASS GATES — monumental paired gateways crown both switchback routes.
 const alpinePassGates=[];
 for(const side of [-1,1]){
+  window.__chaos3dPhase='Weltaufbau: Hochgebirgstore – '+(side<0?'linkes':'rechtes')+' Passportal';
   const road=mountainRoads.find(r=>r.side===side),p=road.route.getPoint(.91),tan=road.route.getTangent(.91);
   const gate=new THREE.Group();gate.position.copy(p);gate.position.y+=.12;gate.rotation.y=Math.atan2(tan.x,tan.z);scene.add(gate);
   const span=3.45;
@@ -1998,8 +2012,11 @@ for(const side of [-1,1]){
   const seal=new THREE.Mesh(new THREE.TorusGeometry(.78,.09,9,40),bronze);seal.position.set(0,4.42,.51);gate.add(seal);
   for(let i=0;i<5;i++){const rune=new THREE.Mesh(new THREE.OctahedronGeometry(.105,0),waystoneGlowMat);rune.position.set(-1.1+i*.55,4.4,.53);gate.add(rune)}
 }
+window.__chaos3dPhase='Weltaufbau: Hochgebirgstore abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
 // Small side chapels with layered roofs, open shadowed doors and carved lintels.
 for(let side of [-1,1]){
+  window.__chaos3dPhase='Weltaufbau: Seitenschrein – '+(side<0?'links':'rechts');
   const chapel=new THREE.Group();chapel.position.set(side*21,.1,-17);chapel.rotation.y=side*.18;scene.add(chapel);
   const base=new THREE.Mesh(new THREE.BoxGeometry(4.8,.65,3.8),rockMat);base.position.y=.15;chapel.add(base);
   const back=new THREE.Mesh(new THREE.BoxGeometry(3.9,3.1,.42),darkStone);back.position.set(0,1.75,-1.45);chapel.add(back);
@@ -2008,33 +2025,51 @@ for(let side of [-1,1]){
   const lintel=new THREE.Mesh(new THREE.BoxGeometry(2.15,.22,.35),bronze);lintel.position.set(0,2.95,.58);chapel.add(lintel);
   const seal=new THREE.Mesh(new THREE.TorusGeometry(.48,.07,8,32),bronze);seal.position.set(0,2.12,.72);chapel.add(seal);
 }
+window.__chaos3dPhase='Weltaufbau: Seitenschreine abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
 // Weathered broken pillars and fallen masonry make the old sanctuary feel inhabited by history.
 for(let i=0;i<18;i++){
+  if(i%6===0)window.__chaos3dPhase='Weltaufbau: Verwitterte Säulen – Gruppe '+(Math.floor(i/6)+1)+' von 3';
   const a=i*2.399,r=18.4+(i%4)*1.7,x=Math.cos(a)*r,z=Math.sin(a)*r-3;
   const h=1.1+(i%5)*.62,pillar=new THREE.Group();pillar.position.set(x,-.45,z);pillar.rotation.z=(i%2?.09:-.12);scene.add(pillar);
   const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.22,.31,h,8),i%3?carved:rockLit);shaft.position.y=h/2;shaft.castShadow=true;pillar.add(shaft);
   const cap=new THREE.Mesh(new THREE.BoxGeometry(.86,.2,.86),warmStone);cap.position.y=h+.06;pillar.add(cap);
   if(i%3===0){const fallen=new THREE.Mesh(new THREE.BoxGeometry(1.8,.32,.5),rockLit);fallen.position.set(x+.8,-.25,z+.4);fallen.rotation.y=a;fallen.rotation.z=.12;scene.add(fallen)}
 }
+window.__chaos3dPhase='Weltaufbau: Säulenruinen abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
 // Fern beds, reed clumps and low broad-leaf plants fill the shelves beyond the ring.
 const fernGeo=new THREE.BufferGeometry(),fernPos=[],fernIdx=[];
 for(let j=0;j<=5;j++){const y=j/5;fernPos.push(-.12,y,0,.12,y,0,0,y+.18,0);if(j<5){const q=j*3;fernIdx.push(q,q+1,q+3,q+1,q+4,q+3)}}
 fernGeo.setAttribute('position',new THREE.Float32BufferAttribute(fernPos,3));fernGeo.setIndex(fernIdx);fernGeo.computeVertexNormals();
+window.__chaos3dPhase='Weltaufbau: Farnterrassen – 260 Pflanzen instanzieren';
 const fernMesh=new THREE.InstancedMesh(fernGeo,new THREE.MeshStandardMaterial({color:0x68845b,side:THREE.DoubleSide,roughness:.95}),260),fernDummy=new THREE.Object3D();
-for(let i=0;i<260;i++){const a=i*2.399,r=14.2+(i%11)*1.18;fernDummy.position.set(Math.cos(a)*r,-.35,Math.sin(a)*r);fernDummy.rotation.set((i%5)*.08,a,(i%7-3)*.09);fernDummy.scale.setScalar(.7+(i%4)*.16);fernDummy.updateMatrix();fernMesh.setMatrixAt(i,fernDummy.matrix)}
+for(let i=0;i<260;i++){
+ if(i%65===0)window.__chaos3dPhase='Weltaufbau: Farnterrassen – Pflanzengruppe '+(Math.floor(i/65)+1)+' von 4';
+ const a=i*2.399,r=14.2+(i%11)*1.18;fernDummy.position.set(Math.cos(a)*r,-.35,Math.sin(a)*r);fernDummy.rotation.set((i%5)*.08,a,(i%7-3)*.09);fernDummy.scale.setScalar(.7+(i%4)*.16);fernDummy.updateMatrix();fernMesh.setMatrixAt(i,fernDummy.matrix)}
 fernMesh.instanceMatrix.needsUpdate=true;fernMesh.castShadow=false;scene.add(fernMesh);
-for(let i=0;i<54;i++){const a=i*2.399,r=15+(i%9)*1.05,x=Math.cos(a)*r,z=Math.sin(a)*r;const tuft=new THREE.Group();tuft.position.set(x,-.55,z);scene.add(tuft);for(let j=0;j<4;j++){const reed=new THREE.Mesh(new THREE.ConeGeometry(.075,.8+(j%2)*.35,5),reedMat);reed.position.set((j-1.5)*.13,.38,Math.sin(j)*.12);reed.rotation.z=(j-1.5)*.16;tuft.add(reed)}}
+await new Promise(resolve=>requestAnimationFrame(resolve));
+window.__chaos3dPhase='Weltaufbau: Schilfgärten – 54 Pflanzbüschel';
+for(let i=0;i<54;i++){
+ if(i%18===0)window.__chaos3dPhase='Weltaufbau: Schilfgärten – Abschnitt '+(Math.floor(i/18)+1)+' von 3';const a=i*2.399,r=15+(i%9)*1.05,x=Math.cos(a)*r,z=Math.sin(a)*r;const tuft=new THREE.Group();tuft.position.set(x,-.55,z);scene.add(tuft);for(let j=0;j<4;j++){const reed=new THREE.Mesh(new THREE.ConeGeometry(.075,.8+(j%2)*.35,5),reedMat);reed.position.set((j-1.5)*.13,.38,Math.sin(j)*.12);reed.rotation.z=(j-1.5)*.16;tuft.add(reed)}}
+window.__chaos3dPhase='Weltaufbau: Schilfgärten abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
+window.__chaos3dPhase='Weltaufbau: Äußere Gartenterrassen und Entwässerung';
 // Fine stone edging, drainage channels and stepped terraces around the outer garden.
 for(let side of [-1,1])for(let i=0;i<10;i++){
   const z=-10-i*2.2,x=side*(15.4+(i%3)*.45),ledge=new THREE.Mesh(new THREE.BoxGeometry(2.5,.24,.72),i%2?stoneLight:warmStone);
   ledge.position.set(x,-.35,z);ledge.rotation.y=side*.16;ledge.receiveShadow=true;scene.add(ledge);
   const channel=new THREE.Mesh(new THREE.BoxGeometry(.08,.045,1.9),bronze);channel.position.set(x-side*1.05,-.21,z);scene.add(channel);
 }
+window.__chaos3dPhase='Weltaufbau: Äußere Gartenterrassen abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
 // A few distant gliding birds add scale to the open sky without competing with combat.
+window.__chaos3dPhase='Weltaufbau: Greifvögel am Hochgebirgshimmel';
 const birds=[];
 for(let i=0;i<7;i++){const bird=new THREE.Group(),wingMat=new THREE.MeshStandardMaterial({color:0x465b5b,roughness:1,side:THREE.DoubleSide}),wings=[];for(let side of [-1,1]){const hinge=new THREE.Group();const wing=new THREE.Mesh(new THREE.BufferGeometry(),wingMat);const v=new Float32Array([0,0,0,side*.62,.08,-.12,side*.28,-.04,.22]);wing.geometry.setAttribute('position',new THREE.BufferAttribute(v,3));wing.geometry.computeVertexNormals();hinge.add(wing);bird.add(hinge);wings.push({hinge,side})}bird.position.set(-30+i*9,13+(i%3)*3,-43-(i%4)*8);scene.add(bird);birds.push({mesh:bird,wings,speed:.7+(i%3)*.22,phase:i*1.7,baseY:bird.position.y,baseZ:bird.position.z})}
-
-
+await new Promise(resolve=>requestAnimationFrame(resolve));
+window.__chaos3dPhase='Weltaufbau: Greifvögel abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
 window.__chaos3dPhase='Weltaufbau: Wasserfälle, Höhlen und Felsunterseite';
 /* WATER, CAVES AND SUBTERRANEAN DETAIL — finish the island's vertical geography. */
 const poolMat=new THREE.MeshPhysicalMaterial({color:0x4c9eaa,roughness:.2,metalness:.08,transparent:true,opacity:.72,clearcoat:1,clearcoatRoughness:.08,side:THREE.DoubleSide});
