@@ -414,6 +414,35 @@ arenaArchitraves.instanceMatrix.needsUpdate=true;
 arenaArchitraveCaps.instanceMatrix.needsUpdate=true;
 arenaArchitraveInlays.instanceMatrix.needsUpdate=true;
 scene.add(arenaArchitraves,arenaArchitraveCaps,arenaArchitraveInlays);
+/* ARCHITRAVE RELIEF PANELS — repeated bronze plaques and pale crystal studs articulate the outer face of the new ring. */
+const arenaFriezePlaqueGeo=new THREE.BoxGeometry(.48,.2,.055);
+const arenaFriezeStudGeo=new THREE.OctahedronGeometry(.075,0);
+const arenaFriezePlaques=new THREE.InstancedMesh(arenaFriezePlaqueGeo,arenaColumnBronzeMat,36);
+const arenaFriezeStuds=new THREE.InstancedMesh(arenaFriezeStudGeo,arenaColumnGlowMat,36);
+const arenaFriezeDummy=new THREE.Object3D();
+let arenaFriezeIndex=0;
+for(let span=0;span<12;span++){
+ const mid=(span+.5)*Math.PI/6;
+ const tangentYaw=-(mid+Math.PI/2);
+ for(let panel=0;panel<3;panel++){
+  const along=(panel-1)*1.78;
+  const radius=13.12;
+  const px=Math.cos(mid)*radius-Math.sin(mid)*along;
+  const pz=Math.sin(mid)*radius+Math.cos(mid)*along;
+  arenaFriezeDummy.position.set(px,5.12,pz);
+  arenaFriezeDummy.rotation.set(0,tangentYaw,0);
+  arenaFriezeDummy.scale.set(1,1,1);arenaFriezeDummy.updateMatrix();
+  arenaFriezePlaques.setMatrixAt(arenaFriezeIndex,arenaFriezeDummy.matrix);
+  arenaFriezeDummy.position.set(px,5.12,pz);
+  arenaFriezeDummy.rotation.set(.2,tangentYaw,.12);
+  arenaFriezeDummy.scale.set(.8,1,.8);arenaFriezeDummy.updateMatrix();
+  arenaFriezeStuds.setMatrixAt(arenaFriezeIndex,arenaFriezeDummy.matrix);
+  arenaFriezeIndex++;
+ }
+}
+arenaFriezePlaques.instanceMatrix.needsUpdate=true;
+arenaFriezeStuds.instanceMatrix.needsUpdate=true;
+scene.add(arenaFriezePlaques,arenaFriezeStuds);
 window.__chaos3dPhase='Weltaufbau: Materialbibliothek wird vorbereitet';
 /* COMPLETE ENVIRONMENT ART PASS — grounded fantasy sanctuary in a vast floating valley.
    The original circular combat platform and all fighter/gameplay code remain untouched. */
