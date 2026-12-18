@@ -3527,6 +3527,81 @@ for(let fi=0;fi<fanOutlets.length;fi++){
 fanStones.count=fanStoneCount;fanStoneBases.count=fanStoneCount;fanStones.castShadow=true;fanStones.receiveShadow=true;
 scene.add(fanStoneBases);scene.add(fanStones);
 window.__chaos3dPhase='Weltaufbau: Kaskadentäler – Schwemmfächer abgeschlossen';
+
+/* ROLLING FOOTHILL TRANSITION — four broad, sculpted meadow knolls soften
+   the change from the open alluvial valley to the forested mountain skirts. */
+window.__chaos3dPhase='Weltaufbau: Vorland – sanfte Geländerücken';
+const forelandMat=new THREE.MeshStandardMaterial({color:0x68735e,roughness:.99,metalness:0,side:THREE.DoubleSide});
+const forelandHeatherMat=new THREE.MeshStandardMaterial({color:0x77765d,roughness:1,side:THREE.DoubleSide});
+const forelandRockMat=mat(0x74776d,.025,.98),forelandShadowMat=mat(0x424c46,.01,1);
+const forelandGrassGeo=new THREE.ConeGeometry(.105,.58,5);
+const forelandGrassMat=new THREE.MeshStandardMaterial({color:0x71815b,roughness:1});
+const forelandGrassLightMat=new THREE.MeshStandardMaterial({color:0x92906b,roughness:1});
+const forelandRockGeo=new THREE.DodecahedronGeometry(1,1);
+const forelandRocks=new THREE.InstancedMesh(forelandRockGeo,forelandRockMat,80);
+const forelandRockShadows=new THREE.InstancedMesh(forelandRockGeo,forelandShadowMat,80);
+const forelandGrass=new THREE.InstancedMesh(forelandGrassGeo,forelandGrassMat,128);
+const forelandGrassLight=new THREE.InstancedMesh(forelandGrassGeo,forelandGrassLightMat,96);
+const forelandDummy=new THREE.Object3D();
+let forelandRockCount=0,forelandGrassCount=0,forelandLightCount=0;
+const forelandRand=(n)=>{const v=Math.sin(n*127.1+41.7)*43758.5453;return v-Math.floor(v)};
+const forelandKnolls=[[-25,-25,8.6,6.7], [25,-25,8.2,6.5], [25,25,8.8,6.4], [-25,25,8.1,6.8]];
+for(let hi=0;hi<forelandKnolls.length;hi++){
+ const [cx,cz,rx,rz]=forelandKnolls[hi],positions=[],indices=[],uvs=[],steps=24;
+ for(let iz=0;iz<=steps;iz++)for(let ix=0;ix<=steps;ix++){
+  const u=ix/steps*2-1,v=iz/steps*2-1,x=cx+u*rx,z=cz+v*rz;
+  const r2=u*u+v*v,fade=Math.max(0,1-r2);
+  const rise=1.38*Math.pow(fade,1.72)+.12*Math.sin(u*5+hi)*Math.sin(v*4-hi)*fade;
+  positions.push(x,outerValleyHeight(x,z)+.035+rise,z);uvs.push(ix/steps,iz/steps);
+ }
+ for(let iz=0;iz<steps;iz++)for(let ix=0;ix<steps;ix++){
+  const a=iz*(steps+1)+ix,b=a+steps+1;
+  indices.push(a,a+1,b,a+1,b+1,b);
+ }
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+ geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
+ geo.setIndex(indices);geo.computeVertexNormals();
+ const hill=new THREE.Mesh(geo,hi%2?forelandMat:forelandHeatherMat);
+ hill.receiveShadow=true;hill.castShadow=true;scene.add(hill);
+ // Two broken contour seams reveal the layered earth without making the hills look artificial.
+ for(let band=0;band<2;band++){
+  const pts=[];
+  for(let k=0;k<=40;k++){
+   const a=k/40*Math.PI*2,rr=.68+band*.22+.018*Math.sin(a*5+hi);
+   const x=cx+Math.cos(a)*rx*rr,z=cz+Math.sin(a)*rz*rr;
+   pts.push(new THREE.Vector3(x,outerValleyHeight(x,z)+.04+1.38*Math.pow(Math.max(0,1-(Math.cos(a)*rr)**2-(Math.sin(a)*rr)**2),1.72),z));
+  }
+  const line=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),64,band?.075:.11,5,false),band?forelandRockMat:forelandShadowMat);
+  line.castShadow=true;scene.add(line);
+ }
+ for(let j=0;j<20;j++){
+  const a=forelandRand(hi*100+j)*Math.PI*2,rr=.72+forelandRand(hi*200+j)*.29;
+  const x=cx+Math.cos(a)*rx*rr,z=cz+Math.sin(a)*rz*rr,y=outerValleyHeight(x,z)+.08;
+  const sc=.22+forelandRand(hi*300+j)*.34;
+  forelandDummy.position.set(x,y+sc*.34,z);forelandDummy.rotation.set(forelandRand(j+hi)*.35, a, forelandRand(j+hi*9)*.3);
+  forelandDummy.scale.set(sc*1.35,sc*.72,sc);forelandDummy.updateMatrix();forelandRocks.setMatrixAt(forelandRockCount,forelandDummy.matrix);
+  forelandDummy.position.y=y+.012;forelandDummy.scale.set(sc*1.55,.09,sc*1.25);forelandDummy.updateMatrix();forelandRockShadows.setMatrixAt(forelandRockCount++,forelandDummy.matrix);
+ }
+ for(let j=0;j<32;j++){
+  const a=forelandRand(hi*400+j)*Math.PI*2,rr=Math.sqrt(forelandRand(hi*500+j))*.88;
+  const x=cx+Math.cos(a)*rx*rr,z=cz+Math.sin(a)*rz*rr;
+  const bump=1.38*Math.pow(Math.max(0,1-rr*rr),1.72),sc=.65+forelandRand(hi*600+j)*.8;
+  forelandDummy.position.set(x,outerValleyHeight(x,z)+bump+.25*sc,z);
+  forelandDummy.rotation.set(.08, a, .12);forelandDummy.scale.set(sc,sc,sc);forelandDummy.updateMatrix();
+  if(j%3===0)forelandGrassLight.setMatrixAt(forelandLightCount++,forelandDummy.matrix);
+  else forelandGrass.setMatrixAt(forelandGrassCount++,forelandDummy.matrix);
+ }
+ window.__chaos3dPhase='Weltaufbau: Vorland – Geländerücken '+(hi+1)+' von 4';
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+forelandRocks.count=forelandRockCount;forelandRockShadows.count=forelandRockCount;
+forelandGrass.count=forelandGrassCount;forelandGrassLight.count=forelandLightCount;
+forelandRocks.castShadow=true;forelandRocks.receiveShadow=true;
+scene.add(forelandRockShadows);scene.add(forelandRocks);scene.add(forelandGrass);scene.add(forelandGrassLight);
+window.__chaos3dPhase='Weltaufbau: Vorland – Geländerücken abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
+
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
 window.__chaos3dPhase='Weltaufbau: Äußere Wasserfälle abgeschlossen';
