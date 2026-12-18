@@ -2936,6 +2936,68 @@ for(let sector=0;sector<4;sector++){
 }
 
 
+/* SOUTHERN RIDGE CIRCUIT — a continuous high-ground route, weathered waystones and two
+   open belvederes complete the southern edge of the outer alpine basin. */
+window.__chaos3dPhase='Weltaufbau: Südlicher Höhenweg';
+const southRidgeStone=mat(0x858879,.14,.9),southRidgePale=mat(0xb1aa95,.12,.82),southRidgeDark=mat(0x4c5750,.08,.98),southRidgeWood=mat(0x574737,.04,.94);
+const southRidgeCurve=new THREE.CatmullRomCurve3([
+ new THREE.Vector3(-29,outerValleyHeight(-29,47)+.18,47),
+ new THREE.Vector3(-20,outerValleyHeight(-20,50)+.18,50),
+ new THREE.Vector3(-9,outerValleyHeight(-9,49)+.18,49),
+ new THREE.Vector3(2,outerValleyHeight(2,52)+.18,52),
+ new THREE.Vector3(14,outerValleyHeight(14,50)+.18,50),
+ new THREE.Vector3(25,outerValleyHeight(25,47)+.18,47),
+ new THREE.Vector3(30,outerValleyHeight(30,43)+.18,43)
+]);
+const southRidgeBed=new THREE.Mesh(new THREE.TubeGeometry(southRidgeCurve,100,.72,7,false),southRidgeDark);
+southRidgeBed.receiveShadow=true;scene.add(southRidgeBed);
+for(let i=0;i<64;i++){
+ const u=(i+.35)/64,p=southRidgeCurve.getPointAt(u),t=southRidgeCurve.getTangentAt(u),nx=t.z,nz=-t.x;
+ const slab=new THREE.Mesh(new THREE.BoxGeometry(.92+(i%4)*.12,.13,.78+(i%3)*.1),i%5===0?southRidgePale:southRidgeStone);
+ slab.position.set(p.x,p.y+.13,p.z);slab.rotation.y=Math.atan2(t.x,t.z)+(i%2?.035:-.025);slab.rotation.z=.018*Math.sin(i*1.7);
+ slab.castShadow=true;slab.receiveShadow=true;scene.add(slab);
+ if(i%3===0)for(const side of [-1,1]){
+  const edge=new THREE.Mesh(new THREE.DodecahedronGeometry(.27+(i%4)*.035,0),southRidgeDark);
+  edge.position.set(p.x+nx*side*1.08,p.y+.08,p.z+nz*side*1.08);edge.scale.set(1.2,.55,.9);edge.rotation.y=i*.63;edge.receiveShadow=true;scene.add(edge);
+ }
+ if(i%16===8){
+  const marker=new THREE.Group();marker.position.set(p.x+nx*1.7,p.y+.12,p.z+nz*1.7);marker.rotation.y=Math.atan2(t.x,t.z);scene.add(marker);
+  const foot=new THREE.Mesh(new THREE.BoxGeometry(.72,.22,.72),southRidgeDark);foot.position.y=.08;marker.add(foot);
+  const stone=new THREE.Mesh(new THREE.BoxGeometry(.42,1.05,.42),southRidgePale);stone.position.y=.68;stone.castShadow=true;marker.add(stone);
+  const rune=new THREE.Mesh(new THREE.OctahedronGeometry(.16,0),waystoneGlowMat);rune.position.set(0,.78,.225);marker.add(rune);
+ }
+ if(i%12===0)await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
+}
+for(let lookoutIndex=0;lookoutIndex<2;lookoutIndex++){
+ const u=lookoutIndex===0?.27:.76,p=southRidgeCurve.getPointAt(u),t=southRidgeCurve.getTangentAt(u),side=lookoutIndex===0?-1:1,nx=t.z*side,nz=-t.x*side;
+ const deck=new THREE.Group();deck.position.set(p.x+nx*3.1,p.y-.16,p.z+nz*3.1);deck.rotation.y=Math.atan2(t.x,t.z);scene.add(deck);
+ const foundation=new THREE.Mesh(new THREE.BoxGeometry(4.5,.48,4.2),southRidgeDark);foundation.position.y=-.12;foundation.castShadow=true;foundation.receiveShadow=true;deck.add(foundation);
+ const paving=new THREE.Mesh(new THREE.BoxGeometry(4.28,.13,4.02),southRidgePale);paving.position.y=.17;deck.add(paving);
+ for(let k=0;k<5;k++){
+  const post=new THREE.Mesh(new THREE.BoxGeometry(.25,.95,.25),southRidgeStone);post.position.set(side*1.83,.58,-1.62+k*.81);post.castShadow=true;deck.add(post);
+  const cap=new THREE.Mesh(new THREE.BoxGeometry(.39,.14,.39),southRidgePale);cap.position.set(post.position.x,1.1,post.position.z);deck.add(cap);
+ }
+ const rail=new THREE.Mesh(new THREE.BoxGeometry(.2,.2,3.8),southRidgePale);rail.position.set(side*1.83,1.06,0);deck.add(rail);
+ const bench=new THREE.Mesh(new THREE.BoxGeometry(1.35,.14,.42),southRidgeWood);bench.position.set(-side*.65,.62,-.72);deck.add(bench);
+ for(const x of [-.5,.5]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.12,.55,.14),southRidgeWood);leg.position.set(-side*.65+x,.34,-.72);deck.add(leg)}
+ const beaconBase=new THREE.Mesh(new THREE.CylinderGeometry(.3,.42,.3,8),southRidgeDark);beaconBase.position.set(-side*1.25,.34,1.35);deck.add(beaconBase);
+ const beacon=new THREE.Mesh(new THREE.OctahedronGeometry(.23,1),waystoneGlowMat);beacon.position.set(-side*1.25,.78,1.35);deck.add(beacon);
+}
+const southRidgeRockGeo=new THREE.DodecahedronGeometry(1,1);
+for(let i=0;i<34;i++){
+ const u=(i+.5)/34,p=southRidgeCurve.getPointAt(u),t=southRidgeCurve.getTangentAt(u),side=i%2?1:-1,nx=t.z*side,nz=-t.x*side;
+ const x=p.x+nx*(2.5+(i%5)*.62),z=p.z+nz*(2.5+(i%5)*.62),y=outerValleyHeight(x,z);
+ const rock=new THREE.Mesh(southRidgeRockGeo,i%3===0?southRidgePale:southRidgeDark);
+ rock.position.set(x,y+.28,z);rock.scale.set(.55+(i%4)*.18,.25+(i%3)*.12,.48+(i%5)*.12);rock.rotation.set(i*.13,i*1.7,i*.19);rock.castShadow=true;rock.receiveShadow=true;scene.add(rock);
+ if(i%4===0){
+  const pine=new THREE.Group();pine.position.set(x+nx*.55,y+.18,z+nz*.55);pine.rotation.y=i*1.2;scene.add(pine);
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.09,.15,1.1,6),southRidgeWood);trunk.position.y=.55;pine.add(trunk);
+  for(let tier=0;tier<3;tier++){const crown=new THREE.Mesh(new THREE.ConeGeometry(.58-tier*.1,.95,7),mapRiverPineMaterials[(i+tier)%mapRiverPineMaterials.length]);crown.position.y=1.05+tier*.55;crown.castShadow=true;pine.add(crown)}
+ }
+}
+window.__chaos3dPhase='Weltaufbau: Südlicher Höhenweg abgeschlossen';
+await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
+
 /* CONNECTED VALLEY TRAILS — stone routes tie the western forest, northern slopes
    and eastern overlooks into the existing pilgrim road and pass. */
 window.__chaos3dPhase='Weltaufbau: Verbindungswege durch das Hochtal';
