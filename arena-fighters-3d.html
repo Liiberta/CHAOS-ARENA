@@ -4429,6 +4429,61 @@ const gmCascadeMat=new THREE.MeshPhysicalMaterial({color:0xb3dedb,transparent:tr
 const gmCascade=new THREE.Mesh(gmCascadeGeo,gmCascadeMat);gmCascade.position.set(-5.3,.12,-5.7);gmCascade.rotation.set(-.12,.52,0);gmLake.add(gmCascade);
 const gmFallPool=new THREE.Mesh(new THREE.CircleGeometry(1.05,32),gmWaterMat);gmFallPool.rotation.x=-Math.PI/2;gmFallPool.position.set(-5.1,.14,-5.05);gmFallPool.scale.set(1.3,.75,1);gmLake.add(gmFallPool);
 
+
+/* GLASSMERE–BLUECROWN HIGH TRAIL — a continuous alpine switchback climbs from
+   the tarn's eastern shore to the glacier moraine, with retaining walls,
+   snow markers, rest shelves and a final ice-bound approach. */
+window.__chaos3dPhase='Weltaufbau: Hochgebirgssteig vom Glasgrund zum Gletscher';
+const gbTrailStone=mat(0x85877d,.12,.9),gbTrailPale=mat(0xc0bba9,.16,.82);
+const gbTrailDark=mat(0x4c5753,.08,.96),gbTrailSnow=mat(0xdce5df,.9,.08);
+const gbTrailBronze=mat(0x887451,.58,.48);
+const gbTrailRoute=[
+ [16.2,45.2],[18.6,44.4],[20.1,42.9],[19.4,41.1],
+ [21.2,39.7],[23.8,40.4],[25.4,42.1],[27.2,42.7],
+ [29.3,42.3],[30.7,43.5],[31.7,44.1]
+];
+const gbTrailCurve=new THREE.CatmullRomCurve3(gbTrailRoute.map(([x,z])=>new THREE.Vector3(x,outerValleyHeight(x,z)+.16,z)),false,'centripetal');
+const gbTrailBed=new THREE.Mesh(new THREE.TubeGeometry(gbTrailCurve,180,.66,8,false),gbTrailDark);gbTrailBed.receiveShadow=true;scene.add(gbTrailBed);
+for(let i=0;i<76;i++){
+ const u=(i+.5)/76,p=gbTrailCurve.getPointAt(u),t=gbTrailCurve.getTangentAt(u);
+ const slab=new THREE.Mesh(new THREE.BoxGeometry(.98+(i%4)*.1,.16,.88+(i%3)*.1),i%7===0?gbTrailPale:gbTrailStone);
+ slab.position.set(p.x,outerValleyHeight(p.x,p.z)+.28,p.z);
+ slab.rotation.y=Math.atan2(t.x,t.z)+.025*Math.sin(i*1.3);
+ slab.rotation.z=.018*Math.cos(i*.9);slab.castShadow=true;slab.receiveShadow=true;scene.add(slab);
+ if(i%19===8){
+  const shelf=new THREE.Group();shelf.position.set(p.x,outerValleyHeight(p.x,p.z)+.16,p.z);shelf.rotation.y=Math.atan2(t.x,t.z);scene.add(shelf);
+  const base=new THREE.Mesh(new THREE.BoxGeometry(2.7,.32,1.9),gbTrailDark);base.position.y=.12;base.castShadow=true;shelf.add(base);
+  const top=new THREE.Mesh(new THREE.BoxGeometry(2.5,.15,1.72),gbTrailPale);top.position.y=.34;shelf.add(top);
+  const bench=new THREE.Mesh(new THREE.BoxGeometry(1.45,.16,.42),gbTrailBronze);bench.position.set(0,.68,-.38);shelf.add(bench);
+  for(const x of [-.58,.58]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.12,.48,.12),gbTrailStone);leg.position.set(x,.44,-.38);shelf.add(leg)}
+ }
+}
+// Low dry-stone retaining edges support the steepest turns, with snow-capped joints.
+for(let side of [-1,1]){
+ const edgePoints=[];
+ for(let j=0;j<=90;j++){
+  const u=j/90,p=gbTrailCurve.getPointAt(u),t=gbTrailCurve.getTangentAt(u);
+  const x=p.x+side*t.z*1.05,z=p.z-side*t.x*1.05;
+  edgePoints.push(new THREE.Vector3(x,outerValleyHeight(x,z)+.34,z));
+ }
+ const wall=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edgePoints),120,.14,6,false),gbTrailStone);
+ wall.castShadow=true;wall.receiveShadow=true;scene.add(wall);
+}
+for(let k=0;k<8;k++){
+ const u=.07+k*.12,p=gbTrailCurve.getPointAt(u),t=gbTrailCurve.getTangentAt(u),marker=new THREE.Group();
+ marker.position.set(p.x,outerValleyHeight(p.x,p.z)+.18,p.z);marker.rotation.y=Math.atan2(t.x,t.z);scene.add(marker);
+ const plinth=new THREE.Mesh(new THREE.CylinderGeometry(.34,.48,.42,7),gbTrailDark);plinth.position.y=.21;marker.add(plinth);
+ const shaft=new THREE.Mesh(new THREE.BoxGeometry(.2,1.12,.2),gbTrailStone);shaft.position.y=.94;marker.add(shaft);
+ const cap=new THREE.Mesh(new THREE.ConeGeometry(.3,.34,5),gbTrailSnow);cap.position.y=1.65;marker.add(cap);
+ const plate=new THREE.Mesh(new THREE.BoxGeometry(.52,.28,.08),gbTrailBronze);plate.position.set(0,1.08,.16);marker.add(plate);
+}
+// A fan of broken moraine slabs merges the final paved steps into the glacier's edge.
+for(let i=0;i<17;i++){
+ const u=i/16,x=20.1+u*2.7,z=45.2-u*2.1,y=outerValleyHeight(x,z);
+ const slab=new THREE.Mesh(new THREE.DodecahedronGeometry(.7+(i%4)*.16,1),i%3===0?gbTrailSnow:gbTrailStone);
+ slab.position.set(x,y+.22,z);slab.scale.set(1.55,.42,1.02);slab.rotation.set(.08*Math.sin(i),i*.41,.12*Math.cos(i));slab.castShadow=true;slab.receiveShadow=true;scene.add(slab);
+}
+
 /* SILVERPINE GROVE — a substantial woodland shoulder above Stonebridge.
    Layered fir crowns, mossy roots, fallen trunks, fern beds and dusk fireflies
    create a natural transition from the hamlet into the high alpine forest. */
