@@ -500,6 +500,32 @@ arenaCorniceStone.instanceMatrix.needsUpdate=true;
 arenaCorniceCap.instanceMatrix.needsUpdate=true;
 arenaCorniceBronze.instanceMatrix.needsUpdate=true;
 scene.add(arenaCorniceStone,arenaCorniceCap,arenaCorniceBronze);
+/* OUTER CORNICE WATER-SHED GUTTER — layered stone lip and bronze channel detail around the sanctuary ring. */
+const arenaGutterBaseGeo=new THREE.BoxGeometry(6.34,.12,.98);
+const arenaGutterLipGeo=new THREE.BoxGeometry(6.34,.09,.16);
+const arenaGutterChannelGeo=new THREE.BoxGeometry(6.34,.035,.28);
+const arenaGutterBase=new THREE.InstancedMesh(arenaGutterBaseGeo,stone,12);
+const arenaGutterLip=new THREE.InstancedMesh(arenaGutterLipGeo,stoneLight,24);
+const arenaGutterChannel=new THREE.InstancedMesh(arenaGutterChannelGeo,arenaColumnBronzeMat,12);
+const arenaGutterDummy=new THREE.Object3D();
+let gutterIndex=0;
+for(let i=0;i<12;i++){
+ const a=(i+.5)*Math.PI/6,x=Math.cos(a)*12.8,z=Math.sin(a)*12.8,yaw=-(a+Math.PI/2);
+ arenaGutterDummy.position.set(x,5.82,z);
+ arenaGutterDummy.rotation.set(0,yaw,0);arenaGutterDummy.scale.set(1,1,1);arenaGutterDummy.updateMatrix();
+ arenaGutterBase.setMatrixAt(i,arenaGutterDummy.matrix);
+ arenaGutterDummy.position.y=5.91;arenaGutterDummy.position.z=z+Math.sin(yaw)*.39;arenaGutterDummy.position.x=x+Math.cos(yaw)*.39;arenaGutterDummy.scale.set(1,1,1);arenaGutterDummy.updateMatrix();
+ arenaGutterChannel.setMatrixAt(i,arenaGutterDummy.matrix);
+ for(const side of [-1,1]){
+  arenaGutterDummy.position.set(x+Math.cos(yaw)*side*.39,5.94,z+Math.sin(yaw)*side*.39);
+  arenaGutterDummy.rotation.set(0,yaw,0);arenaGutterDummy.scale.set(1,1,1);arenaGutterDummy.updateMatrix();
+  arenaGutterLip.setMatrixAt(gutterIndex++,arenaGutterDummy.matrix);
+ }
+}
+arenaGutterBase.instanceMatrix.needsUpdate=true;
+arenaGutterLip.instanceMatrix.needsUpdate=true;
+arenaGutterChannel.instanceMatrix.needsUpdate=true;
+scene.add(arenaGutterBase,arenaGutterLip,arenaGutterChannel);
 window.__chaos3dPhase='Weltaufbau: Materialbibliothek wird vorbereitet';
 /* COMPLETE ENVIRONMENT ART PASS — grounded fantasy sanctuary in a vast floating valley.
    The original circular combat platform and all fighter/gameplay code remain untouched. */
