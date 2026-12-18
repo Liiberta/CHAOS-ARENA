@@ -567,7 +567,7 @@ window.__chaos3dPhase='Weltaufbau: Materialbibliothek wird vorbereitet';
 const worldBase=new THREE.Group();scene.add(worldBase);
 const waterfalls=[];
 const petals=[];
-const rockMat=mat(0x555f5a,.08,.92),rockLit=mat(0x788078,.04,.9),mossMat=mat(0x526d50,.02,.98);
+const rockMat=mat(0x555f5a,.08,.92),rockLit=mat(0x788078,.04,.9),foothillShadowRock=mat(0x46514f,.06,.96),mossMat=mat(0x526d50,.02,.98);
 const carved=mat(0xb5ae98,.16,.72),bronze=mat(0x887453,.58,.42),wood=mat(0x594638,.02,.9);
 // Shared sanctuary trim is defined before the roof finials use it.
 
@@ -613,7 +613,7 @@ for(let row=0;row<2;row++){
   const ridge=new THREE.Group();ridge.position.set(0,-1.7-row*.55,-27-row*5.2);scene.add(ridge);
   for(let i=0;i<19;i++){
     const x=-43+i*4.8+(row%2)*1.6,z=(i%3-1)*1.25;
-    const rock=new THREE.Mesh(foothillRockGeo,i%3?rockLit:farRock);
+    const rock=new THREE.Mesh(foothillRockGeo,i%3?rockLit:foothillShadowRock);
     const size=1.25+(i%4)*.26;rock.position.set(x,.35+(i%4)*.2,z);rock.scale.set(1.75*size,.7*size+(i%3)*.17,1.08*size);rock.rotation.set(.08*i,.37*i,.09*(i%2?1:-1));rock.castShadow=true;rock.receiveShadow=true;ridge.add(rock);
     if(i%2===0){
       const seam=new THREE.Mesh(new THREE.BoxGeometry(2.4,.09,.16),i%4?cliffShadowMat:cliffButtressMat);
