@@ -125,6 +125,7 @@ const mount=document.querySelector('#game');
 if(!mount)throw new Error('Das Spielfeld-Element #game fehlt');
 const scene=new THREE.Scene();
 const farPassGlowMat=new THREE.MeshBasicMaterial({color:0xb8e6d9});
+let vaHazard=null,vaHazardRings=[],vaHazardArms=[];
 window.__chaos3dPhase='Szene angelegt; Kamera wird erstellt';
 /* MAP HORIZON VISIBILITY PASS — preserve visibility across the full outer alpine basin. */
 scene.background=new THREE.Color(0x080e1b);scene.fog=new THREE.Fog(0x080e1b,38,104);
@@ -7439,10 +7440,10 @@ for(let i=0;i<4;i++){
  vaCover.push({cover,rune,phase:i*1.2});
 }
 // Four suspended ring segments form a slowly revolving ceremonial mechanism above the combat floor.
-const vaHazard=new THREE.Group();vaHazard.position.y=1.28;vaArena.add(vaHazard);
-const vaHazardRings=[];
+vaHazard=new THREE.Group();vaHazard.position.y=1.28;vaArena.add(vaHazard);
+vaHazardRings=[];
 for(let i=0;i<3;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(3.35+i*.34,.045,7,88),i===1?vaRuneMat:vaEdgeMat);ring.rotation.x=Math.PI/2;ring.rotation.z=i*Math.PI/6;vaHazard.add(ring);vaHazardRings.push(ring)}
-const vaHazardArms=[];
+vaHazardArms=[];
 for(let i=0;i<8;i++){const a=i/8*Math.PI*2,arm=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,6.1),i%2?vaEdgeMat:vaRuneMat);arm.position.set(Math.cos(a)*1.8,0,Math.sin(a)*1.8);arm.rotation.y=-a;vaHazard.add(arm);vaHazardArms.push(arm)}
 const vaArenaHalo=new THREE.PointLight(0x3eafc5,.8,17,2);vaArenaHalo.position.set(0,3.8,0);vaArena.add(vaArenaHalo);
 
