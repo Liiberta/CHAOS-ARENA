@@ -3095,6 +3095,46 @@ for(let i=0;i<4;i++){
 await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
 window.__chaos3dPhase='Weltaufbau: Südliche Pilgerfurt abgeschlossen';
 
+
+/* SOUTHWEST SWITCHBACK — this stepped traverse physically joins the southern
+   pilgrim circuit to the Silverpine forest road instead of leaving two trails
+   visually close but disconnected. */
+window.__chaos3dPhase='Weltaufbau: Südwestlicher Serpentinenweg';
+const swTrailStone=mat(0x858678,.12,.92),swTrailPale=mat(0xb7ad98,.13,.86),swTrailEdge=mat(0x4d5950,.05,.98);
+const swTrailCurve=new THREE.CatmullRomCurve3([
+ new THREE.Vector3(-29,outerValleyHeight(-29,47)+.2,47),
+ new THREE.Vector3(-32,outerValleyHeight(-32,43)+.2,43),
+ new THREE.Vector3(-28.5,outerValleyHeight(-28.5,40)+.2,40),
+ new THREE.Vector3(-33,outerValleyHeight(-33,37)+.2,37),
+ new THREE.Vector3(-31,outerValleyHeight(-31,34.5)+.2,34.5),
+ new THREE.Vector3(-34,outerValleyHeight(-34,32)+.2,32)
+],false,'centripetal');
+const swTrailBed=new THREE.Mesh(new THREE.TubeGeometry(swTrailCurve,110,.48,7,false),swTrailEdge);
+swTrailBed.receiveShadow=true;scene.add(swTrailBed);
+for(let i=0;i<48;i++){
+ const u=(i+.5)/48,p=swTrailCurve.getPointAt(u),t=swTrailCurve.getTangentAt(u);
+ const step=new THREE.Mesh(new THREE.BoxGeometry(.92+(i%3)*.13,.14,.88+(i%4)*.09),i%7===0?swTrailPale:swTrailStone);
+ step.position.set(p.x,outerValleyHeight(p.x,p.z)+.27,p.z);
+ step.rotation.y=Math.atan2(t.x,t.z)+.025*Math.sin(i*1.7);
+ step.rotation.z=.018*Math.sin(i*2.3);step.castShadow=true;step.receiveShadow=true;scene.add(step);
+ if(i%8===2){
+  for(const side of [-1,1]){
+   const x=p.x+side*t.z*.88,z=p.z-side*t.x*.88,y=outerValleyHeight(x,z);
+   const edging=new THREE.Mesh(new THREE.DodecahedronGeometry(.34,1),swTrailEdge);
+   edging.position.set(x,y+.12,z);edging.scale.set(1.25,.62,.9);edging.rotation.y=i*.63;edging.castShadow=true;scene.add(edging);
+  }
+ }
+}
+for(const u of [.13,.43,.73,.94]){
+ const p=swTrailCurve.getPointAt(u),t=swTrailCurve.getTangentAt(u),post=new THREE.Group();
+ post.position.set(p.x,outerValleyHeight(p.x,p.z)+.2,p.z);post.rotation.y=Math.atan2(t.x,t.z);scene.add(post);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.3,.4,.32,7),swTrailStone);base.position.y=.16;post.add(base);
+ const cairn=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,.72,7),swTrailPale);cairn.position.y=.65;post.add(cairn);
+ const rune=new THREE.Mesh(new THREE.OctahedronGeometry(.11,0),farPassGlowMat);rune.position.y=1.1;post.add(rune);
+}
+await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
+window.__chaos3dPhase='Weltaufbau: Südwestlicher Serpentinenweg abgeschlossen';
+
 /* CONNECTED VALLEY TRAILS — stone routes tie the western forest, northern slopes
    and eastern overlooks into the existing pilgrim road and pass. */
 window.__chaos3dPhase='Weltaufbau: Verbindungswege durch das Hochtal';
