@@ -5178,6 +5178,39 @@ await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;
 window.__chaos3dPhase='Weltaufbau: Frostwacht-Rimewatch-Verbindung abgeschlossen';
 
 
+/* RIMEWATCH EAST ASCENT — closes the last walkable gap between the lower court
+   and the eastern rampart, turning the three stoneworks into one traversable level. */
+window.__chaos3dPhase='Weltaufbau: Rimewatch-Ostaufstieg';
+const rimeEastStepStone=mat(0x777d76,.12,.91),rimeEastStepCap=mat(0xa9a38f,.1,.84),rimeEastStepBed=mat(0x394541,.08,.98),rimeEastStepBronze=mat(0x8c7957,.5,.56);
+const rimeEastStepCurve=new THREE.CatmullRomCurve3([
+ new THREE.Vector3(36.45,outerValleyHeight(36.45,47.35)+.28,47.35),
+ new THREE.Vector3(37.25,outerValleyHeight(37.25,46.75)+.32,46.75),
+ new THREE.Vector3(38.05,outerValleyHeight(38.05,46.12)+.36,46.12),
+ new THREE.Vector3(38.9,outerValleyHeight(38.9,45.62)+.4,45.62),
+ new THREE.Vector3(39.8,outerValleyHeight(39.8,45.2)+.44,45.2)
+]);
+const rimeEastStepBedMesh=new THREE.Mesh(new THREE.TubeGeometry(rimeEastStepCurve,42,.92,7,false),rimeEastStepBed);rimeEastStepBedMesh.receiveShadow=true;scene.add(rimeEastStepBedMesh);
+for(let i=0;i<24;i++){
+ const u=(i+.35)/24,p=rimeEastStepCurve.getPointAt(u),t=rimeEastStepCurve.getTangentAt(u),nx=t.z,nz=-t.x;
+ const step=new THREE.Mesh(new THREE.BoxGeometry(1.48+(i%3)*.08,.16,.9+(i%2)*.08),i%4===0?rimeEastStepCap:rimeEastStepStone);
+ step.position.set(p.x,outerValleyHeight(p.x,p.z)+.24,p.z);
+ step.rotation.y=Math.atan2(t.x,t.z)+(i%2?.025:-.025);step.rotation.z=.012*Math.sin(i*1.3);
+ step.castShadow=true;step.receiveShadow=true;scene.add(step);
+ if(i%3===0)for(const side of [-1,1]){
+  const edge=new THREE.Mesh(new THREE.DodecahedronGeometry(.28+(i%2)*.04,0),rimeEastStepBed);
+  edge.position.set(p.x+nx*side*1.12,outerValleyHeight(p.x+nx*side*1.12,p.z+nz*side*1.12)+.22,p.z+nz*side*1.12);
+  edge.scale.set(1.25,.62,.92);edge.castShadow=true;edge.receiveShadow=true;scene.add(edge);
+ }
+ if(i===5||i===17){
+  const post=new THREE.Mesh(new THREE.BoxGeometry(.22,.86,.22),rimeEastStepCap);
+  post.position.set(p.x+nx*1.55,outerValleyHeight(p.x+nx*1.55,p.z+nz*1.55)+.52,p.z+nz*1.55);
+  post.castShadow=true;scene.add(post);
+  const cap=new THREE.Mesh(new THREE.BoxGeometry(.34,.13,.34),rimeEastStepBronze);cap.position.set(post.position.x,post.position.y+.48,post.position.z);scene.add(cap);
+ }
+ if(i%8===0)await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve()};const fallback=setTimeout(done,80);requestAnimationFrame(done)});
+}
+window.__chaos3dPhase='Weltaufbau: Rimewatch-Ostaufstieg abgeschlossen';
+
 /* SILVERPINE GROVE — a substantial woodland shoulder above Stonebridge.
    Layered fir crowns, mossy roots, fallen trunks, fern beds and dusk fireflies
    create a natural transition from the hamlet into the high alpine forest. */
