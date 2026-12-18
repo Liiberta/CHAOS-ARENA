@@ -2384,12 +2384,25 @@ if(spectatorMode){
   Object.assign(reset.style,{position:'fixed',zIndex:'30',top:'max(74px,calc(env(safe-area-inset-top) + 62px))',left:'50%',transform:'translateX(-50%)',padding:'11px 16px',borderRadius:'22px',border:'1px solid rgba(235,220,184,.72)',background:'rgba(27,47,49,.88)',color:'#fff2d8',font:'800 11px system-ui',letterSpacing:'.08em',boxShadow:'0 5px 20px #07131b66',touchAction:'manipulation'});
   document.body.appendChild(reset);
   reset.addEventListener('click',()=>{cameraYaw=0;cameraPitch=.48;spectatorRadius=43;});
+  // Accessible orbit controls complement touch dragging, especially on small phone screens.
+  const orbitBar=document.createElement('div');
+  orbitBar.id='spectatorOrbit';
+  Object.assign(orbitBar.style,{position:'fixed',zIndex:'30',left:'50%',bottom:'max(20px,env(safe-area-inset-bottom))',transform:'translateX(-50%)',display:'flex',gap:'10px',alignItems:'center',padding:'8px',borderRadius:'18px',border:'1px solid rgba(235,220,184,.42)',background:'rgba(27,47,49,.82)',boxShadow:'0 8px 26px #07131b66',backdropFilter:'blur(12px)'});
+  const makeOrbitButton=(label,aria,action)=>{
+    const button=document.createElement('button');button.type='button';button.textContent=label;button.setAttribute('aria-label',aria);
+    Object.assign(button.style,{minWidth:'54px',minHeight:'44px',padding:'8px 13px',borderRadius:'12px',border:'1px solid rgba(235,220,184,.5)',background:'rgba(94,119,105,.72)',color:'#fff2d8',font:'800 12px system-ui',touchAction:'manipulation'});
+    button.addEventListener('click',action);orbitBar.appendChild(button);
+  };
+  makeOrbitButton('◀','Ansicht nach links drehen',()=>{cameraYaw-=.42;});
+  makeOrbitButton('▶','Ansicht nach rechts drehen',()=>{cameraYaw+=.42;});
+  document.body.appendChild(orbitBar);
+  addEventListener('keydown',e=>{if(e.key==='ArrowLeft')cameraYaw-=.12;if(e.key==='ArrowRight')cameraYaw+=.12;if(e.key==='ArrowUp')cameraPitch=THREE.MathUtils.clamp(cameraPitch+.06,-.12,1.12);if(e.key==='ArrowDown')cameraPitch=THREE.MathUtils.clamp(cameraPitch-.06,-.12,1.12);});
 }
 if(spectatorMode){
   // A calm, combat-free overview: keep the full environment visible and let the user orbit it by dragging.
   document.querySelector('#intro').style.display='none';
   document.querySelector('#bottom').style.display='none';
-  document.querySelector('#help').textContent='ARENA-ANSICHT · ZIEHEN ZUM UMSCHAUEN';
+  document.querySelector('#help').textContent='ARENA-ANSICHT · ZIEHEN / ZWEI FINGER ZOOMEN';
   document.querySelector('#stats').innerHTML='FREIE ARENA-ANSICHT<br>KEIN KAMPF';
   camera.position.set(31,25,34);
   camera.lookAt(0,2,0);
