@@ -1598,6 +1598,8 @@ for(let i=0;i<14;i++){
  await new Promise(resolve=>requestAnimationFrame(resolve));
 }
 window.__chaos3dPhase='Weltaufbau: Laternen und Lichtobjekte – abgeschlossen';
+window.__chaos3dPhase='Weltaufbau: Hoches Aquädukt – Grundkörper';
+await new Promise(resolve=>requestAnimationFrame(resolve));
 // THE HIGH AQUEDUCT — an ancient water bridge joins both mountain passes above the rear valley.
 const alpineAqueduct={flow:[],arches:[]};
 {
@@ -1607,17 +1609,22 @@ const alpineAqueduct={flow:[],arches:[]};
   const trough=new THREE.Mesh(new THREE.BoxGeometry(75.2,.12,1.48),rockMat);trough.position.set(0,deckY+.36,0);channel.add(trough);
   const water=new THREE.Mesh(new THREE.BoxGeometry(74.8,.035,1.12),new THREE.MeshPhysicalMaterial({color:0x72b8b2,roughness:.16,metalness:.08,transparent:true,opacity:.76,clearcoat:1,depthWrite:false}));water.position.set(0,deckY+.45,0);channel.add(water);
   for(const zSide of [-1,1]){
+    window.__chaos3dPhase='Weltaufbau: Aquädukt – Brüstung '+(zSide<0?'links':'rechts');
     const coping=new THREE.Mesh(new THREE.BoxGeometry(76,.42,.28),carved);coping.position.set(0,deckY+.58,zSide*1.28);coping.castShadow=true;channel.add(coping);
     for(let i=0;i<31;i++){const x=-36.5+i*2.43,block=new THREE.Mesh(new THREE.BoxGeometry(.12,.34,.34),i%2?portalBronzeMat:stoneLight);block.position.set(x,deckY+.68,zSide*1.28);channel.add(block)}
+    await new Promise(resolve=>requestAnimationFrame(resolve));
   }
   for(let i=0;i<5;i++){
+    window.__chaos3dPhase='Weltaufbau: Aquädukt – Pfeiler '+(i+1)+' von 5';
     const x=-36+i*18, pier=new THREE.Group();pier.position.set(x,0,0);channel.add(pier);
     const shaft=new THREE.Mesh(new THREE.BoxGeometry(2.35,deckY+.15,2.15),rockLit);shaft.position.y=(deckY+.15)/2;shaft.castShadow=true;shaft.receiveShadow=true;pier.add(shaft);
     const foot=new THREE.Mesh(new THREE.BoxGeometry(3.35,.72,3.05),warmStone);foot.position.y=.36;foot.castShadow=true;pier.add(foot);
     const capital=new THREE.Mesh(new THREE.BoxGeometry(3.1,.42,2.8),carved);capital.position.y=deckY-.12;pier.add(capital);
     for(const sideZ of [-1,1]){const inset=new THREE.Mesh(new THREE.BoxGeometry(.16,2.7,.08),portalBronzeMat);inset.position.set(0,2.1,sideZ*1.09);pier.add(inset)}
+    await new Promise(resolve=>requestAnimationFrame(resolve));
   }
   for(let i=0;i<4;i++){
+    window.__chaos3dPhase='Weltaufbau: Aquädukt – Bogen '+(i+1)+' von 4';
     const x0=-27+i*18, archPts=[];
     for(let j=0;j<=28;j++){const a=Math.PI*j/28;archPts.push(new THREE.Vector3(x0+9*Math.cos(a),.68+3.15*Math.sin(a),0))}
     const archCurve=new THREE.CatmullRomCurve3(archPts);
@@ -1627,19 +1634,26 @@ const alpineAqueduct={flow:[],arches:[]};
       const rib=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ribPts),48,.105,6,false),portalBronzeMat);channel.add(rib);
     }
     for(let j=1;j<7;j++){const x=x0+j*2.25,y=.68+3.15*Math.sin(Math.PI*j/8),spandrel=new THREE.Mesh(new THREE.BoxGeometry(.16,deckY-y-.15,1.72),rockMat);spandrel.position.set(x,(deckY+y)/2,0);channel.add(spandrel)}
+    await new Promise(resolve=>requestAnimationFrame(resolve));
   }
+  window.__chaos3dPhase='Weltaufbau: Aquädukt – Wasserlauf und Lichtpunkte';
   for(let i=0;i<12;i++){
     const bead=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),new THREE.MeshBasicMaterial({color:0xc2ece4,transparent:true,opacity:.72}));channel.add(bead);
     alpineAqueduct.flow.push({mesh:bead,phase:i/12});
   }
   for(const x of [-36,36]){
+    window.__chaos3dPhase='Weltaufbau: Aquädukt – Zugangsstufen';
     const stair=new THREE.Mesh(new THREE.BoxGeometry(5,.3,4.2),stoneLight);stair.position.set(x,deckY-.52,2.9);stair.rotation.x=-.12;channel.add(stair);
     const finial=new THREE.Mesh(new THREE.OctahedronGeometry(.42,1),waystoneGlowMat);finial.position.set(x,deckY+1.12,0);channel.add(finial);
+    await new Promise(resolve=>requestAnimationFrame(resolve));
   }
 }
+window.__chaos3dPhase='Weltaufbau: Aquädukt – Grundkörper abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
 // AQUEDUCT CASCADES — the high channel now releases its water into two mountain plunge pools.
 const aqueductFalls=[];
 for(const side of [-1,1]){
+  window.__chaos3dPhase='Weltaufbau: Aquädukt-Wasserfälle – Seite '+(side<0?'links':'rechts');
   const x=side*36.2,z=-69.05;
   const fallGeo=new THREE.PlaneGeometry(2.35,4.15,10,28);
   const fallMat=new THREE.MeshPhysicalMaterial({color:0x9bd8d4,roughness:.13,metalness:.04,transparent:true,opacity:.66,side:THREE.DoubleSide,depthWrite:false,clearcoat:1});
@@ -1652,7 +1666,10 @@ for(const side of [-1,1]){
   const droplets=[];
   for(let i=0;i<9;i++){const drop=new THREE.Mesh(new THREE.SphereGeometry(.055+(i%3)*.018,7,6),new THREE.MeshBasicMaterial({color:0xc9eee8,transparent:true,opacity:.62,depthWrite:false}));drop.position.set(x+(Math.random()-.5)*1.7,.3+Math.random()*3.5,z+.12+(Math.random()-.5)*.24);scene.add(drop);droplets.push({mesh:drop,phase:i*.71,speed:1.1+(i%4)*.22})}
   aqueductFalls.push({sheet,foam,droplets,side});
+  await new Promise(resolve=>requestAnimationFrame(resolve));
 }
+window.__chaos3dPhase='Weltaufbau: Aquädukt-Wasserfälle abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
 // FORESTED RAVINE TRANSITIONS — stepped ridges and alpine pines stitch the waterfall cliffs into the distant valley.
 const ravineRidges=[],ravineTrees=[];
 for(const side of [-1,1]){
