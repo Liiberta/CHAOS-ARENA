@@ -3143,6 +3143,61 @@ scene.add(bankStones);scene.add(bankWetStones);scene.add(bankMoss);scene.add(ban
 window.__chaos3dPhase='Weltaufbau: Bachufer – abgeschlossen';
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
+
+/* ALPINE MEADOW PATCHES — broad, irregular vegetation cushions bridge
+   the bare scree and wet gullies. Instanced grasses, dwarf shrubs and
+   small flowering accents create connected landscape rather than props. */
+window.__chaos3dPhase='Weltaufbau: Alpine Matten – Vegetationsinseln';
+const meadowGrassGeo=new THREE.ConeGeometry(.075,.62,5);
+const meadowGrassMats=[
+ new THREE.MeshStandardMaterial({color:0x718365,roughness:.96}),
+ new THREE.MeshStandardMaterial({color:0x89916d,roughness:.96}),
+ new THREE.MeshStandardMaterial({color:0x536d55,roughness:1})
+];
+const meadowShrubGeo=new THREE.IcosahedronGeometry(1,1);
+const meadowShrubMat=new THREE.MeshStandardMaterial({color:0x53694e,roughness:1});
+const meadowFlowerGeo=new THREE.SphereGeometry(.095,7,5);
+const meadowFlowerMat=new THREE.MeshStandardMaterial({color:0xc2b58a,roughness:.82});
+const meadowGrass=new THREE.InstancedMesh(meadowGrassGeo,meadowGrassMats[0],720);
+const meadowGrassLight=new THREE.InstancedMesh(meadowGrassGeo,meadowGrassMats[1],720);
+const meadowGrassDark=new THREE.InstancedMesh(meadowGrassGeo,meadowGrassMats[2],720);
+const meadowShrubs=new THREE.InstancedMesh(meadowShrubGeo,meadowShrubMat,180);
+const meadowFlowers=new THREE.InstancedMesh(meadowFlowerGeo,meadowFlowerMat,144);
+const meadowDummy=new THREE.Object3D();let mg=0,mgl=0,mgd=0,ms=0,mf=0;
+const meadowRand=n=>{const v=Math.sin(n*91.73+37.19)*15731.743;return v-Math.floor(v)};
+for(let mi=0;mi<seepRoutes.length;mi++){
+ const pts=seepRoutes[mi].map(([x,z])=>new THREE.Vector3(x,outerValleyHeight(x,z),z));
+ const route=new THREE.CatmullRomCurve3(pts);
+ for(let j=0;j<120;j++){
+  const u=.08+meadowRand(j+mi*131)*.84,p=route.getPointAt(u),t=route.getTangentAt(u),len=Math.hypot(t.x,t.z)||1;
+  const side=meadowRand(j+mi*191)>.5?1:-1,offset=1.35+meadowRand(j+mi*257)*3.25;
+  const x=p.x+t.z/len*side*offset+(meadowRand(j+mi*313)-.5)*1.1;
+  const z=p.z-t.x/len*side*offset+(meadowRand(j+mi*389)-.5)*1.1;
+  const y=outerValleyHeight(x,z),scale=.52+meadowRand(j+mi*419)*.7;
+  meadowDummy.position.set(x,y+.22*scale,z);meadowDummy.scale.set(.62*scale,.72*scale,.62*scale);
+  meadowDummy.rotation.set(.08*Math.sin(j),meadowRand(j+mi*431)*Math.PI*2,.12*Math.cos(j));meadowDummy.updateMatrix();
+  const kind=(j+mi)%3;
+  if(kind===0)meadowGrass.setMatrixAt(mg++,meadowDummy.matrix);
+  else if(kind===1)meadowGrassLight.setMatrixAt(mgl++,meadowDummy.matrix);
+  else meadowGrassDark.setMatrixAt(mgd++,meadowDummy.matrix);
+  if(j%7===0){
+   const shrubScale=.38+meadowRand(j+mi*457)*.42;
+   meadowDummy.position.set(x+(meadowRand(j+mi*461)-.5)*.8,y+.28*shrubScale,z+(meadowRand(j+mi*463)-.5)*.8);
+   meadowDummy.scale.set(shrubScale*1.25,shrubScale*.72,shrubScale);meadowDummy.rotation.set(0,meadowRand(j+mi*467)*6,0);meadowDummy.updateMatrix();meadowShrubs.setMatrixAt(ms++,meadowDummy.matrix);
+  }
+  if(j%9===0){
+   meadowDummy.position.set(x+(meadowRand(j+mi*479)-.5)*.65,y+.3,z+(meadowRand(j+mi*487)-.5)*.65);
+   meadowDummy.scale.setScalar(.55+meadowRand(j+mi*491)*.55);meadowDummy.updateMatrix();meadowFlowers.setMatrixAt(mf++,meadowDummy.matrix);
+  }
+ }
+ window.__chaos3dPhase='Weltaufbau: Alpine Matten – Hang '+(mi+1)+' von 6';
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+meadowGrass.count=mg;meadowGrassLight.count=mgl;meadowGrassDark.count=mgd;meadowShrubs.count=ms;meadowFlowers.count=mf;
+for(const mesh of [meadowGrass,meadowGrassLight,meadowGrassDark,meadowShrubs,meadowFlowers]){mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh)}
+window.__chaos3dPhase='Weltaufbau: Alpine Matten – abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
+
 /* TRIBUTARY NETWORK — small feeder creeks visibly connect the eastern tarn,
    western pine shelf and southern meltwater basin to the existing cascades. */
 window.__chaos3dPhase='Weltaufbau: Bachsystem – Quellarme';
