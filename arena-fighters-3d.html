@@ -3908,6 +3908,68 @@ const sbAnimations={lights:sbLights,windows:sbWindows,smoke:sbSmoke,water:sbWell
 
 
 
+
+/* STONEBRIDGE COMMONS & FOREST ROAD — completes the hamlet's public square
+   and carries its south-west lane into the Silverpine woodland. */
+window.__chaos3dPhase='Weltaufbau: Steinbrück – Dorfplatz und Waldweg';
+const sbCommonsPaving=mat(0x9d9987,.1,.91),sbCommonsDark=mat(0x505951,.06,.96);
+const sbCommonsHerb=[mat(0x536d4c,.02,.98),mat(0x75875b,.02,.97),mat(0x9a9b69,.02,.95)];
+// A proper square edge: low dressed-stone edging, corner lanterns and planted beds.
+for(let side of [-1,1]){
+ const curb=new THREE.Mesh(new THREE.BoxGeometry(.32,.42,9.2),sbPale);
+ curb.position.set(side*5.45,.31,1);curb.castShadow=true;curb.receiveShadow=true;sbVillage.add(curb);
+ const bed=new THREE.Mesh(new THREE.BoxGeometry(1.25,.18,2.25),sbStone);
+ bed.position.set(side*4.25,.36,4.35);sbVillage.add(bed);
+ for(let n=0;n<7;n++){
+  const plant=new THREE.Mesh(new THREE.ConeGeometry(.16+(n%3)*.035,.52+(n%2)*.12,6),sbCommonsHerb[n%3]);
+  plant.position.set(side*(3.85+(n%2)*.58),.68,3.55+Math.floor(n/2)*.48);plant.rotation.z=.12*Math.sin(n);sbVillage.add(plant);
+ }
+}
+// Stone-sett paving in a fan around the well and a darker drainage runnel.
+for(let row=0;row<5;row++)for(let col=0;col<9;col++){
+ const x=(col-4)*.92,z=3.1+row*.72;
+ const tile=new THREE.Mesh(new THREE.BoxGeometry(.82,.075,.62),((row*9+col)%7===0)?sbCommonsPaving:sbPale);
+ tile.position.set(x,.31+.012*Math.sin(col*2+row),z);tile.rotation.y=.035*Math.sin(row*3+col);tile.receiveShadow=true;sbVillage.add(tile);
+}
+const sbDrain=new THREE.Mesh(new THREE.BoxGeometry(.18,.1,8.5),sbCommonsDark);
+sbDrain.position.set(5.95,.22,1.3);sbVillage.add(sbDrain);
+for(let n=0;n<3;n++){
+ const lamp=new THREE.Group();lamp.position.set(n===0?-5.7:n===1?5.7:0,.35,n===2?8.2:-3.2);sbVillage.add(lamp);
+ const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.075,.12,2.5,7),sbTimber);shaft.position.y=1.25;lamp.add(shaft);
+ const arm=new THREE.Mesh(new THREE.BoxGeometry(.68,.1,.1),sbBronze);arm.position.set(.25,2.28,0);lamp.add(arm);
+ const housing=new THREE.Mesh(new THREE.BoxGeometry(.36,.48,.34),sbBronze);housing.position.set(.48,2.02,0);lamp.add(housing);
+ const glow=new THREE.Mesh(new THREE.SphereGeometry(.14,9,8),sbGlow);glow.position.set(.48,2.02,0);lamp.add(glow);sbLights.push(glow);
+ const cap=new THREE.Mesh(new THREE.ConeGeometry(.31,.22,4),sbRoof);cap.position.set(.48,2.38,0);lamp.add(cap);
+}
+// A carved village notice board and a covered trail sign make the square legible.
+const sbBoard=new THREE.Group();sbBoard.position.set(-6.3,.3,-1.7);sbVillage.add(sbBoard);
+for(let x of [-.72,.72]){
+ const post=new THREE.Mesh(new THREE.BoxGeometry(.14,2.1,.16),sbTimber);post.position.set(x,1.05,0);sbBoard.add(post);
+ const foot=new THREE.Mesh(new THREE.BoxGeometry(.42,.22,.38),sbStone);foot.position.set(x,.18,0);sbBoard.add(foot);
+}
+const sbBoardFace=new THREE.Mesh(new THREE.BoxGeometry(1.72,1.12,.13),sbPale);sbBoardFace.position.set(0,1.42,0);sbBoard.add(sbBoardFace);
+for(let k=0;k<3;k++){
+ const notice=new THREE.Mesh(new THREE.BoxGeometry(1.25,.045,.04),sbBronze);notice.position.set(0,1.72-k*.25,.09);sbBoard.add(notice);
+}
+const sbBoardRoof=new THREE.Mesh(new THREE.ConeGeometry(1.25,.58,4),sbRoof);sbBoardRoof.position.set(0,2.22,0);sbBoardRoof.rotation.y=Math.PI/4;sbBoard.add(sbBoardRoof);
+// The forest lane starts at the village footbridge and runs into the Silverpine trees.
+const sbWorldPoint=(x,z)=>{const c=Math.cos(sbVillage.rotation.y),sn=Math.sin(sbVillage.rotation.y);return new THREE.Vector3(sbX+c*x+sn*z,0,sbZ-sn*x+c*z)};
+const sbForestLanePoints=[[-1,8],[ -4,10],[-7,12],[-9,15],[-10,19],[-13,23],[-17,26]];
+const sbForestLaneCurve=new THREE.CatmullRomCurve3(sbForestLanePoints.map(([x,z])=>{const p=sbWorldPoint(x,z);p.y=outerValleyHeight(p.x,p.z)+.18;return p}));
+const sbForestLaneBed=new THREE.Mesh(new THREE.TubeGeometry(sbForestLaneCurve,120,.52,8,false),sbCommonsDark);sbForestLaneBed.receiveShadow=true;scene.add(sbForestLaneBed);
+for(let k=0;k<46;k++){
+ const u=(k+.5)/46,p=sbForestLaneCurve.getPointAt(u),t=sbForestLaneCurve.getTangentAt(u);
+ const slab=new THREE.Mesh(new THREE.BoxGeometry(1.02+(k%4)*.12,.13,.82+(k%3)*.1),k%6===0?sbCommonsPaving:sbPale);
+ slab.position.set(p.x,outerValleyHeight(p.x,p.z)+.27,p.z);slab.rotation.y=Math.atan2(t.x,t.z);slab.rotation.z=.018*Math.sin(k*1.7);slab.castShadow=true;slab.receiveShadow=true;scene.add(slab);
+ if(k%8===4){
+  const post=new THREE.Group();post.position.set(p.x,outerValleyHeight(p.x,p.z)+.2,p.z);post.rotation.y=Math.atan2(t.x,t.z);scene.add(post);
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(.28,.38,.42,7),sbStone);base.position.y=.21;post.add(base);
+  const shaft=new THREE.Mesh(new THREE.BoxGeometry(.2,1.12,.2),sbTimber);shaft.position.y=.94;post.add(shaft);
+  const plaque=new THREE.Mesh(new THREE.BoxGeometry(.82,.3,.09),sbBronze);plaque.position.set(0,1.42,.12);post.add(plaque);
+  const rune=new THREE.Mesh(new THREE.OctahedronGeometry(.12,0),sbGlow);rune.position.set(0,1.43,.2);post.add(rune);
+ }
+}
+
 /* THE HOLLOW CROWN — an accessible-looking ice cavern cut into the
    Bluecrown glacier, with a ribbed tunnel, crystal grotto and meltwater. */
 window.__chaos3dPhase='Weltaufbau: Eishöhle Hohlkrone';
