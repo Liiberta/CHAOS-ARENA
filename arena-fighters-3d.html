@@ -2698,6 +2698,36 @@ for(let side of [-1,1]){
 }
 window.__chaos3dPhase='Weltaufbau: Talpass abgeschlossen';
 
+
+/* EASTERN GLACIAL TARN — a broad alpine wetland gives the outer valley
+   another readable landmark and a softer transition between forest and rock. */
+window.__chaos3dPhase='Weltaufbau: Östliches Hochmoor – Uferterrassen';
+const tarnCenter=new THREE.Vector3(39.5,outerValleyHeight(39.5,5.5),5.5);
+const tarnMeadowMat=mat(0x78836a,.02,.99),tarnShoreMat=mat(0x8c8978,.06,.94);
+const tarnWaterMat=new THREE.MeshPhysicalMaterial({color:0x719b9c,roughness:.13,metalness:.08,transparent:true,opacity:.82,clearcoat:1,clearcoatRoughness:.08,side:THREE.DoubleSide});
+const tarnBank=new THREE.Mesh(new THREE.CircleGeometry(1,64),tarnMeadowMat);
+tarnBank.rotation.x=-Math.PI/2;tarnBank.position.set(tarnCenter.x,tarnCenter.y+.035,tarnCenter.z);tarnBank.scale.set(8.8,5.9,1);tarnBank.receiveShadow=true;scene.add(tarnBank);
+const tarnWater=new THREE.Mesh(new THREE.CircleGeometry(1,64),tarnWaterMat);
+tarnWater.rotation.x=-Math.PI/2;tarnWater.position.set(tarnCenter.x,tarnCenter.y+.09,tarnCenter.z);tarnWater.scale.set(5.5,3.55,1);scene.add(tarnWater);
+const tarnRim=new THREE.Mesh(new THREE.TorusGeometry(1, .16, 8, 72),tarnShoreMat);
+tarnRim.rotation.x=Math.PI/2;tarnRim.position.set(tarnCenter.x,tarnCenter.y+.13,tarnCenter.z);tarnRim.scale.set(5.7,3.7,1);tarnRim.castShadow=true;scene.add(tarnRim);
+const tarnRockGeo=new THREE.DodecahedronGeometry(1,1),tarnRocks=new THREE.InstancedMesh(tarnRockGeo,outerCascadeRockMat,38),tarnDummy=new THREE.Object3D();
+for(let i=0;i<38;i++){
+ const a=i*2.399963,rx=6.1+(i%4)*.68,rz=4.05+(i%3)*.52,x=tarnCenter.x+Math.cos(a)*rx,z=tarnCenter.z+Math.sin(a)*rz,y=outerValleyHeight(x,z);
+ const sc=.35+(i%5)*.13;tarnDummy.position.set(x,y+.13,z);tarnDummy.scale.set(sc*1.6,sc*.8,sc);tarnDummy.rotation.set(.13*Math.sin(i),a,.12*Math.cos(i));tarnDummy.updateMatrix();tarnRocks.setMatrixAt(i,tarnDummy.matrix);
+}
+tarnRocks.castShadow=true;tarnRocks.receiveShadow=true;scene.add(tarnRocks);
+window.__chaos3dPhase='Weltaufbau: Östliches Hochmoor – Schilf und Uferpflanzen';
+const tarnReedGeo=new THREE.ConeGeometry(.045,.72,5),tarnReedMat=mat(0x89916b,.02,.96);
+const tarnReeds=new THREE.InstancedMesh(tarnReedGeo,tarnReedMat,64);
+for(let i=0;i<64;i++){
+ const a=i*2.399963,rx=5.9+(i%5)*.38,rz=3.85+(i%4)*.32,x=tarnCenter.x+Math.cos(a)*rx,z=tarnCenter.z+Math.sin(a)*rz;
+ tarnDummy.position.set(x,outerValleyHeight(x,z)+.35,z);tarnDummy.scale.set(.7+(i%3)*.18,.7+(i%4)*.16,.7);tarnDummy.rotation.set(.08*Math.sin(i),a,.12*Math.cos(i));tarnDummy.updateMatrix();tarnReeds.setMatrixAt(i,tarnDummy.matrix);
+}
+tarnReeds.castShadow=true;scene.add(tarnReeds);
+window.__chaos3dPhase='Weltaufbau: Östliches Hochmoor – Uferterrassen abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
+
 /* OUTER VALLEY CASCADES — three tributary waterfalls cut through the new basin slopes,
    joining the lower streams in natural rock pools with broken banks and spray foam. */
 window.__chaos3dPhase='Weltaufbau: Äußere Wasserfälle – Kaskaden';
