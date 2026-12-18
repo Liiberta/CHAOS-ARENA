@@ -3042,6 +3042,33 @@ for(let i=0;i<southPineCount;i++){
 }
 southPineTrunks.castShadow=true;scene.add(southPineTrunks);for(const c of southPineCrowns){c.castShadow=true;scene.add(c)}
 window.__chaos3dPhase='Weltaufbau: Südliches Gletschervorfeld abgeschlossen';
+/* SOUTHERN TARN REEDBELT — irregular sedge clumps soften the exposed shore,
+   framing the water without obstructing the new boardwalk and pier. */
+window.__chaos3dPhase='Weltaufbau: Südlicher Gletschersee – Ufervegetation';
+const southReedStemGeo=new THREE.CylinderGeometry(.018,.035,.62,5);
+const southReedBladeGeo=new THREE.ConeGeometry(.075,.72,5);
+const southReedMat=new THREE.MeshStandardMaterial({color:0x697b55,roughness:1});
+const southReedLightMat=new THREE.MeshStandardMaterial({color:0x92906a,roughness:1});
+const southReedStems=new THREE.InstancedMesh(southReedStemGeo,southReedMat,84);
+const southReedBlades=new THREE.InstancedMesh(southReedBladeGeo,southReedLightMat,84);
+const southReedDummy=new THREE.Object3D();let southReedCount=0;
+for(let i=0;i<28;i++){
+ const a=i/28*Math.PI*2;
+ // Keep the southern opening clear for the timber promenade and central pier.
+ if(Math.sin(a)>.28)continue;
+ const rx=7.15+(i%3)*.28,rz=4.62+(i%4)*.19,cx=southTarnCenter.x+Math.cos(a)*rx,cz=southTarnCenter.z+Math.sin(a)*rz;
+ for(let j=0;j<3;j++){
+  const q=a+(j-1)*.16,x=cx+Math.cos(q)*.22,z=cz+Math.sin(q)*.18,y=outerValleyHeight(x,z),h=.72+(i%4)*.09+(j%2)*.08,lean=(j-1)*.12;
+  southReedDummy.position.set(x,y+h*.5,z);southReedDummy.rotation.set(lean, q, lean*.55);southReedDummy.scale.set(1,h/.62,1);southReedDummy.updateMatrix();southReedStems.setMatrixAt(southReedCount,southReedDummy.matrix);
+  southReedDummy.position.set(x+Math.cos(q)*.08,y+h+.13,z+Math.sin(q)*.08);southReedDummy.rotation.set(lean+.08,q,lean*.55);southReedDummy.scale.set(.82,h/.72,.82);southReedDummy.updateMatrix();southReedBlades.setMatrixAt(southReedCount++,southReedDummy.matrix);
+ }
+}
+southReedStems.count=southReedCount;southReedBlades.count=southReedCount;
+southReedStems.castShadow=false;southReedBlades.castShadow=false;southReedStems.receiveShadow=true;southReedBlades.receiveShadow=true;
+scene.add(southReedStems);scene.add(southReedBlades);
+window.__chaos3dPhase='Weltaufbau: Südlicher Gletschersee – Ufervegetation abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
+
 await new Promise(resolve=>requestAnimationFrame(resolve));
 
 
