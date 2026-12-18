@@ -7117,7 +7117,7 @@ function resizeArenaRenderer(){camera.aspect=innerWidth/innerHeight;camera.updat
 addEventListener('resize',resizeArenaRenderer,{passive:true});
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){if(animationFrameId)cancelAnimationFrame(animationFrameId);animationFrameId=0;graphicsPreviousFrameAt=0;graphicsFrameTotal=0;graphicsFrameCount=0;graphicsWindowStart=performance.now();}
- else if(!animationFrameId){clock.getDelta();graphicsPreviousFrameAt=0;graphicsFrameTotal=0;graphicsFrameCount=0;graphicsWindowStart=performance.now();animate();}
+ else if(!animationFrameId&&chaosWorldReady){clock.getDelta();graphicsPreviousFrameAt=0;graphicsFrameTotal=0;graphicsFrameCount=0;graphicsWindowStart=performance.now();animate();}
 });
 renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();window.__chaos3dPhase='Grafik pausiert – WebGL-Kontext wurde unterbrochen';const info=document.getElementById('netInfo');if(info){info.textContent='3D-Grafik pausiert – bitte kurz warten oder die Seite neu laden.';info.style.color='#ffcf91';}});
 renderer.domElement.addEventListener('webglcontextrestored',()=>{window.__chaos3dPhase='WebGL-Kontext wiederhergestellt';const info=document.getElementById('netInfo');if(info){info.textContent='3D-Grafik wiederhergestellt';info.style.color='#b8e9c8';}});
