@@ -1084,6 +1084,7 @@ for(const side of [-1,1]){
  [planterPanels,planterPanelFramesH,planterPanelFramesV,planterPanelSeals,planterPanelCores].forEach(mesh=>{mesh.instanceMatrix.needsUpdate=true;mesh.castShadow=true;});
  court.add(planterPanels,planterPanelFramesH,planterPanelFramesV,planterPanelSeals,planterPanelCores);
  const planterStemGeo=new THREE.ConeGeometry(.12,.66,6);
+ const planterLeafGeo=new THREE.SphereGeometry(1,10,7);
  const planterBlossomGeo=new THREE.SphereGeometry(.12,8,7);
  const planterPetalGeo=new THREE.SphereGeometry(.075,8,6);
  const planterFlowerCoreGeo=new THREE.SphereGeometry(.055,8,6);
@@ -1111,6 +1112,23 @@ for(const side of [-1,1]){
    stems.setMatrixAt(n,planterDummy.matrix);
   }
   stems.instanceMatrix.needsUpdate=true;stems.castShadow=true;planter.add(stems);
+  window.__chaos3dPhase=bedLabel+' – Blattwerk';
+  const foliage=new THREE.InstancedMesh(planterLeafGeo,leaves,15);
+  let foliageIndex=0;
+  for(let n=0;n<5;n++){
+   const fx=(n-2)*.2,fz=(n%2-.5)*.12;
+   for(let leafSide of [-1,1]){
+    planterDummy.position.set(fx+leafSide*.095,.69+(n%2)*.045,fz);
+    planterDummy.rotation.set(leafSide*.22,0,-leafSide*.58);
+    planterDummy.scale.set(.145,.035,.065);planterDummy.updateMatrix();
+    foliage.setMatrixAt(foliageIndex++,planterDummy.matrix);
+   }
+   planterDummy.position.set(fx,.86+(n%2)*.04,fz+((n%2)?-.075:.075));
+   planterDummy.rotation.set(.38,0,(n%2)?-.48:.48);
+   planterDummy.scale.set(.12,.03,.052);planterDummy.updateMatrix();
+   foliage.setMatrixAt(foliageIndex++,planterDummy.matrix);
+  }
+  foliage.instanceMatrix.needsUpdate=true;foliage.castShadow=true;planter.add(foliage);
   await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
   window.__chaos3dPhase=bedLabel+' – Blütenblätter';
   const petals=new THREE.InstancedMesh(planterPetalGeo,warmStone,25);
