@@ -2965,7 +2965,6 @@ const ecotoneRockMat=mat(0x74776d,.03,.98);
 const ecotoneGrass=new THREE.InstancedMesh(ecotoneGrassGeo,ecotoneGrassMats[0],260);
 const ecotoneTufts=new THREE.InstancedMesh(ecotoneTuftGeo,ecotoneGrassMats[1],170);
 const ecotoneShrubs=new THREE.InstancedMesh(ecotoneShrubGeo,ecotoneShrubMats[0],112);
-const ecotoneDarkShrubs=new THREE.InstancedMesh(ecotoneShrubGeo,ecotoneShrubMats[1],76);
 const ecotoneRocks=new THREE.InstancedMesh(ecotoneRockGeo,ecotoneRockMat,84);
 const ecotoneDummy=new THREE.Object3D();
 let eg=0,et=0,es=0,ed=0,er=0;
@@ -2988,7 +2987,8 @@ for(let i=0;i<520;i++){
  }
  if(i%130===129)await new Promise(resolve=>requestAnimationFrame(resolve));
 }
-for(const group of [ecotoneGrass,ecotoneTufts,ecotoneShrubs,ecotoneDarkShrubs,ecotoneRocks]){
+ecotoneGrass.count=eg;ecotoneTufts.count=et;ecotoneShrubs.count=es;ecotoneRocks.count=er;
+for(const group of [ecotoneGrass,ecotoneTufts,ecotoneShrubs,ecotoneRocks]){
  group.castShadow=true;group.receiveShadow=true;scene.add(group);
 }
 window.__chaos3dPhase='Weltaufbau: Vegetationszonen – Übergangsbänder abgeschlossen';
