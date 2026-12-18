@@ -607,6 +607,7 @@ for(const side of [-1,1]){
 window.__chaos3dPhase='Weltaufbau: Seitliche Schreingärten und Verbindungswege';
 const shrineGardenCourts=[];
 for(const side of [-1,1]){
+ window.__chaos3dPhase='Schreingarten '+(side<0?'links':'rechts')+': Fundament und Boden';
  const court=new THREE.Group();court.position.set(side*16.05,-.76,-25.15);scene.add(court);
  const foundation=new THREE.Mesh(new THREE.BoxGeometry(5.15,.42,4.35),rockMat);foundation.position.y=-.12;foundation.receiveShadow=true;foundation.castShadow=true;court.add(foundation);
  const paving=new THREE.Mesh(new THREE.BoxGeometry(4.92,.12,4.12),stoneLight);paving.position.y=.15;paving.receiveShadow=true;court.add(paving);
@@ -617,6 +618,7 @@ for(const side of [-1,1]){
  for(const z of [-1.88,1.88]){
   const border=new THREE.Mesh(new THREE.BoxGeometry(4.65,.035,.075),borderMat);border.position.set(0,.225,z);court.add(border);
  }
+ window.__chaos3dPhase='Schreingarten '+(side<0?'links':'rechts')+': Pflaster und Instanzplatten';
  const courtTileGeo=new THREE.BoxGeometry(1.12,.045,1.02);
  const courtTiles=new THREE.InstancedMesh(courtTileGeo,carved,16);const courtDummy=new THREE.Object3D();
  let tileIndex=0;
@@ -624,11 +626,13 @@ for(const side of [-1,1]){
   courtDummy.position.set((ix-.5)*1.12,.235,(iz-.5)*1.02);courtDummy.rotation.y=((ix+iz)&1)*Math.PI/2;courtDummy.updateMatrix();courtTiles.setMatrixAt(tileIndex++,courtDummy.matrix);
  }
  courtTiles.count=tileIndex;courtTiles.receiveShadow=true;court.add(courtTiles);
+ window.__chaos3dPhase='Schreingarten '+(side<0?'links':'rechts')+': Begrenzungsmauern';
  // Low garden walls frame the terrace without obscuring the shrine.
  for(const x of [-2.38,2.38]){
   const wall=new THREE.Mesh(new THREE.BoxGeometry(.22,.62,3.85),darkStone);wall.position.set(x,.48,0);wall.castShadow=true;court.add(wall);
   const coping=new THREE.Mesh(new THREE.BoxGeometry(.34,.12,3.98),stoneLight);coping.position.set(x,.84,0);court.add(coping);
  }
+ window.__chaos3dPhase='Schreingarten '+(side<0?'links':'rechts')+': Pflanztröge';
  // Two planted stone troughs bring natural colour into the architectural court.
  const planters=[];
  for(const z of [-1.22,1.22]){
@@ -642,6 +646,7 @@ for(const side of [-1,1]){
   const blossom=new THREE.Mesh(new THREE.SphereGeometry(.12,8,7),waystoneGlowMat);blossom.position.set(0,1.05,0);planter.add(blossom);
   planters.push(blossom);
  }
+ window.__chaos3dPhase='Schreingarten '+(side<0?'links':'rechts')+': Verbindungsstufen';
  // A short stepped connector turns the garden into a usable continuation of the covered cloister.
  const connector=new THREE.Group();connector.position.set(-side*.92,-.02,1.55);court.add(connector);
  for(let n=0;n<4;n++){
@@ -651,6 +656,7 @@ for(const side of [-1,1]){
  const threshold=new THREE.Mesh(new THREE.BoxGeometry(1.68,.09,.22),portalBronzeMat);threshold.position.set(0,.29,.48);connector.add(threshold);
  shrineGardenCourts.push({group:court,planters,side});
 }
+window.__chaos3dPhase='Weltaufbau: Schreingärten abgeschlossen';
 /* SHRINE COURT FOUNTAINS — paired carved basins give each garden a calm, living centrepiece. */
 window.__chaos3dPhase='Weltaufbau: Brunnen in den Schreingärten';
 const shrineCourtFountains=[];
