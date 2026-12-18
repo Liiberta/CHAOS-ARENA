@@ -6767,6 +6767,7 @@ function hit(f){
   if(len<2.25&&d.normalize().dot(u.face)>.05){
    const guarded=!!t.userData.guarding,multiplier=finisher?1.2:step===2?.94:1;
    const damage=classes[u.kind].power*multiplier*(guarded?.38:1);
+   if(t.userData.bot&&t.userData.kind==='guardian'&&guarded)t.userData.aiCounterWindow=.52;
    t.userData.hp-=damage;
    floatingDamage(t.position,damage,guarded);
    t.userData.vel.add(u.face.clone().multiplyScalar(guarded?1.8:finisher?9.5:7));
@@ -6839,7 +6840,46 @@ function poseFighter(f,dt,walking){
  u.torso.position.y=1.35+(walking?Math.abs(gait)*.035:0)+attack*.025;
  u.torso.material.emissive.setHex(u.flash>0?0xff2200:warning?0xff9a32:guard?0x38cfff:0);
 }
-function updateF(f,dt,move,bot=false){const u=f.userData;if(!u.alive)return;u.cool=Math.max(0,u.cool-dt);u.specialCool=Math.max(0,(u.specialCool||0)-dt);if(u.aiGuard>0)u.aiGuard=Math.max(0,u.aiGuard-dt);if(bot){const d=player.position.clone().sub(f.position);d.y=0;const dist=d.length();if(dist>.01){const toward=d.clone().normalize(),side=new THREE.Vector3(-toward.z,0,toward.x).multiplyScalar(u.aiSide||1);u.face.copy(toward);if(u.aiThink<=0){u.aiThink=.65+Math.random()*.55;if(Math.random()<.5)u.aiSide*=-1}u.aiThink-=dt;move=dist>3.1?toward.clone().addScaledVector(side,.28):dist<1.45?toward.clone().multiplyScalar(-.65).addScaledVector(side,.45):side.clone().multiplyScalar(.72).addScaledVector(toward,.12);if(dist<2.25){if(u.windup>0){u.windup=Math.max(0,u.windup-dt);if(u.windup===0)hit(f)}else if(u.cool<=0){u.windup=.24;u.anim=.24}}else u.windup=0;if(dist<3.1&&player.userData.anim>.08&&Math.random()<dt*2.8)u.aiGuard=.32+Math.random()*.22;if(dist>6.5&&Math.random()<dt*.8)u.vel.add(side.clone().multiplyScalar((Math.random()<.5?-1:1)*2.5))}u.guarding=u.aiGuard>0;}
+function updateF(f,dt,move,bot=false){const u=f.userData;if(!u.alive)return;u.cool=Math.max(0,u.cool-dt);u.specialCool=Math.max(0,(u.specialCool||0)-dt);if(u.aiGuard>0)u.aiGuard=Math.max(0,u.aiGuard-dt);if(bot){
+ const d=player.position.clone().sub(f.position);d.y=0;const dist=d.length();
+ if(dist>.01){
+  const toward=d.clone().normalize(),side=new THREE.Vector3(-toward.z,0,toward.x).multiplyScalar(u.aiSide||1);
+  u.face.copy(toward);
+  if(u.aiThink<=0){u.aiThink=.48+Math.random()*.42;if(Math.random()<.42)u.aiSide*=-1}
+  u.aiThink-=dt;
+  u.aiDodgeCooldown=Math.max(0,(u.aiDodgeCooldown||0)-dt);
+  u.aiDodge=Math.max(0,(u.aiDodge||0)-dt);
+  u.aiCounterWindow=Math.max(0,(u.aiCounterWindow||0)-dt);
+  const playerThreat=player.userData.anim>.08&&dist<4.1;
+  if(u.kind==='brawler'){
+   move=dist>2.05?toward.clone().addScaledVector(side,.13):dist<1.45?toward.clone().multiplyScalar(-.3).addScaledVector(side,.2):side.clone().multiplyScalar(.12);
+   if(dist<2.25){
+    if(u.windup>0){u.windup=Math.max(0,u.windup-dt);if(u.windup===0)hit(f)}
+    else if(u.cool<=0){u.windup=.2;u.anim=.2}
+   }else u.windup=0;
+   u.guarding=false;
+  }else if(u.kind==='scout'){
+   if(playerThreat&&u.aiDodgeCooldown<=0&&u.aiDodge<=0){
+    u.aiDodge=.2;u.aiDodgeCooldown=1.35;u.vel.add(side.clone().multiplyScalar((u.aiSide||1)*7.5).add(toward.clone().multiplyScalar(-2.2)));u.anim=.16;
+   }
+   move=u.aiDodge>0?side.clone().multiplyScalar(1.05):dist>3.15?toward.clone().addScaledVector(side,.62):dist<2.0?toward.clone().multiplyScalar(-.82).addScaledVector(side,.68):side.clone().multiplyScalar(.9).addScaledVector(toward,.08);
+   if(dist<2.18){
+    if(u.windup>0){u.windup=Math.max(0,u.windup-dt);if(u.windup===0)hit(f)}
+    else if(u.cool<=0){u.windup=.13;u.anim=.13}
+   }else u.windup=0;
+   u.guarding=false;
+  }else{
+   move=dist>2.25?toward.clone().addScaledVector(side,.08):dist<1.55?toward.clone().multiplyScalar(-.24):side.clone().multiplyScalar(.08);
+   if(playerThreat&&u.aiGuard<=0)u.aiGuard=.48;
+   if(u.aiCounterWindow>0&&dist<2.35&&u.cool<=0&&u.windup<=0){u.windup=.12;u.anim=.12;u.aiCounterWindow=0}
+   if(dist<2.25){
+    if(u.windup>0){u.windup=Math.max(0,u.windup-dt);if(u.windup===0)hit(f)}
+    else if(u.cool<=0&&u.aiCounterWindow<=0&&Math.random()<dt*1.35){u.windup=.3;u.anim=.3}
+   }else u.windup=0;
+  }
+ }
+ u.guarding=u.kind==='guardian'&&u.aiGuard>0;
+}
 if(move&&move.lengthSq()>0){u.face.copy(move).normalize();if(!online||f!==player)f.position.addScaledVector(move,classes[u.kind].speed*dt)}
 f.position.addScaledVector(u.vel,dt);u.vel.multiplyScalar(Math.pow(.08,dt));u.vel.y-=20*dt;f.position.y+=u.vel.y*dt;if(f.position.y<0){f.position.y=0;u.vel.y=0}
 if(Math.hypot(f.position.x,f.position.z)>10.9){u.hp-=dt*45;if(u.hp<=0){u.alive=false;f.visible=false;if(f===player){running=false;document.querySelector('#intro').style.display='grid';document.querySelector('#card p').textContent='Du bist aus der Arena gefallen. Siege: '+wins+'. Starte einen neuen Kampf.'}}}
