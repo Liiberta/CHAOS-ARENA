@@ -126,7 +126,8 @@ function refreshQualityPanel(now){
  if(!qualityPanel||now-qualityPanelAt<1000)return;qualityPanelAt=now;
  const q=window.__chaosGraphicsQuality||{},fps=graphicsAverageMs>0?1000/graphicsAverageMs:0;
  const draw=renderer.info.render,memory=renderer.info.memory;
- qualityPanel.textContent='CHAOS ARENA · GRAFIK\nRender: '+(q.canvasWidth||renderer.domElement.width)+' × '+(q.canvasHeight||renderer.domElement.height)+' px\nPixelverhältnis: '+(q.renderPixelRatio||renderer.getPixelRatio()).toFixed(2)+'×  ·  Skalierung: '+Math.round(graphicsScale*100)+'%\nBildrate: '+(fps?fps.toFixed(1)+' FPS':'wird gemessen')+'  ·  '+(graphicsAverageMs?graphicsAverageMs.toFixed(1)+' ms/Bild':'—')+'\nDraw Calls: '+draw.calls+'  ·  Dreiecke: '+draw.triangles.toLocaleString('de-DE')+'\nGeometrien: '+memory.geometries+'  ·  Texturen: '+memory.textures;
+ const qualityName=graphicsScale>=.95?'SEHR HOCH':graphicsScale>=.82?'HOCH':graphicsScale>=.7?'ADAPTIV':'LEISTUNGSSCHUTZ';
+ qualityPanel.textContent='CHAOS ARENA · GRAFIK · '+qualityName+'\nRender: '+(q.canvasWidth||renderer.domElement.width)+' × '+(q.canvasHeight||renderer.domElement.height)+' px\nPixelverhältnis: '+(q.renderPixelRatio||renderer.getPixelRatio()).toFixed(2)+'×  ·  Skalierung: '+Math.round(graphicsScale*100)+'%\nBildrate: '+(fps?fps.toFixed(1)+' FPS':'wird gemessen')+'  ·  '+(graphicsAverageMs?graphicsAverageMs.toFixed(1)+' ms/Bild':'—')+'\nDraw Calls: '+draw.calls+'  ·  Dreiecke: '+draw.triangles.toLocaleString('de-DE')+'\nGeometrien: '+memory.geometries+'  ·  Texturen: '+memory.textures;
 }
 applyGraphicsScale();
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;mount.appendChild(renderer.domElement);
@@ -2793,8 +2794,9 @@ const qualityNow=performance.now();
 if(qualityNow-graphicsWindowStart>=1500){
  graphicsAverageMs=graphicsFrameCount?graphicsFrameTotal/graphicsFrameCount:0;
  const stableFor=qualityNow-graphicsLastChange;
- if(graphicsAverageMs>20.5&&graphicsScale>.7){graphicsScale=Math.max(.7,graphicsScale-.1);graphicsLastChange=qualityNow;applyGraphicsScale()}
- else if(graphicsAverageMs<16.8&&graphicsScale<1&&stableFor>4500){graphicsScale=Math.min(1,graphicsScale+.05);graphicsLastChange=qualityNow;applyGraphicsScale()}
+ if(graphicsAverageMs>27&&graphicsScale>.7){graphicsScale=Math.max(.7,graphicsScale-.15);graphicsLastChange=qualityNow;applyGraphicsScale()}
+ else if(graphicsAverageMs>20.5&&graphicsScale>.7){graphicsScale=Math.max(.7,graphicsScale-.08);graphicsLastChange=qualityNow;applyGraphicsScale()}
+ else if(graphicsAverageMs<16.8&&graphicsScale<1&&stableFor>6000){graphicsScale=Math.min(1,graphicsScale+.025);graphicsLastChange=qualityNow;applyGraphicsScale()}
  else window.__chaosGraphicsQuality={devicePixelRatio:window.devicePixelRatio||1,renderPixelRatio:renderer.getPixelRatio(),scale:graphicsScale,averageFrameMs:graphicsAverageMs,canvasWidth:renderer.domElement.width,canvasHeight:renderer.domElement.height,target:'bis zu 60 FPS'};
  graphicsFrameTotal=0;graphicsFrameCount=0;graphicsWindowStart=qualityNow;
 }
