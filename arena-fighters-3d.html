@@ -9158,6 +9158,44 @@ for(let i=0;i<4;i++){
  light.position.set(Math.cos(a)*16.15,4.15,Math.sin(a)*16.15);arenaFoundation.add(light);
 }
 window.__chaos3dPhase='Weltabschluss: vier Schildgeneratoren mit instanzierten Panzersegmenten abgeschlossen';
+ 
+/* OVERHEAD POWER TRUSS — eight sloped structural members visibly connect
+   the shield pylons to the orbital crown, making the arena read as one machine. */
+window.__chaos3dPhase='Weltabschluss: tragender Energierahmen über dem Kampfplatz';
+const trussMetalMat=new THREE.MeshStandardMaterial({color:0x263e4d,metalness:.88,roughness:.25});
+const trussGlowMat=new THREE.MeshStandardMaterial({color:0x8beeff,emissive:0x17b9e8,emissiveIntensity:1.9,metalness:.25,roughness:.18});
+const trussBeamGeo=new THREE.BoxGeometry(1,.22,.3);
+const trussGlowGeo=new THREE.BoxGeometry(1,.045,.045);
+const trussBeams=new THREE.InstancedMesh(trussBeamGeo,trussMetalMat,8);
+const trussFilaments=new THREE.InstancedMesh(trussGlowGeo,trussGlowMat,16);
+const trussDummy=new THREE.Object3D(),trussAxis=new THREE.Vector3(1,0,0),trussDirection=new THREE.Vector3();
+let trussIndex=0,filamentIndex=0;
+for(let i=0;i<4;i++){
+ const a=Math.PI/4+i*Math.PI/2;
+ for(const offset of [-.105,.105]){
+  const start=new THREE.Vector3(Math.cos(a)*16.15,5.08,Math.sin(a)*16.15);
+  const end=new THREE.Vector3(Math.cos(a+offset)*14.55,6.48,Math.sin(a+offset)*14.55);
+  trussDirection.subVectors(end,start);const len=trussDirection.length();
+  trussDummy.position.copy(start).add(end).multiplyScalar(.5);
+  trussDummy.quaternion.setFromUnitVectors(trussAxis,trussDirection.normalize());
+  trussDummy.scale.set(len,1,1);trussDummy.updateMatrix();trussBeams.setMatrixAt(trussIndex++,trussDummy.matrix);
+  for(const side of [-1,1]){
+   const normal=new THREE.Vector3(0,0,1).applyQuaternion(trussDummy.quaternion).multiplyScalar(side*.105);
+   trussDummy.position.copy(start).add(end).multiplyScalar(.5).add(normal);
+   trussDummy.scale.set(len*.94,1,1);trussDummy.updateMatrix();trussFilaments.setMatrixAt(filamentIndex++,trussDummy.matrix);
+  }
+ }
+}
+arenaFoundation.add(trussBeams,trussFilaments);
+const trussJoints=new THREE.InstancedMesh(new THREE.OctahedronGeometry(.2,1),trussGlowMat,8);
+for(let i=0;i<8;i++){
+ const a=Math.PI/4+Math.floor(i/2)*Math.PI/2,offset=i%2===0?-.105:.105;
+ trussDummy.position.set(Math.cos(a+offset)*14.55,6.48,Math.sin(a+offset)*14.55);
+ trussDummy.rotation.set(a,0,Math.PI/4);trussDummy.scale.set(1,1,1);trussDummy.updateMatrix();trussJoints.setMatrixAt(i,trussDummy.matrix);
+}
+arenaFoundation.add(trussJoints);
+window.__chaos3dPhase='Weltabschluss: acht tragende Energieträger verbinden Generatoren und Holo-Krone';
+
 
 
 
