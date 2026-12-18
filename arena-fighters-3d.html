@@ -1051,6 +1051,38 @@ for(const side of [-1,1]){
  planterRimRails.castShadow=true;planterRimRails.receiveShadow=true;
  planterEndRails.castShadow=true;planterEndRails.receiveShadow=true;
  court.add(planterRimRails,planterEndRails,planterRimStuds);
+ // Eight recessed heraldic panels give the planter fronts the same carved language as the sanctuary columns.
+ const planterPanelGeo=new THREE.BoxGeometry(.84,.23,.035);
+ const planterPanelFrameHGeo=new THREE.BoxGeometry(.9,.026,.05);
+ const planterPanelFrameVGeo=new THREE.BoxGeometry(.026,.23,.05);
+ const planterPanelSealGeo=new THREE.TorusGeometry(.105,.018,6,16);
+ const planterPanelCoreGeo=new THREE.OctahedronGeometry(.065,0);
+ const planterPanels=new THREE.InstancedMesh(planterPanelGeo,darkStone,8);
+ const planterPanelFramesH=new THREE.InstancedMesh(planterPanelFrameHGeo,portalBronzeMat,16);
+ const planterPanelFramesV=new THREE.InstancedMesh(planterPanelFrameVGeo,portalBronzeMat,16);
+ const planterPanelSeals=new THREE.InstancedMesh(planterPanelSealGeo,portalEdgeMat,8);
+ const planterPanelCores=new THREE.InstancedMesh(planterPanelCoreGeo,waystoneGlowMat,8);
+ let panelIndex=0,panelHIndex=0,panelVIndex=0;
+ for(const z of [-1.22,1.22])for(const face of [-1,1]){
+  const faceZ=z+face*.326;
+  soilLayerDummy.position.set(0,.22,faceZ);soilLayerDummy.updateMatrix();
+  planterPanels.setMatrixAt(panelIndex,soilLayerDummy.matrix);
+  soilLayerDummy.position.set(0,.325,faceZ+face*.025);soilLayerDummy.updateMatrix();
+  planterPanelFramesH.setMatrixAt(panelHIndex++,soilLayerDummy.matrix);
+  soilLayerDummy.position.set(0,.115,faceZ+face*.025);soilLayerDummy.updateMatrix();
+  planterPanelFramesH.setMatrixAt(panelHIndex++,soilLayerDummy.matrix);
+  for(const x of [-.437,.437]){
+   soilLayerDummy.position.set(x,.22,faceZ+face*.025);soilLayerDummy.updateMatrix();
+   planterPanelFramesV.setMatrixAt(panelVIndex++,soilLayerDummy.matrix);
+  }
+  soilLayerDummy.position.set(0,.22,faceZ+face*.045);soilLayerDummy.rotation.set(0,0,0);soilLayerDummy.scale.setScalar(1);soilLayerDummy.updateMatrix();
+  planterPanelSeals.setMatrixAt(panelIndex,soilLayerDummy.matrix);
+  soilLayerDummy.position.set(0,.22,faceZ+face*.065);soilLayerDummy.rotation.set(.35,.55,.25);soilLayerDummy.updateMatrix();
+  planterPanelCores.setMatrixAt(panelIndex,soilLayerDummy.matrix);
+  panelIndex++;
+ }
+ [planterPanels,planterPanelFramesH,planterPanelFramesV,planterPanelSeals,planterPanelCores].forEach(mesh=>{mesh.instanceMatrix.needsUpdate=true;mesh.castShadow=true;});
+ court.add(planterPanels,planterPanelFramesH,planterPanelFramesV,planterPanelSeals,planterPanelCores);
  const planterStemGeo=new THREE.ConeGeometry(.12,.66,6);
  const planterBlossomGeo=new THREE.SphereGeometry(.12,8,7);
  const planterPetalGeo=new THREE.SphereGeometry(.075,8,6);
