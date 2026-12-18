@@ -5447,11 +5447,11 @@ const abMarker=new THREE.Mesh(new THREE.BoxGeometry(.42,1.28,.34),abDark);abMark
 const abMarkerCap=new THREE.Mesh(new THREE.BoxGeometry(.62,.15,.54),abBronze);abMarkerCap.position.set(0,1.72,.2);abGroup.add(abMarkerCap);
 // Curved south stair connects the bastion threshold to the existing ridge trail.
 const abPath=new THREE.CatmullRomCurve3([
- new THREE.Vector3(-.25,outerValleyHeight(-.25,48.05)+.34,48.05),
- new THREE.Vector3(-1.35,outerValleyHeight(-1.35,48.75)+.34,48.75),
- new THREE.Vector3(-3.1,outerValleyHeight(-3.1,49.25)+.34,49.25),
- new THREE.Vector3(-5.6,outerValleyHeight(-5.6,49.55)+.34,49.55),
- new THREE.Vector3(-8.0,outerValleyHeight(-8.0,49.35)+.34,49.35)
+ new THREE.Vector3(-4.65,outerValleyHeight(-4.65,47.95)+.34,47.95),
+ new THREE.Vector3(-5.35,outerValleyHeight(-5.35,48.55)+.34,48.55),
+ new THREE.Vector3(-6.45,outerValleyHeight(-6.45,49.05)+.34,49.05),
+ new THREE.Vector3(-7.65,outerValleyHeight(-7.65,49.45)+.34,49.45),
+ new THREE.Vector3(-8.8,outerValleyHeight(-8.8,49.3)+.34,49.3)
 ]);
 const abPathBed=new THREE.Mesh(new THREE.TubeGeometry(abPath,64,.86,7,false),abDark);abPathBed.receiveShadow=true;scene.add(abPathBed);
 const abStepGeo=new THREE.BoxGeometry(2.15,.15,.72),abSteps=new THREE.InstancedMesh(abStepGeo,abStone,28);
