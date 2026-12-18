@@ -360,6 +360,32 @@ for(let pillar=0;pillar<12;pillar++){
 arenaColumnCrests.instanceMatrix.needsUpdate=true;
 arenaColumnCrestCores.instanceMatrix.needsUpdate=true;
 scene.add(arenaColumnCrests,arenaColumnCrestCores);
+/* COLUMN FOUNDATION COURSES — broad stepped stone plinths visually anchor the twelve perimeter columns. */
+const arenaColumnLowerCourseGeo=new THREE.CylinderGeometry(.96,1.08,.18,12);
+const arenaColumnUpperCourseGeo=new THREE.CylinderGeometry(.84,.96,.16,12);
+const arenaColumnFoundationBandGeo=new THREE.TorusGeometry(.91,.035,6,24);
+const arenaColumnLowerCourses=new THREE.InstancedMesh(arenaColumnLowerCourseGeo,darkStone,12);
+const arenaColumnUpperCourses=new THREE.InstancedMesh(arenaColumnUpperCourseGeo,stoneLight,12);
+const arenaColumnFoundationBands=new THREE.InstancedMesh(arenaColumnFoundationBandGeo,arenaColumnBronzeMat,12);
+const arenaColumnFoundationDummy=new THREE.Object3D();
+for(let pillar=0;pillar<12;pillar++){
+ const a=pillar*Math.PI/6,x=Math.cos(a)*12.8,z=Math.sin(a)*12.8;
+ arenaColumnFoundationDummy.position.set(x,.055,z);
+ arenaColumnFoundationDummy.rotation.set(0,a,0);
+ arenaColumnFoundationDummy.scale.set(1,1,1);
+ arenaColumnFoundationDummy.updateMatrix();
+ arenaColumnLowerCourses.setMatrixAt(pillar,arenaColumnFoundationDummy.matrix);
+ arenaColumnFoundationDummy.position.y=.225;
+ arenaColumnFoundationDummy.updateMatrix();
+ arenaColumnUpperCourses.setMatrixAt(pillar,arenaColumnFoundationDummy.matrix);
+ arenaColumnFoundationDummy.position.y=.145;
+ arenaColumnFoundationDummy.updateMatrix();
+ arenaColumnFoundationBands.setMatrixAt(pillar,arenaColumnFoundationDummy.matrix);
+}
+arenaColumnLowerCourses.instanceMatrix.needsUpdate=true;
+arenaColumnUpperCourses.instanceMatrix.needsUpdate=true;
+arenaColumnFoundationBands.instanceMatrix.needsUpdate=true;
+scene.add(arenaColumnLowerCourses,arenaColumnUpperCourses,arenaColumnFoundationBands);
 window.__chaos3dPhase='Weltaufbau: Materialbibliothek wird vorbereitet';
 /* COMPLETE ENVIRONMENT ART PASS — grounded fantasy sanctuary in a vast floating valley.
    The original circular combat platform and all fighter/gameplay code remain untouched. */
