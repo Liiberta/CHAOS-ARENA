@@ -5226,6 +5226,43 @@ for(let i=0;i<16;i++){
  skylineRanges.push({group:range,phase:i*.73});
  if(i%4===3)await new Promise(resolve=>requestAnimationFrame(resolve));
 }
+
+/* ALPINE TRANSITION RIDGES — connect the outer escarpment to the distant high peaks.
+   These layered saddles close the visible gap between the lower valley rim and the continental skyline:
+   dark fractured shoulders, pale granite crowns, snow tongues and scree aprons share a radial landform rhythm. */
+window.__chaos3dPhase='Weltabschluss: Verbindende Alpensättel';
+const saddleRockMat=mat(0x69736d,.035,.97),saddleDarkMat=mat(0x3e4945,.025,.99);
+const saddleGraniteMat=mat(0x8c9389,.035,.94);
+const saddleSnowMat=new THREE.MeshStandardMaterial({color:0xd9e1dc,roughness:.96,metalness:0});
+const saddleScreeMat=new THREE.MeshStandardMaterial({color:0x85877b,roughness:1,metalness:0});
+const saddleRockGeo=new THREE.DodecahedronGeometry(1,2);
+const saddleSnowGeo=new THREE.DodecahedronGeometry(1,1);
+const saddleScreeGeo=new THREE.DodecahedronGeometry(1,0);
+const saddleRanges=[];
+for(let i=0;i<20;i++){
+ const a=i/20*Math.PI*2+.11,rad=64+(i%3)*.65,x=Math.cos(a)*rad,z=Math.sin(a)*rad;
+ const shelf=new THREE.Group();shelf.position.set(x,-9.25+(i%4)*.24,z);shelf.rotation.y=a+Math.PI/2;scene.add(shelf);
+ const spine=new THREE.Mesh(saddleRockGeo,saddleRockMat);
+ spine.position.set(0,.35,0);spine.scale.set(6.7+(i%4)*.7,3.8+(i%5)*.62,3.3+(i%3)*.55);spine.rotation.set(.08*Math.sin(i),.18*i,.08*Math.cos(i));spine.castShadow=true;spine.receiveShadow=true;shelf.add(spine);
+ const darkFace=new THREE.Mesh(saddleRockGeo,saddleDarkMat);
+ darkFace.position.set((i%2?1:-1)*2.1,-.9,.55);darkFace.scale.set(4.4,2.4,2.65);darkFace.rotation.set(.12,.37*i,-.16);darkFace.castShadow=true;shelf.add(darkFace);
+ const graniteShoulder=new THREE.Mesh(saddleRockGeo,saddleGraniteMat);
+ graniteShoulder.position.set((i%2?-.9:.9),1.25,-.45);graniteShoulder.scale.set(3.9,1.35,2.4);graniteShoulder.rotation.set(.08,.51*i,.06);graniteShoulder.receiveShadow=true;shelf.add(graniteShoulder);
+ const snowCap=new THREE.Mesh(saddleSnowGeo,saddleSnowMat);
+ snowCap.position.set(0,2.15,-.2);snowCap.scale.set(3.65,1.02,2.15);snowCap.rotation.set(.06,.23*i,.04);shelf.add(snowCap);
+ for(let k=0;k<3;k++){
+  const tongue=new THREE.Mesh(saddleSnowGeo,saddleSnowMat);
+  tongue.position.set((k-1)*2.25,.78,1.7+(k%2)*.48);tongue.scale.set(.9,.48,1.95+(k%2)*.42);tongue.rotation.set(-.18,.2*i,.08*(k-1));shelf.add(tongue);
+ }
+ for(let k=0;k<4;k++){
+  const scree=new THREE.Mesh(saddleScreeGeo,k%2?saddleRockMat:saddleDarkMat);
+  scree.position.set((k-1.5)*2.65,-2.05,2.15+(k%2)*.75);scree.scale.set(1.25,.55,1.05);scree.rotation.set(.13*k,.61*i+k,.1*k);shelf.add(scree);
+ }
+ saddleRanges.push({group:shelf,phase:i*.41});
+ if(i%5===4)await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+window.__chaos3dPhase='Weltabschluss: Verbindende Alpensättel abgeschlossen';
+
 window.__chaos3dPhase='Weltabschluss: Kontinentale Hochgebirgskette abgeschlossen';
 
 await new Promise(resolve=>requestAnimationFrame(resolve));
