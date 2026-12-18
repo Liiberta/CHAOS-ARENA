@@ -6985,6 +6985,21 @@ vvGeodes.forEach(g=>{g.cluster.rotation.y=.035*Math.sin(clock.elapsedTime*.4+g.p
 const healthFighters=[...(player?[player]:[]),...bots,...netRemotes.values()];
 healthFighters.forEach(f=>{const u=f.userData;if(!u.hpBar)return;const ratio=THREE.MathUtils.clamp((u.hp??100)/100,0,1);u.hpFill.scale.x=Math.max(.001,ratio);u.hpFill.position.x=-(1-ratio)*.43;u.hpFill.material.color.setHex(ratio>.6?0x59e28a:ratio>.3?0xffc45b:0xff594f);u.hpBar.quaternion.copy(f.quaternion).invert().multiply(camera.quaternion);u.hpBar.visible=f.visible&&u.alive!==false&&ratio>0});
 if(net&&net.readyState===WebSocket.OPEN&&clock.elapsedTime-netPingAt>10){netPingAt=clock.elapsedTime;sendNet({type:'ping',at:Date.now()})}}if(spectatorMode){cameraYaw+=cameraOrbitVelocityX*dt;cameraPitch=THREE.MathUtils.clamp(cameraPitch+cameraOrbitVelocityY*dt,-.12,1.12);const orbitDamping=Math.exp(-5.5*dt);cameraOrbitVelocityX*=orbitDamping;cameraOrbitVelocityY*=orbitDamping;if(Math.abs(cameraOrbitVelocityX)<.002)cameraOrbitVelocityX=0;if(Math.abs(cameraOrbitVelocityY)<.002)cameraOrbitVelocityY=0;const horizontal=Math.cos(cameraPitch)*spectatorRadius;camera.position.set(Math.sin(cameraYaw)*horizontal,2+Math.sin(cameraPitch)*spectatorRadius,Math.cos(cameraYaw)*horizontal);camera.lookAt(0,2,0)}for(let i=effects.length-1;i>=0;i--){const e=effects[i],life=e.life||.25;e.t-=dt;if(e.v){e.m.position.addScaledVector(e.v,dt);e.v.y-=12*dt;e.m.rotation.x+=e.spin*dt;e.m.rotation.y+=e.spin*.7*dt;e.m.scale.multiplyScalar(Math.max(.01,1-dt*1.8))}else if(e.expand){const scale=1+(life-e.t)*e.expandSpeed;e.m.scale.setScalar(scale)}else e.m.scale.setScalar(1+(1-e.t/life)*2);e.m.material.opacity=Math.max(0,e.t/life);if(e.t<=0){scene.remove(e.m);e.m.geometry.dispose();e.m.material.dispose();if(e.texture)e.texture.dispose();effects.splice(i,1)}}const shadowRefreshInterval=graphicsAverageMs>20.5?3:2;if(dynamicNormalFrame%shadowRefreshInterval===0)renderer.shadowMap.needsUpdate=true;
+
+for(let i=0;i<arenaFlagMeshes.length;i++){
+ const item=arenaFlagMeshes[i],attribute=item.mesh.geometry.attributes.position;
+ for(let v=0;v<attribute.count;v++){
+  const k=v*3,x=item.base[k],y=item.base[k+1];
+  attribute.array[k+2]=item.base[k+2]+Math.sin(clock.elapsedTime*2.25+x*2.8+y*1.15+item.phase)*.13*(.45+(y+.89)/1.78);
+ }
+ attribute.needsUpdate=true;item.mesh.geometry.computeVertexNormals();
+}
+for(let i=0;i<arenaGateFlames.length;i++){
+ const pulse=1+Math.sin(clock.elapsedTime*7+i*1.7)*.13;
+ arenaGateFlames[i].scale.set(.8*pulse,pulse,.8*pulse);
+ arenaGateFlames[i].rotation.y=clock.elapsedTime*(i%2?.8:-.65);
+ arenaGateLights[i].intensity=1.0+Math.sin(clock.elapsedTime*5.5+i)*.18;
+}
 renderer.render(scene,camera);
 window.__chaos3dFrameCount=(window.__chaos3dFrameCount||0)+1;
 const qualityNow=performance.now();
@@ -7001,6 +7016,36 @@ refreshQualityPanel(qualityNow);
 }
 
 const spectatorMode=new URLSearchParams(location.search).get('view')==='arena';
+
+if(spectatorMode){
+  // Dedicated full-screen gesture surface avoids iOS Safari canvas hit-testing/pointer-capture quirks.
+  const orbitSurface=document.createElement('div');
+  orbitSurface.id='spectatorTouchSurface';
+  orbitSurface.setAttribute('aria-label','Arena-Kamera: mit einem Finger drehen, mit zwei Fingern zoomen');
+  Object.assign(orbitSurface.style,{position:'fixed',inset:'0',zIndex:'24',background:'transparent',touchAction:'none',pointerEvents:'auto',cursor:'grab',userSelect:'none',webkitUserSelect:'none',webkitTapHighlightColor:'transparent'});
+  document.body.appendChild(orbitSurface);
+  orbitSurface.addEventListener('pointerdown',e=>{
+   if(e.target.closest('button'))return;
+   e.preventDefault();
+   spectatorPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   try{orbitSurface.setPointerCapture(e.pointerId)}catch(_){}
+   if(spectatorPointers.size===1){camDrag={id:e.pointerId,x:e.clientX,y:e.clientY};cameraOrbitVelocityX=0;cameraOrbitVelocityY=0;}
+   else if(spectatorPointers.size===2){camDrag=null;cameraOrbitVelocityX=0;cameraOrbitVelocityY=0;pinchStartDistance=Math.max(1,pointerDistance());pinchStartRadius=spectatorRadius;}
+  },{passive:false});
+  orbitSurface.addEventListener('pointermove',e=>{
+   if(!spectatorPointers.has(e.pointerId))return;
+   e.preventDefault();spectatorPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   if(spectatorPointers.size>=2){const distance=pointerDistance();if(pinchStartDistance>0)spectatorRadius=THREE.MathUtils.clamp(pinchStartRadius*pinchStartDistance/Math.max(1,distance),18,112);return;}
+   if(!camDrag||camDrag.id!==e.pointerId)return;
+   const dx=e.clientX-camDrag.x,dy=e.clientY-camDrag.y;
+   cameraYaw-=dx*.008;cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.005,-.16,1.18);
+   cameraOrbitVelocityX=-dx*.014;cameraOrbitVelocityY=dy*.009;camDrag.x=e.clientX;camDrag.y=e.clientY;
+  },{passive:false});
+  orbitSurface.addEventListener('pointerup',endCameraDrag);
+  orbitSurface.addEventListener('pointercancel',endCameraDrag);
+  orbitSurface.addEventListener('lostpointercapture',endCameraDrag);
+}
+
 if(spectatorMode){
   const reset=document.createElement('button');
   reset.id='spectatorReset';
@@ -7049,6 +7094,78 @@ document.addEventListener('visibilitychange',()=>{
 });
 renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();window.__chaos3dPhase='Grafik pausiert – WebGL-Kontext wurde unterbrochen';const info=document.getElementById('netInfo');if(info){info.textContent='3D-Grafik pausiert – bitte kurz warten oder die Seite neu laden.';info.style.color='#ffcf91';}});
 renderer.domElement.addEventListener('webglcontextrestored',()=>{window.__chaos3dPhase='WebGL-Kontext wiederhergestellt';const info=document.getElementById('netInfo');if(info){info.textContent='3D-Grafik wiederhergestellt';info.style.color='#b8e9c8';}});
+
+/* ARENA GRANDSTAND — four open gates, stepped seating, radial stair aisles and a ring of guardian lanterns. */
+window.__chaos3dPhase='Weltaufbau: Große Arena-Tribünen und vier offene Zugangstore';
+const arenaGrandstand=new THREE.Group();scene.add(arenaGrandstand);
+const arenaSeatStone=mat(0x777e78,.16,.82),arenaSeatTop=mat(0xb0a58d,.2,.68),arenaSeatBronze=mat(0x9b8051,.58,.48);
+const arenaDummy=new THREE.Object3D();
+const grandstandAngles=[];
+for(let i=0;i<96;i++){
+ const a=i*Math.PI*2/96;
+ const gateAngles=[0,Math.PI/2,Math.PI,Math.PI*1.5];
+ const nearGate=gateAngles.some(g=>Math.abs(Math.atan2(Math.sin(a-g),Math.cos(a-g)))<.205);
+ if(!nearGate)grandstandAngles.push(a);
+}
+for(let row=0;row<4;row++){
+ const radius=12.65+row*1.48,level=.18+row*.5;
+ const risers=new THREE.InstancedMesh(new THREE.BoxGeometry(1.24,.22,.96),arenaSeatStone,grandstandAngles.length);
+ const benches=new THREE.InstancedMesh(new THREE.BoxGeometry(1.1,.24,.82),arenaSeatTop,grandstandAngles.length);
+ for(let i=0;i<grandstandAngles.length;i++){
+  const a=grandstandAngles[i],rotation=Math.PI/2-a;
+  arenaDummy.position.set(Math.cos(a)*radius,level,Math.sin(a)*radius);arenaDummy.rotation.set(0,rotation,0);arenaDummy.scale.set(1,1,1);arenaDummy.updateMatrix();risers.setMatrixAt(i,arenaDummy.matrix);
+  arenaDummy.position.y=level+.22;arenaDummy.updateMatrix();benches.setMatrixAt(i,arenaDummy.matrix);
+ }
+ risers.castShadow=true;risers.receiveShadow=true;benches.castShadow=true;benches.receiveShadow=true;arenaGrandstand.add(risers,benches);
+}
+const arenaAisleSteps=new THREE.InstancedMesh(new THREE.BoxGeometry(2.65,.26,.88),arenaSeatTop,36);
+let aisleIndex=0;
+for(let gate=0;gate<4;gate++){
+ const a=gate*Math.PI/2;
+ for(let step=0;step<9;step++){
+  const radius=11.85+step*.78;
+  arenaDummy.position.set(Math.cos(a)*radius,.16+step*.245,Math.sin(a)*radius);
+  arenaDummy.rotation.set(0,Math.PI/2-a,0);arenaDummy.scale.set(1,1,1);arenaDummy.updateMatrix();arenaAisleSteps.setMatrixAt(aisleIndex++,arenaDummy.matrix);
+ }
+}
+arenaAisleSteps.castShadow=true;arenaAisleSteps.receiveShadow=true;arenaGrandstand.add(arenaAisleSteps);
+const arenaOuterRail=new THREE.Mesh(new THREE.TorusGeometry(18.45,.16,10,192),arenaSeatBronze);
+arenaOuterRail.rotation.x=Math.PI/2;arenaOuterRail.position.y=2.42;arenaOuterRail.castShadow=true;arenaGrandstand.add(arenaOuterRail);
+const gatePillarGeo=new THREE.CylinderGeometry(.42,.52,3.35,10);
+const gateBaseGeo=new THREE.BoxGeometry(1.45,.48,1.45);
+const gateCapGeo=new THREE.BoxGeometry(1.28,.32,1.28);
+const gateCrystalGeo=new THREE.OctahedronGeometry(.43,1);
+const gateCrystalMat=new THREE.MeshStandardMaterial({color:0xb8e6e9,emissive:0x3c9eae,emissiveIntensity:1.35,metalness:.28,roughness:.2});
+const arenaGateLights=[],arenaGateFlames=[];
+for(let gate=0;gate<4;gate++){
+ const a=gate*Math.PI/2,radial=new THREE.Vector3(Math.cos(a),0,Math.sin(a)),tangent=new THREE.Vector3(-Math.sin(a),0,Math.cos(a));
+ for(const side of [-1,1]){
+  const p=new THREE.Vector3().copy(radial).multiplyScalar(18.45).addScaledVector(tangent,side*1.9);
+  const base=new THREE.Mesh(gateBaseGeo,arenaSeatStone);base.position.set(p.x,.32,p.z);base.castShadow=true;base.receiveShadow=true;arenaGrandstand.add(base);
+  const shaft=new THREE.Mesh(gatePillarGeo,stone);shaft.position.set(p.x,2.15,p.z);shaft.castShadow=true;shaft.receiveShadow=true;arenaGrandstand.add(shaft);
+  const collar=new THREE.Mesh(gateCapGeo,arenaSeatBronze);collar.position.set(p.x,3.92,p.z);collar.castShadow=true;arenaGrandstand.add(collar);
+  const crystal=new THREE.Mesh(gateCrystalGeo,gateCrystalMat);crystal.position.set(p.x,4.52,p.z);crystal.scale.set(.82,1.18,.82);crystal.castShadow=true;arenaGrandstand.add(crystal);
+ }
+ const lintel=new THREE.Mesh(new THREE.BoxGeometry(4.9,.58,.92),arenaSeatTop);
+ lintel.position.set(radial.x*18.45,4.18,radial.z*18.45);lintel.rotation.y=Math.PI/2-a;lintel.castShadow=true;arenaGrandstand.add(lintel);
+ const keystone=new THREE.Mesh(new THREE.OctahedronGeometry(.42,0),gateCrystalMat);
+ keystone.position.set(radial.x*18.45,4.62,radial.z*18.45);arenaGrandstand.add(keystone);
+ const flame=new THREE.Mesh(new THREE.ConeGeometry(.22,.72,7),new THREE.MeshBasicMaterial({color:0xffc879,transparent:true,opacity:.9}));
+ flame.position.set(radial.x*17.75,3.22,radial.z*17.75);arenaGrandstand.add(flame);
+ const light=new THREE.PointLight(0x9bdce5,1.05,12,2);light.position.set(radial.x*17.75,3.6,radial.z*17.75);arenaGrandstand.add(light);
+ arenaGateFlames.push(flame);arenaGateLights.push(light);
+}
+const arenaFlagMeshes=[];
+for(let i=0;i<8;i++){
+ const a=(i+.5)*Math.PI/4,x=Math.cos(a)*17.95,z=Math.sin(a)*17.95;
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(.055,.085,4.25,8),arenaSeatBronze);pole.position.set(x,3.25,z);pole.castShadow=true;arenaGrandstand.add(pole);
+ const finial=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),gateCrystalMat);finial.position.set(x,5.43,z);arenaGrandstand.add(finial);
+ const flagGeo=new THREE.PlaneGeometry(1.38,1.78,8,6);
+ const flagMat=new THREE.MeshStandardMaterial({color:i%2?0x345d5d:0x465b70,roughness:.82,metalness:.05,side:THREE.DoubleSide});
+ const flag=new THREE.Mesh(flagGeo,flagMat);flag.position.set(x,4.48,z);flag.rotation.y=Math.PI/2-a;flag.castShadow=true;arenaGrandstand.add(flag);
+ arenaFlagMeshes.push({mesh:flag,base:Float32Array.from(flagGeo.attributes.position.array),phase:i*.73});
+}
+
 // Draw the completed world once synchronously before starting any per-frame animation.
 // This guarantees that a first-frame animation/update error cannot leave the iPhone with
 // only the pale CSS page background and no arena image.
