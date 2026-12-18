@@ -122,6 +122,7 @@ const sunHalo=new THREE.Mesh(new THREE.SphereGeometry(5.1,24,16),new THREE.MeshB
 sun.intensity=2.25;sun.color.setHex(0xffedcf);sun.position.set(-12,22,10);cyan.intensity=0;cyan.distance=0;
 const fillLight=new THREE.DirectionalLight(0xc9e4ff,1.05);fillLight.position.set(12,10,-16);scene.add(fillLight);
 const stone=mat(0x777d78,.12,.82),stoneLight=mat(0xa6a69a,.08,.76),darkStone=mat(0x454e4b,.18,.72);
+const warmStone=mat(0x9a927e,.12,.82); // shared early: used by sanctuary forecourt
 const waterMat=new THREE.MeshPhysicalMaterial({color:0x72c8df,metalness:.08,roughness:.16,transparent:true,opacity:.78,clearcoat:1});
 const leaves=[mat(0x496e55,.02,.9),mat(0x668d68,.02,.88),mat(0x8eaa7a,.01,.9),mat(0xc18a9a,.02,.85)];
 window.__chaos3dPhase='Arena-Basis: Materialien und Texturen werden erstellt';
@@ -287,7 +288,7 @@ window.__chaos3dPhase='Vorplatz: Steinplatten – Fugen-Geometrie';
 const landingJointGeometry=new THREE.BoxGeometry(.035,.018,1.25);
 window.__chaos3dPhase='Vorplatz: Steinplatten – helle Instanzgruppe';
 const landingTilesLight=new THREE.InstancedMesh(landingTileGeometry,stoneLight,21);
-window.__chaos3dPhase='Vorplatz: Steinplatten – warme Instanzgruppe';
+window.__chaos3dPhase='Vorplatz: Steinplatten – warme Instanzgruppe [Build a4b3fad]';
 const landingTilesWarm=new THREE.InstancedMesh(landingTileGeometry,warmStone,21);
 window.__chaos3dPhase='Vorplatz: Steinplatten – Fugen-Instanzgruppe';
 const landingJoints=new THREE.InstancedMesh(landingJointGeometry,bronze,21);
@@ -425,7 +426,7 @@ for(let i=0;i<65;i++){const p=new THREE.Mesh(new THREE.CircleGeometry(.035+(i%3)
 window.__chaos3dPhase='Weltaufbau: Gebirge, Seitentempel und Landschaft';
 /* EXPANDED WORLD PASS — distant geography, side sanctuaries, cliff gardens and readable depth.
    All additions stay outside the circular combat footprint. */
-const distantRock=mat(0x68746f,.04,.96),farRock=mat(0x7d8983,.02,.98),warmStone=mat(0x9a927e,.12,.82);
+const distantRock=mat(0x68746f,.04,.96),farRock=mat(0x7d8983,.02,.98);
 const mossDark=mat(0x405b45,.01,1),reedMat=mat(0x8b9b70,.01,.98);
 // Layered valley walls continue the floating island into a much larger landscape.
 for(let side of [-1,1]){
