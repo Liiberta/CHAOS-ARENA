@@ -136,10 +136,10 @@ window.__chaos3dPhase='Kamera erstellt; WebGL-Renderer wird gestartet';
 let renderer;
 try{renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:'high-performance',precision:isMobile?'mediump':'highp'});}catch(rendererError){const message='WebGL-Renderer konnte nicht erstellt werden: '+(rendererError&&rendererError.message||rendererError);window.__chaos3dPhase=message;const info=document.getElementById('netInfo');if(info){info.textContent='3D-Startfehler: '+message;info.style.color='#ffb6a8';}throw rendererError;}
 window.__chaos3dPhase='WebGL-Renderer erstellt; Grafikfläche wird eingerichtet';
-const graphicsBasePixelRatio=Math.min(window.devicePixelRatio||1,isMobile?.9:2);
+const graphicsBasePixelRatio=Math.min(window.devicePixelRatio||1,isMobile?1.25:2);
 let graphicsScale=1,graphicsFrameTotal=0,graphicsFrameCount=0,graphicsWindowStart=performance.now(),graphicsLastChange=graphicsWindowStart,graphicsAverageMs=0;
 function applyGraphicsScale(){
- const ratio=Math.max(.42,Math.min(1,graphicsScale))*graphicsBasePixelRatio;
+ const ratio=Math.max(.72,Math.min(1,graphicsScale))*graphicsBasePixelRatio;
  renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerHeight);
  window.__chaosGraphicsQuality={devicePixelRatio:window.devicePixelRatio||1,renderPixelRatio:ratio,scale:graphicsScale,averageFrameMs:graphicsAverageMs,canvasWidth:renderer.domElement.width,canvasHeight:renderer.domElement.height,target:'Bildintervall / echte RAF-Bildrate'};
 }
@@ -8538,8 +8538,8 @@ const qualityNow=performance.now();
 if(qualityNow-graphicsWindowStart>=1500){
  graphicsAverageMs=graphicsFrameCount?graphicsFrameTotal/graphicsFrameCount:0;
  const stableFor=qualityNow-graphicsLastChange;
- if(graphicsAverageMs>25&&graphicsScale>.42){graphicsScale=Math.max(.42,graphicsScale-.16);graphicsLastChange=qualityNow;applyGraphicsScale()}
- else if(graphicsAverageMs>18.5&&graphicsScale>.42){graphicsScale=Math.max(.42,graphicsScale-.09);graphicsLastChange=qualityNow;applyGraphicsScale()}
+ if(graphicsAverageMs>25&&graphicsScale>.72){graphicsScale=Math.max(.72,graphicsScale-.08);graphicsLastChange=qualityNow;applyGraphicsScale()}
+ else if(graphicsAverageMs>18.5&&graphicsScale>.72){graphicsScale=Math.max(.72,graphicsScale-.04);graphicsLastChange=qualityNow;applyGraphicsScale()}
  else if(graphicsAverageMs<15.8&&graphicsScale<1&&stableFor>9000){graphicsScale=Math.min(1,graphicsScale+.02);graphicsLastChange=qualityNow;applyGraphicsScale()}
  else window.__chaosGraphicsQuality={devicePixelRatio:window.devicePixelRatio||1,renderPixelRatio:renderer.getPixelRatio(),scale:graphicsScale,averageFrameMs:graphicsAverageMs,canvasWidth:renderer.domElement.width,canvasHeight:renderer.domElement.height,target:'bis zu 60 FPS'};
  graphicsFrameTotal=0;graphicsFrameCount=0;graphicsWindowStart=qualityNow;
