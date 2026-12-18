@@ -178,17 +178,25 @@ window.__chaos3dPhase='Arena-Basis: Äußerer Plattformrand wird verziert';
 /* OUTER ARENA FASCIA — carved retaining blocks and bronze plaques dress the vertical platform edge, leaving the fighting surface unobstructed. */
 const arenaFasciaStone=mat(0x747a73,.12,.88),arenaFasciaBronze=mat(0x9b8051,.68,.34);
 const arenaFascia=[];
+/* Shared fascia geometries avoid dozens of redundant GPU buffers on mobile Safari. */
+const fasciaBlockGeo=new THREE.BoxGeometry(1.02,.58,.22);
+const fasciaBandGeo=new THREE.BoxGeometry(.94,.055,.245);
+const fasciaPlaqueGeo=new THREE.BoxGeometry(.42,.27,.035);
+const fasciaInlayGeo=new THREE.BoxGeometry(.29,.035,.025);
+const fasciaRivetGeo=new THREE.OctahedronGeometry(.075,0);
 for(let i=0;i<24;i++){
+ window.__chaos3dPhase='Arena-Basis: Plattformrand – Segment '+(i+1)+' von 24';
  const a=i*Math.PI/12,segment=new THREE.Group(),radius=11.12;
  segment.position.set(Math.cos(a)*radius,-.69,Math.sin(a)*radius);segment.rotation.y=-a;scene.add(segment);
- const block=new THREE.Mesh(new THREE.BoxGeometry(1.02,.58,.22),arenaFasciaStone);block.position.y=0;block.castShadow=true;block.receiveShadow=true;segment.add(block);
- const upperBand=new THREE.Mesh(new THREE.BoxGeometry(.94,.055,.245),arenaFasciaBronze);upperBand.position.set(0,.235,0);segment.add(upperBand);
- const plaque=new THREE.Mesh(new THREE.BoxGeometry(.42,.27,.035),darkStone);plaque.position.set(0,-.015,.128);segment.add(plaque);
- const inlay=new THREE.Mesh(new THREE.BoxGeometry(.29,.035,.025),arenaFasciaBronze);inlay.position.set(0,-.015,.151);segment.add(inlay);
+ const block=new THREE.Mesh(fasciaBlockGeo,arenaFasciaStone);block.position.y=0;block.castShadow=true;block.receiveShadow=true;segment.add(block);
+ const upperBand=new THREE.Mesh(fasciaBandGeo,arenaFasciaBronze);upperBand.position.set(0,.235,0);segment.add(upperBand);
+ const plaque=new THREE.Mesh(fasciaPlaqueGeo,darkStone);plaque.position.set(0,-.015,.128);segment.add(plaque);
+ const inlay=new THREE.Mesh(fasciaInlayGeo,arenaFasciaBronze);inlay.position.set(0,-.015,.151);segment.add(inlay);
  if(i%2===0){
-  const rivet=new THREE.Mesh(new THREE.OctahedronGeometry(.075,0),portalEdgeMat);rivet.position.set(0,.11,.17);rivet.rotation.z=Math.PI/4;segment.add(rivet);
+  const rivet=new THREE.Mesh(fasciaRivetGeo,portalEdgeMat);rivet.position.set(0,.11,.17);rivet.rotation.z=Math.PI/4;segment.add(rivet);
  }
  arenaFascia.push(segment);
+ if(i%4===3) await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
 }
 /* Arena floor art direction: individually laid radial stone courses and a restrained
    central wayfinder engraving. These are flush inlays, never gameplay obstacles. */
