@@ -150,7 +150,9 @@ wss.on("connection", socket => {
       const scale = Math.min(1, 1 / length);
       player.input.x = x * scale;
       player.input.y = y * scale;
-      if (length > 0.1) { player.facingX = x / length; player.facingY = y / length; }
+      const aimX = Number(msg.aimX), aimY = Number(msg.aimY), aimLength = Math.hypot(aimX, aimY);
+       if (Number.isFinite(aimX) && Number.isFinite(aimY) && aimLength > 0.1) { player.facingX = aimX / aimLength; player.facingY = aimY / aimLength; }
+       else if (length > 0.1) { player.facingX = x / length; player.facingY = y / length; }
     } else if (msg.type === "jump") {
       if (player.room.phase !== "active" || !player.alive || !player.room.roundPlayers.has(player.id)) return;
       const now = Date.now();
