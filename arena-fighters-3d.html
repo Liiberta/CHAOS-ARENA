@@ -1731,7 +1731,8 @@ for(const side of [-1,1]){
 window.__chaos3dPhase='Weltaufbau: Wasserfall-Felswände abgeschlossen';
 await new Promise(resolve=>requestAnimationFrame(resolve));
 window.__chaos3dPhase='Weltaufbau: Banner und Stoffsimulation';
-const sanctuaryFlags=[];for(let i=0;i<8;i++){ const flag=new THREE.Group();flag.position.set(-5.4+i*1.55,6.4,-24.3);sanctuary.add(flag);const pole=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,2.2,7),bronze);pole.position.y=1.05;flag.add(pole);const flagGeo=new THREE.PlaneGeometry(.78,1.2,8,12);const cloth=new THREE.Mesh(flagGeo,new THREE.MeshStandardMaterial({color:i%2?0x667c69:0x9b7460,side:THREE.DoubleSide,roughness:.95}));cloth.position.set(.38,.75,0);flag.add(cloth);
+const sanctuaryFlags=[];for(let i=0;i<8;i++){
+ window.__chaos3dPhase='Weltaufbau: Banner – Standarte '+(i+1)+' von 8'; const flag=new THREE.Group();flag.position.set(-5.4+i*1.55,6.4,-24.3);sanctuary.add(flag);const pole=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,2.2,7),bronze);pole.position.y=1.05;flag.add(pole);const flagGeo=new THREE.PlaneGeometry(.78,1.2,8,12);const cloth=new THREE.Mesh(flagGeo,new THREE.MeshStandardMaterial({color:i%2?0x667c69:0x9b7460,side:THREE.DoubleSide,roughness:.95}));cloth.position.set(.38,.75,0);flag.add(cloth);
  const bannerTop=new THREE.Mesh(new THREE.BoxGeometry(.92,.075,.09),portalBronzeMat);bannerTop.position.set(.38,1.36,.025);flag.add(bannerTop);
  const bannerHem=new THREE.Mesh(new THREE.BoxGeometry(.82,.065,.08),portalBronzeMat);bannerHem.position.set(.38,.15,.025);flag.add(bannerHem);
  for(const edge of [-.015,.775]){const seam=new THREE.Mesh(new THREE.BoxGeometry(.045,1.08,.055),portalEdgeMat);seam.position.set(edge,.75,.035);flag.add(seam)}
@@ -1742,11 +1743,20 @@ const sanctuaryFlags=[];for(let i=0;i<8;i++){ const flag=new THREE.Group();flag.
  for(const side of [-1,1]){const finial=new THREE.Mesh(new THREE.SphereGeometry(.085,9,7),portalEdgeMat);finial.position.set(.38+side*.56,1.39,.015);flag.add(finial)}
  const poleCap=new THREE.Mesh(new THREE.ConeGeometry(.12,.34,8),portalBronzeMat);poleCap.position.y=2.28;flag.add(poleCap);
  const bannerStripe=new THREE.Mesh(new THREE.BoxGeometry(.09,.91,.025),portalEdgeMat);bannerStripe.position.set(.38,.78,.057);flag.add(bannerStripe);
- sanctuaryFlags.push({cloth,phase:i*.83,base:Float32Array.from(flagGeo.attributes.position.array),bannerTassels})}
+ sanctuaryFlags.push({cloth,phase:i*.83,base:Float32Array.from(flagGeo.attributes.position.array),bannerTassels});
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+window.__chaos3dPhase='Weltaufbau: Banner abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
 window.__chaos3dPhase='Weltaufbau: Schwebende Blütenpartikel';
 // Drifting petals and soft pollen motes provide subtle movement, not distracting VFX.
-for(let i=0;i<65;i++){const p=new THREE.Mesh(new THREE.CircleGeometry(.035+(i%3)*.016,6),new THREE.MeshBasicMaterial({color:i%2?0xe9b9b9:0xf5dfc9,side:THREE.DoubleSide,transparent:true,opacity:.72}));p.position.set((Math.random()-.5)*34,2+Math.random()*11,-22+Math.random()*35);p.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);scene.add(p);petals.push({mesh:p,speed:.28+Math.random()*.42,phase:Math.random()*6})}
-
+for(let i=0;i<65;i++){
+ if(i%10===0)window.__chaos3dPhase='Weltaufbau: Blütenpartikel – Gruppe '+(Math.floor(i/10)+1)+' von 7';
+ const p=new THREE.Mesh(new THREE.CircleGeometry(.035+(i%3)*.016,6),new THREE.MeshBasicMaterial({color:i%2?0xe9b9b9:0xf5dfc9,side:THREE.DoubleSide,transparent:true,opacity:.72}));p.position.set((Math.random()-.5)*34,2+Math.random()*11,-22+Math.random()*35);p.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);scene.add(p);petals.push({mesh:p,speed:.28+Math.random()*.42,phase:Math.random()*6});
+ if(i%10===9||i===64)await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+window.__chaos3dPhase='Weltaufbau: Blütenpartikel abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
 window.__chaos3dPhase='Weltaufbau: Gebirge, Seitentempel und Landschaft';
 /* EXPANDED WORLD PASS — distant geography, side sanctuaries, cliff gardens and readable depth.
    All additions stay outside the circular combat footprint. */
@@ -1758,6 +1768,7 @@ const reedMat=mat(0x8b9b70,.01,.98);
 // Carved summit caps, exposed geological bands and broken talus make the skyline read as real mountains.
 for(let side of [-1,1]){
   for(let row=0;row<3;row++){
+    window.__chaos3dPhase='Weltaufbau: Gebirgskulisse – '+(side<0?'linke':'rechte')+' Bergreihe '+(row+1)+' von 3';
     const ridge=new THREE.Group();ridge.position.set(side*(25+row*5),-1.6-row*.6,-15-row*10);ridge.rotation.y=side*.16;scene.add(ridge);
     for(let i=0;i<9;i++){
       const h=7+(i%4)*2.8+(row%2)*1.5,w=3.4+(i%3)*1.1,x=(i-4)*4.5,z=(i%3)*-2.8;
@@ -1783,8 +1794,11 @@ for(let side of [-1,1]){
       }
       if(i%3===0){const ledge=new THREE.Mesh(new THREE.BoxGeometry(w*1.65,.42,2.1),mossDark);ledge.position.set(x,h*.45,-.5);ledge.rotation.z=.08;ridge.add(ledge)}
     }
+    await new Promise(resolve=>requestAnimationFrame(resolve));
   }
 }
+window.__chaos3dPhase='Weltaufbau: Gebirgskulisse abgeschlossen';
+await new Promise(resolve=>requestAnimationFrame(resolve));
 // Suspended mesas in the far distance establish a complete floating-world horizon.
 function floatingMesa(x,y,z,scale,seed){
   const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(scale);scene.add(g);
@@ -1808,13 +1822,17 @@ function floatingMesa(x,y,z,scale,seed){
   }
   return g;
 }
-floatingMesa(-34,10,-49,1.15,4);floatingMesa(36,13,-56,1.35,8);floatingMesa(-17,17,-68,.78,11);floatingMesa(15,20,-76,.9,15);
+const mesaSpecs=[[-34,10,-49,1.15,4],[36,13,-56,1.35,8],[-17,17,-68,.78,11],[15,20,-76,.9,15]];
+for(let i=0;i<mesaSpecs.length;i++){window.__chaos3dPhase='Weltaufbau: Schwebende Hochlandinseln – Insel '+(i+1)+' von 4';floatingMesa(...mesaSpecs[i]);await new Promise(resolve=>requestAnimationFrame(resolve));}
+window.__chaos3dPhase='Weltaufbau: Schwebende Hochlandinseln abgeschlossen';
 // Broken natural stone arches bridge the side cliffs, framing the sanctuary like a lost mountain pass.
 for(let side of [-1,1]){
+  window.__chaos3dPhase='Weltaufbau: Natürliche Felsbrücken – '+(side<0?'links':'rechts');
   const pts=[new THREE.Vector3(side*17,1,-17),new THREE.Vector3(side*20,5,-20),new THREE.Vector3(side*25,7,-23),new THREE.Vector3(side*29,4,-25),new THREE.Vector3(side*31,1,-26)];
   const arch=new THREE.CatmullRomCurve3(pts);
   const bridge=new THREE.Mesh(new THREE.TubeGeometry(arch,48,.72,8,false),warmStone);bridge.castShadow=true;bridge.receiveShadow=true;scene.add(bridge);
   for(let i=0;i<8;i++){const t=i/7,p=arch.getPoint(t),rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.48+(i%3)*.13,1),i%2?rockLit:rockMat);rock.position.copy(p);rock.scale.set(1.25,.72,1.1);scene.add(rock)}
+  await new Promise(resolve=>requestAnimationFrame(resolve));
 }
 // ANCIENT SWITCHBACKS — two carved mountain roads connect the side chapels to the high passes.
 const alpineGateBanners=[];
