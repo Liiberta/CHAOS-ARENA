@@ -681,6 +681,7 @@ const isleWaterMat=new THREE.MeshPhysicalMaterial({color:0x83cbd5,roughness:.2,m
 const isleTreeMats=[mat(0x365746,.01,.95),mat(0x55745b,.01,.92)];
 const isleSpecs=[[-27,8,-24,5.4],[-31,5,-4,4.1],[27,9,-29,5.8],[32,5,-5,4.4]];
 for(let n=0;n<isleSpecs.length;n++){
+ window.__chaos3dPhase='Weltaufbau: Schwebende Inselgärten – Insel '+(n+1)+' von '+isleSpecs.length;
  const [ix,iy,iz,scale]=isleSpecs[n],isle=new THREE.Group();isle.position.set(ix,iy,iz);isle.rotation.y=n*1.17;isle.scale.setScalar(scale/5);scene.add(isle);
  const heart=new THREE.Mesh(isleCoreGeo,rockMat);heart.scale.set(1.05,.34,.88);heart.position.y=-.12;heart.castShadow=true;heart.receiveShadow=true;isle.add(heart);
  const crown=new THREE.Mesh(isleCapGeo,mossMat);crown.position.y=.12;crown.scale.set(1,.9,.84);crown.castShadow=true;isle.add(crown);
@@ -691,13 +692,15 @@ for(let n=0;n<isleSpecs.length;n++){
  for(let k=0;k<2;k++){const fall=new THREE.Mesh(new THREE.PlaneGeometry(.5,2.7),isleWaterMat);fall.position.set((k-.5)*.72,-1.42,.12);fall.rotation.y=(k-.5)*.12;isle.add(fall);const lip=new THREE.Mesh(new THREE.TorusGeometry(.24,.035,6,16),waterFoam);lip.position.set((k-.5)*.72,-.06,.12);lip.rotation.x=Math.PI/2;isle.add(lip)}
  const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.2,1),portalEdgeMat);crystal.position.set(0,.66,-.48);crystal.rotation.y=.5;isle.add(crystal);
  skyIsles.push(isle);
+ window.__chaos3dPhase='Weltaufbau: Schwebende Inselgärten – Insel '+(n+1)+' abgeschlossen';
+ await new Promise(resolve=>requestAnimationFrame(resolve));
 }
 window.__chaos3dPhase='Weltaufbau: Hauptheiligtum und Säulen';
 // Grand sanctuary behind the stage, with a deep portico, carved tiers and a suspended relic.
 const sanctuary=new THREE.Group();sanctuary.position.set(0,0,-25);scene.add(sanctuary);
 const plinth=new THREE.Mesh(new THREE.BoxGeometry(15,1.1,5.2),rockMat);plinth.position.set(0,.15,0);sanctuary.add(plinth);
 for(let tier=0;tier<4;tier++){const step=new THREE.Mesh(new THREE.BoxGeometry(14-tier*.9,.28,4.7-tier*.42),carved);step.position.set(0,.82+tier*.28,.2);sanctuary.add(step)}
-for(let side of [-1,1]){for(let col=0;col<4;col++){const x=side*(2.5+col*1.35);const base=new THREE.Mesh(new THREE.BoxGeometry(.92,.45,.95),bronze);base.position.set(x,1.55,-.15);sanctuary.add(base);const baseFoot=new THREE.Mesh(new THREE.CylinderGeometry(.57,.61,.18,12),carved);baseFoot.position.set(x,1.38,-.15);sanctuary.add(baseFoot);
+for(let side of [-1,1]){window.__chaos3dPhase='Weltaufbau: Heiligtum – Säulenseite '+(side===-1?'links':'rechts');for(let col=0;col<4;col++){const x=side*(2.5+col*1.35);const base=new THREE.Mesh(new THREE.BoxGeometry(.92,.45,.95),bronze);base.position.set(x,1.55,-.15);sanctuary.add(base);const baseFoot=new THREE.Mesh(new THREE.CylinderGeometry(.57,.61,.18,12),carved);baseFoot.position.set(x,1.38,-.15);sanctuary.add(baseFoot);
 const baseMoulding=new THREE.Mesh(new THREE.CylinderGeometry(.49,.54,.16,12),bronze);baseMoulding.position.set(x,1.52,-.15);sanctuary.add(baseMoulding);
 const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.34,.48,6.1,12),stoneLight);shaft.position.set(x,4.65,-.15);shaft.castShadow=true;sanctuary.add(shaft);
 const flutingMat=mat(0x78877d,.04,.94);
@@ -705,8 +708,10 @@ for(let flute=0;flute<12;flute++){const a=flute*Math.PI/6;const groove=new THREE
 for(let k=0;k<5;k++){const groove=new THREE.Mesh(new THREE.TorusGeometry(.36,.035,6,16),bronze);groove.rotation.x=Math.PI/2;groove.position.set(x,2.2+k*.95,-.15);sanctuary.add(groove)}
 const neckRing=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.13,12),bronze);neckRing.position.set(x,7.65,-.15);sanctuary.add(neckRing);
 const capital=new THREE.Mesh(new THREE.BoxGeometry(1.2,.5,1.2),carved);capital.position.set(x,7.8,-.15);sanctuary.add(capital);
-const capitalAbacus=new THREE.Mesh(new THREE.BoxGeometry(1.42,.16,1.42),bronze);capitalAbacus.position.set(x,8.1,-.15);sanctuary.add(capitalAbacus)}}
-for(let t=0;t<3;t++){const roof=new THREE.Mesh(new THREE.ConeGeometry(9-t*1.55,1.5,4),t===0?carved:stone);roof.position.set(0,8.5+t*1.25,-.2);roof.rotation.y=Math.PI/4;roof.scale.z=.72;sanctuary.add(roof)}
+const capitalAbacus=new THREE.Mesh(new THREE.BoxGeometry(1.42,.16,1.42),bronze);capitalAbacus.position.set(x,8.1,-.15);sanctuary.add(capitalAbacus)}
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+}
+for(let t=0;t<3;t++){window.__chaos3dPhase='Weltaufbau: Heiligtum – Dachstufe '+(t+1)+' von 3';const roof=new THREE.Mesh(new THREE.ConeGeometry(9-t*1.55,1.5,4),t===0?carved:stone);roof.position.set(0,8.5+t*1.25,-.2);roof.rotation.y=Math.PI/4;roof.scale.z=.72;sanctuary.add(roof);await new Promise(resolve=>requestAnimationFrame(resolve));}
 /* Layered eaves, bronze fascia and corner finials finish the sanctuary roof silhouette. */
 for(let tier=0;tier<3;tier++){
  const radius=9-tier*1.55,baseY=7.78+tier*1.25;
