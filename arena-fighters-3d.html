@@ -2992,7 +2992,7 @@ for(let i=0;i<34;i++){
  if(i%4===0){
   const pine=new THREE.Group();pine.position.set(x+nx*.55,y+.18,z+nz*.55);pine.rotation.y=i*1.2;scene.add(pine);
   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.09,.15,1.1,6),southRidgeWood);trunk.position.y=.55;pine.add(trunk);
-  for(let tier=0;tier<3;tier++){const crown=new THREE.Mesh(new THREE.ConeGeometry(.58-tier*.1,.95,7),mapRiverPineMaterials[(i+tier)%mapRiverPineMaterials.length]);crown.position.y=1.05+tier*.55;crown.castShadow=true;pine.add(crown)}
+  for(let tier=0;tier<3;tier++){const crown=new THREE.Mesh(new THREE.ConeGeometry(.58-tier*.1,.95,7),southRidgePineMats[(i+tier)%southRidgePineMats.length]);crown.position.y=1.05+tier*.55;crown.castShadow=true;pine.add(crown)}
  }
 }
 window.__chaos3dPhase='Weltaufbau: Südlicher Höhenweg abgeschlossen';
