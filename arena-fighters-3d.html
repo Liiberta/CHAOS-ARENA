@@ -2723,7 +2723,18 @@ function jump(){if(player&&player.userData.alive&&player.position.y<.03){if(onli
   }
   pulse(player.position.clone().add(u.face.clone().multiplyScalar(1.1)),classes[u.kind].color);
  }
-function dash(){if(!player||energy<18||!player.userData.alive)return;energy-=18;if(online){sendNet({type:'dash',x:player.userData.face.x,y:-player.userData.face.z});player.userData.vel.add(player.userData.face.clone().multiplyScalar(5));}else player.userData.vel.add(player.userData.face.clone().multiplyScalar(12));pulse(player.position,0x75edff)}
+function dashTrail(f){
+ const u=f.userData,back=u.face.clone().multiplyScalar(-1),color=classes[u.kind].color;
+ for(let i=0;i<9;i++){
+  const side=new THREE.Vector3(-u.face.z,0,u.face.x).multiplyScalar((Math.random()-.5)*.72);
+  const m=new THREE.Mesh(new THREE.IcosahedronGeometry(.045+Math.random()*.055,0),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.88,depthWrite:false}));
+  m.position.copy(f.position).add(new THREE.Vector3(0,.72+Math.random()*1.25,0)).add(side);
+  scene.add(m);
+  const velocity=back.clone().multiplyScalar(1.8+Math.random()*2.6).add(new THREE.Vector3((Math.random()-.5)*.8,.4+Math.random()*1.6,(Math.random()-.5)*.8));
+  effects.push({m,t:.24+Math.random()*.16,life:.4,v:velocity,spin:(Math.random()-.5)*8});
+ }
+}
+function dash(){if(!player||energy<18||!player.userData.alive)return;energy-=18;dashTrail(player);if(online){sendNet({type:'dash',x:player.userData.face.x,y:-player.userData.face.z});player.userData.vel.add(player.userData.face.clone().multiplyScalar(5));}else player.userData.vel.add(player.userData.face.clone().multiplyScalar(12));pulse(player.position,0x75edff)}
 function movement(){let x=stick.x,z=stick.z;if(keys.a||keys.arrowleft)x--;if(keys.d||keys.arrowright)x++;if(keys.w||keys.arrowup)z--;if(keys.s||keys.arrowdown)z++;const forward=new THREE.Vector3(0,0,-1).applyAxisAngle(new THREE.Vector3(0,1,0),cameraYaw),right=new THREE.Vector3(1,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),cameraYaw);const v=right.multiplyScalar(x).add(forward.multiplyScalar(-z));if(v.length()>1)v.normalize();return v}
 function stepOnlineJump(f,dt){const u=f.userData;if(!u||!u.alive)return;f.position.y+=u.vel.y*dt;u.vel.y-=20*dt;if(f.position.y<=0){f.position.y=0;u.vel.y=0}u.shadow.scale.setScalar(1+f.position.y*.08)}
 function poseFighter(f,dt,walking){const u=f.userData;u.anim=Math.max(0,u.anim-dt);u.flash=Math.max(0,(u.flash||0)-dt);u.hitReact=Math.max(0,(u.hitReact||0)-dt);const gait=walking?Math.sin(clock.elapsedTime*10):0,attack=u.anim>0?u.anim/.27:0,guard=u.guarding?1:0,stagger=Math.min(1,(u.hitReact||0)/.24);u.legs[0].rotation.x=gait*.55+stagger*.16;u.legs[1].rotation.x=-gait*.55-stagger*.16;u.arms[0].rotation.x=-gait*.33+attack*.48-guard*.9-stagger*.72;u.arms[1].rotation.x=gait*.33-attack*2.2-guard*.9-stagger*.72;u.arms[0].rotation.z=.08+guard*.48+stagger*.24;u.arms[1].rotation.z=-.08-guard*.48-stagger*.24;if(u.weapon){u.weapon.rotation.x=-attack*.42+stagger*.35;u.weapon.rotation.z=attack*.16;}if(u.offhand){u.offhand.rotation.x=-attack*.2+stagger*.25;}if(u.shield){u.shield.rotation.z=guard*-.18;u.shield.material.emissive.setHex(guard?0x15536a:0);}if(u.shieldSigil)u.shieldSigil.material.emissiveIntensity=guard?1.8:.75;u.torso.rotation.x=-attack*.12-guard*.07+stagger*.2;u.torso.rotation.z=(walking?Math.sin(clock.elapsedTime*5)*.035:0)+stagger*.1;u.torso.position.y=1.35+(walking?Math.abs(gait)*.035:0);u.torso.material.emissive.setHex(u.flash>0?0xff2200:guard?0x38cfff:0)}
