@@ -1785,6 +1785,25 @@ for(const side of [-1,1]){
     slab.position.copy(p);slab.position.y+=.14;slab.rotation.y=Math.atan2(tan.x,tan.z);
     slab.rotation.z=(i%2?.012:-.012);slab.receiveShadow=true;scene.add(slab);paving.push(slab);
   }
+  // SWITCHBACK RETAINING WORKS — masonry buttresses and drainage cuts make the steep road feel engineered into the mountain.
+  const roadButtresses=[];
+  for(let i=0;i<9;i++){
+    const t=.12+i*.092,p=route.getPoint(t),tan=route.getTangent(t),normal=new THREE.Vector3(-tan.z,0,tan.x).normalize();
+    const outside=i%2===0?1:-1,center=p.clone().addScaledVector(normal,outside*1.72);
+    const buttress=new THREE.Group();buttress.position.copy(center);buttress.position.y-=.12;buttress.rotation.y=Math.atan2(tan.x,tan.z);scene.add(buttress);
+    const footing=new THREE.Mesh(new THREE.BoxGeometry(1.05,.34,1.18),cliffShadowMat);footing.position.y=.12;footing.castShadow=true;buttress.add(footing);
+    const pier=new THREE.Mesh(new THREE.BoxGeometry(.78,1.22,.72),rockLit);pier.position.y=.78;pier.castShadow=true;pier.receiveShadow=true;buttress.add(pier);
+    const cap=new THREE.Mesh(new THREE.BoxGeometry(1.02,.16,.9),carved);cap.position.y=1.48;buttress.add(cap);
+    const inset=new THREE.Mesh(new THREE.BoxGeometry(.38,.66,.035),cliffShadowMat);inset.position.set(0,.78,.38);buttress.add(inset);
+    const keystone=new THREE.Mesh(new THREE.OctahedronGeometry(.17,0),portalBronzeMat);keystone.position.set(0,1.22,.42);buttress.add(keystone);
+    roadButtresses.push(buttress);
+  }
+  const drainPoints=[];
+  for(let i=0;i<=30;i++){
+    const p=route.getPoint(i/30),tan=route.getTangent(i/30),normal=new THREE.Vector3(-tan.z,0,tan.x).normalize();
+    drainPoints.push(p.clone().addScaledVector(normal,-1.03).add(new THREE.Vector3(0,-.015,0)));
+  }
+  const drain=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(drainPoints),90,.075,6,false),cliffShadowMat);scene.add(drain);
   const beacons=[];
   for(let i=0;i<7;i++){
     const t=.08+i*.137,p=route.getPoint(t),tan=route.getTangent(t),sideVec=new THREE.Vector3(-tan.z,0,tan.x).normalize();
