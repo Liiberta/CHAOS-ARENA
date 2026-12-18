@@ -1098,6 +1098,65 @@ for(const side of [-1,1]){
 window.__chaos3dPhase='Weltaufbau: Seitliche Kreuzgangarkaden abgeschlossen';
 await yieldWorldBuild();
 
+/* TWIN SIDE CHAPELS — compact sanctuary pavilions anchor the outer ends of the cloisters. */
+window.__chaos3dPhase='Weltaufbau: Seitliche Tempelpavillons';
+const chapelWallMat=mat(0xb4ad96,.08,.86);
+const chapelShadowMat=mat(0x293c3b,.12,.8);
+const chapelRoofMat=mat(0x666d63,.16,.78);
+const chapelTrimMat=new THREE.MeshStandardMaterial({color:0xa78a58,roughness:.43,metalness:.62});
+const chapelGlassMat=new THREE.MeshStandardMaterial({color:0x9bcfc7,emissive:0x4c9188,emissiveIntensity:.7,transparent:true,opacity:.84,roughness:.2,metalness:.2});
+const chapelBaseGeo=new THREE.BoxGeometry(5.65,.48,6.35);
+const chapelBodyGeo=new THREE.BoxGeometry(4.85,3.55,5.55);
+const chapelRoofPanelGeo=new THREE.BoxGeometry(3.05,.24,6.05);
+const chapelColumnGeo=new THREE.CylinderGeometry(.17,.23,2.85,12);
+const chapelCapitalGeo=new THREE.BoxGeometry(.62,.2,.62);
+const chapelDummy=new THREE.Object3D();
+for(const side of [-1,1]){
+ const chapel=new THREE.Group();chapel.position.set(side*16.1,0,-21.55);scene.add(chapel);
+ const base=new THREE.Mesh(chapelBaseGeo,rockLit);base.position.y=-.63;base.castShadow=true;base.receiveShadow=true;chapel.add(base);
+ const body=new THREE.Mesh(chapelBodyGeo,chapelWallMat);body.position.set(0,1.35,0);body.castShadow=true;body.receiveShadow=true;chapel.add(body);
+ // Recessed entry on the inward-facing wall.
+ const door=new THREE.Mesh(new THREE.BoxGeometry(.09,2.55,1.55),chapelShadowMat);door.position.set(-side*2.46,.86,0);chapel.add(door);
+ const doorFrame=new THREE.Mesh(new THREE.BoxGeometry(.24,2.85,1.88),chapelTrimMat);doorFrame.position.set(-side*2.54,.9,0);chapel.add(doorFrame);
+ const doorInset=new THREE.Mesh(new THREE.BoxGeometry(.08,2.42,1.35),chapelShadowMat);doorInset.position.set(-side*2.68,.88,0);chapel.add(doorInset);
+ for(const z of [-1.23,1.23]){
+  const column=new THREE.Mesh(chapelColumnGeo,carved);column.position.set(-side*2.62,.87,z);column.castShadow=true;chapel.add(column);
+  const capital=new THREE.Mesh(chapelCapitalGeo,chapelTrimMat);capital.position.set(-side*2.62,2.35,z);chapel.add(capital);
+  const baseCap=new THREE.Mesh(chapelCapitalGeo,rockLit);baseCap.scale.set(1.05,.42,1.05);baseCap.position.set(-side*2.62,-.48,z);chapel.add(baseCap);
+ }
+ // Paired sloping roof planes create a clear alpine-gable silhouette.
+ for(const roofSide of [-1,1]){
+  const panel=new THREE.Mesh(chapelRoofPanelGeo,chapelRoofMat);
+  panel.position.set(roofSide*1.38,3.42,0);
+  panel.rotation.z=roofSide*.48;
+  panel.castShadow=true;panel.receiveShadow=true;chapel.add(panel);
+  const eave=new THREE.Mesh(new THREE.BoxGeometry(.18,.22,6.18),chapelTrimMat);
+  eave.position.set(roofSide*2.62,2.78,0);chapel.add(eave);
+ }
+ const ridge=new THREE.Mesh(new THREE.BoxGeometry(.34,.34,6.22),chapelTrimMat);ridge.position.set(0,4.14,0);chapel.add(ridge);
+ for(const z of [-2.42,2.42]){
+  const gableTrim=new THREE.Mesh(new THREE.BoxGeometry(4.6,.12,.14),chapelTrimMat);gableTrim.position.set(0,2.98,z);gableTrim.rotation.z=.0;chapel.add(gableTrim);
+ }
+ // Tall narrow stained-glass windows on the outer long wall.
+ for(const z of [-1.72,1.72]){
+  const windowFrame=new THREE.Mesh(new THREE.BoxGeometry(.12,1.65,.82),chapelTrimMat);windowFrame.position.set(side*2.48,1.45,z);chapel.add(windowFrame);
+  const glass=new THREE.Mesh(new THREE.BoxGeometry(.08,1.42,.59),chapelGlassMat);glass.position.set(side*2.55,1.45,z);chapel.add(glass);
+  const mullion=new THREE.Mesh(new THREE.BoxGeometry(.1,1.4,.07),chapelTrimMat);mullion.position.set(side*2.6,1.45,z);chapel.add(mullion);
+ }
+ const crest=new THREE.Mesh(new THREE.OctahedronGeometry(.42,1),chapelGlassMat);crest.position.set(-side*2.72,3.28,0);crest.scale.set(.55,1.35,.55);chapel.add(crest);
+ const crestRing=new THREE.Mesh(new THREE.TorusGeometry(.48,.055,8,36),chapelTrimMat);crestRing.position.set(-side*2.72,3.28,0);crestRing.rotation.y=Math.PI/2;chapel.add(crestRing);
+ // Three broad stepping slabs connect each pavilion to its cloister approach.
+ for(let n=0;n<3;n++){
+  const step=new THREE.Mesh(new THREE.BoxGeometry(1.18,.16,1.02),n===1?stoneLight:rockLit);
+  step.position.set(-side*(3.25+n*1.05),-.31,0);step.castShadow=true;step.receiveShadow=true;scene.add(step);
+  const inset=new THREE.Mesh(new THREE.BoxGeometry(.78,.025,.66),chapelTrimMat);
+  inset.position.set(-side*(3.25+n*1.05),-.215,0);scene.add(inset);
+ }
+ await yieldWorldBuild();
+}
+window.__chaos3dPhase='Weltaufbau: Seitliche Tempelpavillons abgeschlossen';
+await yieldWorldBuild();
+
 window.__chaos3dPhase='Weltaufbau: Treppen und Zugangswege';
 // Broad ceremonial stair and worn paving lead toward the sanctuary without crossing the combat floor.
 for(let i=0;i<13;i++){const z=-11-i*.78,w=4.8+i*.32;const slab=new THREE.Mesh(new THREE.BoxGeometry(w,.2,.68),i%3?stoneLight:carved);slab.position.set(0,-.78,z);slab.rotation.y=(i%2?-.018:.018);slab.receiveShadow=true;scene.add(slab);for(let side of [-1,1]){const edge=new THREE.Mesh(new THREE.BoxGeometry(.12,.28,.74),bronze);edge.position.set(side*(w/2),-.72,z);scene.add(edge)}}
