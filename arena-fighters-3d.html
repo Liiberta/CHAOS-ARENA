@@ -133,7 +133,7 @@ function refreshQualityPanel(now){
 applyGraphicsScale();
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;mount.appendChild(renderer.domElement);
 window.__chaos3dPhase='Grafikfläche eingerichtet; Welt wird aufgebaut';
-scene.add(new THREE.HemisphereLight(0x9bcaff,0x182033,2));const sun=new THREE.DirectionalLight(0xffffff,3);sun.position.set(-8,16,9);sun.castShadow=true;sun.shadow.mapSize.set(isMobile?1024:2048,isMobile?1024:2048);sun.shadow.camera.near=1;sun.shadow.camera.far=70;sun.shadow.bias=-0.00018;scene.add(sun);const cyan=new THREE.PointLight(0x12cfff,25,30);cyan.position.set(8,5,-8);scene.add(cyan);
+scene.add(new THREE.HemisphereLight(0x9bcaff,0x182033,2));const sun=new THREE.DirectionalLight(0xffffff,3);sun.position.set(-8,16,9);sun.castShadow=true;sun.shadow.mapSize.set(isMobile?1024:2048,isMobile?1024:2048);sun.shadow.camera.near=.5;sun.shadow.camera.far=140;sun.shadow.camera.left=-24;sun.shadow.camera.right=24;sun.shadow.camera.top=24;sun.shadow.camera.bottom=-24;sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-0.00018;scene.add(sun);const cyan=new THREE.PointLight(0x12cfff,25,30);cyan.position.set(8,5,-8);scene.add(cyan);
 const mat=(c,m=.2,r=.45)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
 // Initialize shared cliff materials immediately with the other core materials.
 const cliffButtressMat=mat(0x515b57,.12,.92),cliffShadowMat=mat(0x303b39,.08,.98),cliffWaterMat=mat(0x718f89,.18,.34);
