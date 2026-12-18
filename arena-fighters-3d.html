@@ -5409,7 +5409,7 @@ await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;
 window.__chaos3dPhase='Weltaufbau: Hängebrücke über den westlichen Gebirgsbach';
 const mapRunnelWood=mat(0x624a32,.06,.96),mapRunnelPlank=mat(0x987653,.1,.92),mapRunnelStone=mat(0x777d73,.08,.96),mapRunnelRope=mat(0x9a896b,.12,.9),mapRunnelIron=mat(0x4e5e5a,.32,.62);
 const mapBridgeCenter=new THREE.Vector3(-34,outerValleyHeight(-34,32)+.62,32);
-const mapBridge=new THREE.Group();mapBridge.position.copy(mapBridgeCenter);mapBridge.rotation.y=Math.PI/4;scene.add(mapBridge);
+const mapBridge=new THREE.Group();mapBridge.position.copy(mapBridgeCenter);mapBridge.rotation.y=-1.004;scene.add(mapBridge);
 // Two stout abutments seat the bridge above the stream banks.
 for(const side of [-1,1]){
  const abut=new THREE.Mesh(new THREE.DodecahedronGeometry(1.05,1),mapRunnelStone);abut.position.set(side*4.25,-.2,0);abut.scale.set(1.22,.72,1.52);abut.castShadow=true;abut.receiveShadow=true;mapBridge.add(abut);
