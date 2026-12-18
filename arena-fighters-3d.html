@@ -5409,6 +5409,7 @@ await new Promise(resolve=>{let settled=false;const done=()=>{if(settled)return;
    and the western stream bridge, with a stony woodland traverse and markers. */
 window.__chaos3dPhase='Weltaufbau: Waldweg-Verbindung zur Bachbrücke';
 const mapForestLinkBed=mat(0x48534b,.06,.98),mapForestLinkStone=mat(0xaaa48f,.1,.9),mapForestLinkEdge=mat(0x626d60,.05,.98),mapForestLinkWood=mat(0x685039,.08,.96);
+const mapForestLinkRuneMat=new THREE.MeshBasicMaterial({color:0xb8e6d9});
 const mapForestLinkPoints=[[-52.8,24.1],[-50.1,25.9],[-47.3,27.4],[-44.2,28.7],[-41.2,30.1],[-38.4,31.2],[-35.8,32.0],[-34,32]];
 const mapForestLinkCurve=new THREE.CatmullRomCurve3(mapForestLinkPoints.map(([x,z])=>new THREE.Vector3(x,outerValleyHeight(x,z)+.16,z)),false,'centripetal');
 const mapForestLinkBase=new THREE.Mesh(new THREE.TubeGeometry(mapForestLinkCurve,120,.72,8,false),mapForestLinkBed);mapForestLinkBase.receiveShadow=true;scene.add(mapForestLinkBase);
@@ -5427,7 +5428,7 @@ for(let i=0;i<58;i++){
   const foot=new THREE.Mesh(new THREE.CylinderGeometry(.27,.34,.3,7),mapForestLinkEdge);foot.position.y=.15;post.add(foot);
   const shaft=new THREE.Mesh(new THREE.BoxGeometry(.16,1.1,.16),mapForestLinkWood);shaft.position.y=.82;post.add(shaft);
   const arm=new THREE.Mesh(new THREE.BoxGeometry(.72,.22,.12),mapForestLinkStone);arm.position.set(.28,1.28,0);post.add(arm);
-  const rune=new THREE.Mesh(new THREE.OctahedronGeometry(.12,0),farPassGlowMat);rune.position.set(.3,1.3,.09);post.add(rune);
+  const rune=new THREE.Mesh(new THREE.OctahedronGeometry(.12,0),mapForestLinkRuneMat);rune.position.set(.3,1.3,.09);post.add(rune);
  }
 }
 // Fern-like ground cover fills the shoulders of the new trail and softens its edges.
