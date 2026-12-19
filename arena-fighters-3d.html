@@ -8423,9 +8423,9 @@ function castSkill(slot){
  if(!player||!player.userData.alive||slot<1||slot>4)return;
  const u=player.userData,cfg=(classSkillSets[u.kind]||classSkillSets.brawler)[slot-1],now=performance.now()*.001;
  u.skillCooldowns=u.skillCooldowns||[0,0,0,0];const cooldownLeft=(u.skillCooldowns[slot-1]||0)-now;if(cooldownLeft>0){if(cooldownLeft<=.22&&energy>=cfg.cost)pendingSkill={slot,expires:now+.24};return;}if(energy<cfg.cost)return;pendingSkill=null;
- if(online){if(!sendNet({type:'skill',slot}))return;u.skillCooldowns[slot-1]=now+cfg.cool;energy-=cfg.cost;skillVisual(player,slot,cfg);return;}
+ if(online){if(!sendNet({type:'skill',slot}))return;u.skillCooldowns[slot-1]=now+cfg.cool;energy-=cfg.cost;if(cfg.mode==='evade')u.evading=.32;skillVisual(player,slot,cfg);return;}
  energy-=cfg.cost;u.skillCooldowns[slot-1]=now+cfg.cool;skillVisual(player,slot,cfg);
- if(cfg.mode==='guard'||cfg.mode==='evade'){u.skillGuard=cfg.mode==='guard'?2:.32;if(cfg.mode==='evade'){u.vel.addScaledVector(u.face,-10);dashTrail(player)}pulse(player.position,classes[u.kind].color);return;}
+ if(cfg.mode==='guard'||cfg.mode==='evade'){u.skillGuard=cfg.mode==='guard'?2:.32;if(cfg.mode==='evade'){u.evading=.32;u.vel.addScaledVector(u.face,-10);dashTrail(player)}pulse(player.position,classes[u.kind].color);return;}
  if(cfg.mode==='charge'){u.vel.addScaledVector(u.face,u.kind==='scout'?8:10);u.anim=.38;}
  if(cfg.mode==='bash'){u.vel.addScaledVector(u.face,5);u.anim=.42;}
  for(const target of bots){if(!target.userData.alive)continue;const v=target.position.clone().sub(player.position);v.y=0;const dist=v.length();if(dist>cfg.range||dist<.01)continue;const dot=v.clone().normalize().dot(u.face);if(cfg.mode!=='area'&&dot<(cfg.mode==='cone'?.35:.18))continue;const damage=cfg.damage*(1-.18*dist/cfg.range)*(u.damageScale||1);target.userData.hp-=damage;target.userData.flash=.24;target.userData.hitReact=cfg.mode==='bash'?.4:.3;target.userData.vel.add(v.normalize().multiplyScalar(cfg.force));floatingDamage(target.position,damage,false);directionalImpact(target.position,player.position,classes[u.kind].color);impactBurst(target.position,classes[u.kind].color);if(target.userData.hp<=0){target.userData.alive=false;target.visible=false;wins++;}}
@@ -8466,7 +8466,7 @@ function poseFighter(f,dt,walking){
  const phase=u.anim>0?THREE.MathUtils.clamp(1-u.anim/duration,0,1):1;
  const attack=u.anim>0?Math.sin(phase*Math.PI):0;
  const windup=u.windup>0?Math.min(1,u.windup/.24):0;
- const guard=u.guarding||u.skillGuard>0?1:0;
+ const guard=u.guarding||u.skillGuard>0?1:0;u.evading=Math.max(0,(u.evading||0)-dt);const evade=THREE.MathUtils.clamp(u.evading/.32,0,1);
  const stagger=Math.min(1,(u.hitReact||0)/.24),step=u.comboStep||1;
  const side=step===2?-1:1,drive=step===3?1.25:step===2?.82:1;
  // Anticipation, strike and recovery are separate beats instead of one linear arm swing.
@@ -8474,8 +8474,8 @@ function poseFighter(f,dt,walking){
  const followThrough=u.anim>0&&phase>.68?(phase-.68)/.32:0;
  const classGuard=guardian?1.18:1,classWindup=brawler?1.05:scout?.7:1.2;
  const bob=walking?Math.abs(gait)*.045:Math.sin(t*2.1)*.018;
- u.legs[0].rotation.x=gait*.48+stagger*.18-attack*.22*drive+guard*.08;
- u.legs[1].rotation.x=-gait*.48-stagger*.18+attack*.14*drive-guard*.08;
+ u.legs[0].rotation.x=gait*.48+stagger*.18-attack*.22*drive+guard*.08+evade*.48;
+ u.legs[1].rotation.x=-gait*.48-stagger*.18+attack*.14*drive-guard*.08-evade*.34;
  u.legs[0].rotation.z=walking?gait2*.045:0;
  u.legs[1].rotation.z=walking?-gait2*.045:0;
  u.arms[0].rotation.x=-gait*.28+anticipation*.34+attack*(step===2?-.58:.42)*drive+windup*classWindup-guard*.92*classGuard-stagger*.8+followThrough*.12;
@@ -8486,9 +8486,9 @@ function poseFighter(f,dt,walking){
  if(u.offhand)u.offhand.rotation.x=-attack*.25+stagger*.25-guard*.25;
  if(u.shield){u.shield.rotation.z=guard*-.2;u.shield.material.emissive.setHex(guard?0x15536a:0);}
  if(u.shieldSigil)u.shieldSigil.material.emissiveIntensity=guard?1.8:.75;
- u.torso.rotation.x=-attack*(step===3?.25:.14)+windup*.13-guard*.09+stagger*.22+walking*.035;
+ u.torso.rotation.x=-attack*(step===3?.25:.14)+windup*.13-guard*.09+stagger*.22+walking*.035-evade*.24;
  u.torso.rotation.y=walking?gait2*.035:0;
- u.torso.rotation.z=(walking?gait2*.045:0)+stagger*.1+attack*.12*side;
+ u.torso.rotation.z=(walking?gait2*.045:0)+stagger*.1+attack*.12*side+evade*.3*(u.kind==='scout'?1:.72);
  u.torso.position.y=1.35+bob+attack*.035-guard*.035;
  u.torso.material.emissive.setHex(u.flash>0?0xff2200:windup?0xff9a32:guard?0x38cfff:0);
 }
