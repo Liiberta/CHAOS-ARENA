@@ -8495,26 +8495,22 @@ function poseFighter(f,dt,walking){
  u.torso.material.emissive.setHex(u.flash>0?0xff2200:windup?0xff9a32:guard?0x38cfff:0);
 }
 function updateF(f,dt,move,bot=false){const u=f.userData;if(!u.alive)return;u.cool=Math.max(0,u.cool-dt);u.specialCool=Math.max(0,(u.specialCool||0)-dt);u.skillGuard=Math.max(0,(u.skillGuard||0)-dt);u.counterWindow=Math.max(0,(u.counterWindow||0)-dt);if(u.aiGuard>0)u.aiGuard=Math.max(0,u.aiGuard-dt);if(bot){
- // Training opponents close distance, circle briefly and punish careless spacing.
+ // Stationary training opponents: they hold their ground and only strike when the player enters range.
+ move.set(0,0,0);u.vel.set(0,0,0);
  const target=player,now=performance.now()*.001;
- if(!target||!target.userData.alive){move.set(0,0,0);u.vel.set(0,0,0);u.windup=0;u.anim=0;u.guarding=false;}
+ if(!target||!target.userData.alive){u.windup=0;u.anim=0;u.guarding=false;}
  else{
   const delta=target.position.clone().sub(f.position);delta.y=0;
   const distance=delta.length()||.001,dir=delta.clone().multiplyScalar(1/distance);
   u.face.copy(dir);
-  const preferred=1.72+(u.kind==='guardian'?.28:u.kind==='scout'?.0:.12);
-  if(distance>preferred+.18)move.copy(dir);
-  else if(distance<preferred-.42)move.copy(dir).multiplyScalar(-.55);
-  else if(u.kind==='scout')move.set(-dir.z*u.aiSide,0,dir.x*u.aiSide).multiplyScalar(.34);
-  else move.set(0,0,0);
-  u.aiAttackAt=u.aiAttackAt||now+.7+Math.random()*.6;
+  u.aiAttackAt=u.aiAttackAt||now+1;
   if(distance<2.35&&now>=u.aiAttackAt){
    u.aiAttackAt=now+(u.kind==='scout'?.98:u.kind==='brawler'?1.18:1.38);
    u.anim=.3;u.comboStep=1;u.windup=.12;
    const damage=(u.kind==='brawler'?8:u.kind==='scout'?6:7)*(u.damageScale||1);
    const p=target.userData;
    p.hp=Math.max(0,p.hp-damage);p.flash=.2;p.hitReact=.3;p.hitReactSide=(target.position.x-f.position.x)>=0?1:-1;
-   p.vel.addScaledVector(dir, u.kind==='brawler'?3.8:2.8);
+   p.vel.addScaledVector(dir,u.kind==='brawler'?3.8:2.8);
    floatingDamage(target.position,damage,false);directionalImpact(target.position,f.position,classes[u.kind].color);impactBurst(target.position,classes[u.kind].color);
    if(p.hp<=0){p.alive=false;running=false;document.querySelector('#help').textContent='TRAINING BEENDET · ERNEUT STARTEN';document.querySelector('#intro').style.display='grid';}
   }
@@ -8550,7 +8546,7 @@ function spawnLocalWave(){
  }
  localRoundClearTimer=0;
 }
-function start(){if(running)return;document.body.classList.add('local-match');online=false;localFirstPerson=true;running=true;round=1;wins=0;energy=100;localRoundClearTimer=0;cameraYaw=0;cameraPitch=0;document.querySelector('#intro').style.display='none';if(player){scene.remove(player);player.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if(m.map)m.map.dispose();m.dispose()})}})}player=fighter(chosen);createFirstPersonRig(chosen);setOnlinePerspective(false);spawnLocalWave();document.querySelector('#help').textContent='KAMPFKAMERA · STICK ZUM LAUFEN · FREIE FLÄCHE ZIEHEN · 4 KLASSENFÄHIGKEITEN / GUARD';}
+function start(){if(running)return;document.body.classList.add('local-match');online=false;localFirstPerson=true;running=true;round=1;wins=0;energy=100;localRoundClearTimer=0;cameraYaw=0;cameraPitch=0;document.querySelector('#intro').style.display='none';if(player){scene.remove(player);player.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if(m.map)m.map.dispose();m.dispose()})}})}player=fighter(chosen);createFirstPersonRig(chosen);setOnlinePerspective(false);spawnLocalWave();document.querySelector('#help').textContent='STATIONÄRE TRAININGSGEGNER · STICK ZUM LAUFEN · FREIE FLÄCHE ZIEHEN · 4 KLASSENFÄHIGKEITEN / GUARD';}
 document.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{chosen=b.dataset.class;document.querySelectorAll('.pick').forEach(x=>x.classList.toggle('active',x===b));refreshSkillLabels();if(net&&net.readyState===WebSocket.OPEN&&!running)sendNet({type:'class',fighterClass:chosen})});refreshSkillLabels();window.__chaos3dPhase='Kampfsystem bereit; Animation wird vorbereitet';
 window.__chaosStartGame=function(kind){chosen=kind||window.__chaosSelectedClass()||chosen;start()};window.__chaos3dPhase='Spielcode vollständig geladen';if(window.__chaosLocalStartPending){const pending=window.__chaosLocalStartPending;window.__chaosLocalStartPending=null;window.__chaosStartGame(pending);}
 function sendNet(data){if(!net||net.readyState!==WebSocket.OPEN)return false;try{net.send(JSON.stringify(data));return true}catch(err){netStatus('Netzwerkfehler · Nachricht konnte nicht gesendet werden');return false}}
