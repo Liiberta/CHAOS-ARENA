@@ -85,7 +85,7 @@ function startRound(room) {
   room.winnerId = null;
   room.roundPlayers = new Set(room.players.keys());
   for (const p of room.players.values()) {
-    p.hp = 100; p.alive = true; p.energy = 100; p.guarding = false; p.guardStartedAt = 0; p.stunUntil = 0; p.counterUntil = 0; p.skillAt = [0, 0, 0]; p.skillGuardUntil = 0; p.skillGuardResist = 0; p.evadeUntil = 0; p.comboStep = 0; p.comboAt = 0; p.knockX = 0; p.knockY = 0;
+    p.hp = 100; p.alive = true; p.energy = 100; p.guarding = false; p.guardStartedAt = 0; p.stunUntil = 0; p.counterUntil = 0; p.skillAt = [0, 0, 0, 0]; p.skillGuardUntil = 0; p.skillGuardResist = 0; p.evadeUntil = 0; p.comboStep = 0; p.comboAt = 0; p.knockX = 0; p.knockY = 0;
     p.x = ARENA.x / 2 + (Math.random() - .5) * 180;
     p.y = ARENA.y / 2 + (Math.random() - .5) * 120;
     p.input = { x: 0, y: 0 };
@@ -133,7 +133,7 @@ wss.on("connection", socket => {
       if (room.players.size >= MAX_PLAYERS) return send(socket, { type: "error", message: "Raum ist voll." });
       const fighterClass = ["brawler", "scout", "guardian"].includes(msg.fighterClass) ? msg.fighterClass : "brawler";
       player = { id: randomUUID(), socket, room, name: String(msg.name || "Spieler").replace(/[<>]/g, "").slice(0, 18), fighterClass,
-        x: ARENA.x / 2 + (Math.random() - .5) * 80, y: ARENA.y / 2 + (Math.random() - .5) * 80, vx: 0, vy: 0, input: { x: 0, y: 0 }, facingX: 1, facingY: 0, attackAt: 0, specialAt: 0, dashAt: 0, jumpAt: 0, comboStep: 0, comboAt: 0, counterUntil: 0, skillAt: [0, 0, 0], skillGuardUntil: 0, skillGuardResist: 0, evadeUntil: 0, hp: 100, alive: room.phase !== "active", energy: 100, guarding: false, guardStartedAt: 0, stunUntil: 0, score: 0, knockX: 0, knockY: 0 };
+        x: ARENA.x / 2 + (Math.random() - .5) * 80, y: ARENA.y / 2 + (Math.random() - .5) * 80, vx: 0, vy: 0, input: { x: 0, y: 0 }, facingX: 1, facingY: 0, attackAt: 0, specialAt: 0, dashAt: 0, jumpAt: 0, comboStep: 0, comboAt: 0, counterUntil: 0, skillAt: [0, 0, 0, 0], skillGuardUntil: 0, skillGuardResist: 0, evadeUntil: 0, hp: 100, alive: room.phase !== "active", energy: 100, guarding: false, guardStartedAt: 0, stunUntil: 0, score: 0, knockX: 0, knockY: 0 };
       player.ready = false;
       room.players.set(player.id, player);
       if (!room.hostId) room.hostId = player.id;
