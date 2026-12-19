@@ -8428,22 +8428,42 @@ function dashTrail(f){
 function movement(){let x=stick.x,z=stick.z;if(keys.a||keys.arrowleft)x--;if(keys.d||keys.arrowright)x++;if(keys.w||keys.arrowup)z--;if(keys.s||keys.arrowdown)z++;const forward=new THREE.Vector3(0,0,-1).applyAxisAngle(new THREE.Vector3(0,1,0),cameraYaw),right=new THREE.Vector3(1,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),cameraYaw);const v=right.multiplyScalar(x).add(forward.multiplyScalar(-z));if(v.length()>1)v.normalize();return v}
 function stepOnlineJump(f,dt){const u=f.userData;if(!u||!u.alive)return;f.position.y+=u.vel.y*dt;u.vel.y-=20*dt;if(f.position.y<=0){f.position.y=0;u.vel.y=0}u.shadow.scale.setScalar(1+f.position.y*.08)}
 function poseFighter(f,dt,walking){
- const u=f.userData;u.anim=Math.max(0,u.anim-dt);u.comboTimer=Math.max(0,(u.comboTimer||0)-dt);u.flash=Math.max(0,(u.flash||0)-dt);u.hitReact=Math.max(0,(u.hitReact||0)-dt);
- const gait=walking?Math.sin(clock.elapsedTime*(u.kind==='scout'?12:u.kind==='brawler'?8.5:7.2)):Math.sin(clock.elapsedTime*1.7+(u.kind==='guardian'?1.1:0))*.035,attack=u.anim>0?u.anim/(u.comboStep===3?.4:.3):0,guard=u.guarding?1:0,warning=u.windup>0?1:0,stagger=Math.min(1,(u.hitReact||0)/.24),step=u.comboStep||1;
- const swing=step===2?-1:1,drive=step===3?1.32:step===2?.78:1;
- u.legs[0].rotation.x=gait*.55+stagger*.16-attack*.12*drive;u.legs[1].rotation.x=-gait*.55-stagger*.16+attack*.1*drive;
- const classWindup=u.kind==='brawler'?1.12:u.kind==='scout'?.72:1.28,classGuard=u.kind==='guardian'?1.18:1;
- u.arms[0].rotation.x=-gait*.33+attack*(step===2?-.42:.48)*drive+warning*classWindup-guard*.9*classGuard-stagger*.72;
- u.arms[1].rotation.x=gait*.33-attack*(step===3?(u.kind==='brawler'?3.15:2.8):step===2?1.42:2.2)*drive-warning*.18-guard*.9*classGuard-stagger*.72;
- u.arms[0].rotation.z=.08+guard*.48+stagger*.24+attack*.12*swing;u.arms[1].rotation.z=-.08-guard*.48-stagger*.24-attack*.2*swing;
- if(u.weapon){u.weapon.rotation.x=-attack*(step===3?.72:.42)+stagger*.35;u.weapon.rotation.z=attack*(step===2?-.32:.16);}
- if(u.offhand)u.offhand.rotation.x=-attack*.2+stagger*.25;
- if(u.shield){u.shield.rotation.z=guard*-.18;u.shield.material.emissive.setHex(guard?0x15536a:0);}
+ const u=f.userData;
+ u.anim=Math.max(0,u.anim-dt);u.comboTimer=Math.max(0,(u.comboTimer||0)-dt);
+ u.flash=Math.max(0,(u.flash||0)-dt);u.hitReact=Math.max(0,(u.hitReact||0)-dt);
+ const t=clock.elapsedTime,scout=u.kind==='scout',guardian=u.kind==='guardian',brawler=u.kind==='brawler';
+ const speed=scout?12:brawler?8.5:7.2;
+ const gait=walking?Math.sin(t*speed):Math.sin(t*1.7+(guardian?1.1:0))*.035;
+ const gait2=walking?Math.cos(t*speed):0;
+ const duration=u.comboStep===3?.4:.3;
+ const phase=u.anim>0?THREE.MathUtils.clamp(1-u.anim/duration,0,1):1;
+ const attack=u.anim>0?Math.sin(phase*Math.PI):0;
+ const windup=u.windup>0?Math.min(1,u.windup/.24):0;
+ const guard=u.guarding||u.skillGuard>0?1:0;
+ const stagger=Math.min(1,(u.hitReact||0)/.24),step=u.comboStep||1;
+ const side=step===2?-1:1,drive=step===3?1.25:step===2?.82:1;
+ // Anticipation, strike and recovery are separate beats instead of one linear arm swing.
+ const anticipation=u.anim>0&&phase<.28?(1-phase/.28):0;
+ const followThrough=u.anim>0&&phase>.68?(phase-.68)/.32:0;
+ const classGuard=guardian?1.18:1,classWindup=brawler?1.05:scout?.7:1.2;
+ const bob=walking?Math.abs(gait)*.045:Math.sin(t*2.1)*.018;
+ u.legs[0].rotation.x=gait*.48+stagger*.18-attack*.22*drive+guard*.08;
+ u.legs[1].rotation.x=-gait*.48-stagger*.18+attack*.14*drive-guard*.08;
+ u.legs[0].rotation.z=walking?gait2*.045:0;
+ u.legs[1].rotation.z=walking?-gait2*.045:0;
+ u.arms[0].rotation.x=-gait*.28+anticipation*.34+attack*(step===2?-.58:.42)*drive+windup*classWindup-guard*.92*classGuard-stagger*.8+followThrough*.12;
+ u.arms[1].rotation.x=gait*.28-anticipation*.22-attack*(step===3?(brawler?3.0:2.7):step===2?1.35:2.05)*drive-windup*.16-guard*.92*classGuard-stagger*.8-followThrough*.18;
+ u.arms[0].rotation.z=.08+guard*.48+stagger*.24+attack*.14*side;
+ u.arms[1].rotation.z=-.08-guard*.48-stagger*.24-attack*.22*side;
+ if(u.weapon){u.weapon.rotation.x=-attack*(step===3?.82:.48)+stagger*.35;u.weapon.rotation.z=attack*(step===2?-.42:.2)+anticipation*.12;}
+ if(u.offhand)u.offhand.rotation.x=-attack*.25+stagger*.25-guard*.25;
+ if(u.shield){u.shield.rotation.z=guard*-.2;u.shield.material.emissive.setHex(guard?0x15536a:0);}
  if(u.shieldSigil)u.shieldSigil.material.emissiveIntensity=guard?1.8:.75;
- u.torso.rotation.x=-attack*(step===3?.2:.12)+warning*.12-guard*.07+stagger*.2;
- u.torso.rotation.z=(walking?Math.sin(clock.elapsedTime*5)*.035:0)+stagger*.1+attack*.09*swing;
- u.torso.position.y=1.35+(walking?Math.abs(gait)*.035:0)+attack*.025;
- u.torso.material.emissive.setHex(u.flash>0?0xff2200:warning?0xff9a32:guard?0x38cfff:0);
+ u.torso.rotation.x=-attack*(step===3?.25:.14)+windup*.13-guard*.09+stagger*.22+walking*.035;
+ u.torso.rotation.y=walking?gait2*.035:0;
+ u.torso.rotation.z=(walking?gait2*.045:0)+stagger*.1+attack*.12*side;
+ u.torso.position.y=1.35+bob+attack*.035-guard*.035;
+ u.torso.material.emissive.setHex(u.flash>0?0xff2200:windup?0xff9a32:guard?0x38cfff:0);
 }
 function updateF(f,dt,move,bot=false){const u=f.userData;if(!u.alive)return;u.cool=Math.max(0,u.cool-dt);u.specialCool=Math.max(0,(u.specialCool||0)-dt);u.skillGuard=Math.max(0,(u.skillGuard||0)-dt);u.counterWindow=Math.max(0,(u.counterWindow||0)-dt);if(u.aiGuard>0)u.aiGuard=Math.max(0,u.aiGuard-dt);if(bot){
  // Local training dummies are deliberately passive: no chasing, dodging, guarding or attacks.
