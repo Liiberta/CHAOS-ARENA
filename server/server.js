@@ -18,17 +18,20 @@ const SKILLS = {
   brawler: [
     { cost: 24, cooldown: 4200, mode: "charge", range: 112, power: 650, damage: 23, knock: 1.18 },
     { cost: 34, cooldown: 7500, mode: "area", range: 145, power: 850, damage: 29, knock: 1.25 },
-    { cost: 28, cooldown: 10000, mode: "guard", shieldMs: 2000, resist: 0.48 }
+    { cost: 28, cooldown: 10000, mode: "guard", shieldMs: 2000, resist: 0.48 },
+    { cost: 18, cooldown: 2800, mode: "cone", range: 92, power: 390, damage: 15, knock: 0.78 }
   ],
   scout: [
     { cost: 20, cooldown: 3800, mode: "charge", range: 105, power: 560, damage: 19, knock: 0.92 },
     { cost: 30, cooldown: 6500, mode: "cone", range: 170, power: 620, damage: 21, knock: 0.82 },
-    { cost: 25, cooldown: 9000, mode: "evade", evadeMs: 320, impulse: 650 }
+    { cost: 25, cooldown: 9000, mode: "evade", evadeMs: 320, impulse: 650 },
+    { cost: 16, cooldown: 2200, mode: "cone", range: 86, power: 330, damage: 13, knock: 0.72 }
   ],
   guardian: [
     { cost: 22, cooldown: 4800, mode: "bash", range: 108, power: 520, damage: 20, knock: 1.1, stunMs: 350 },
     { cost: 32, cooldown: 7200, mode: "area", range: 135, power: 700, damage: 25, knock: 1.18 },
-    { cost: 30, cooldown: 11000, mode: "guard", shieldMs: 2500, resist: 0.35 }
+    { cost: 30, cooldown: 11000, mode: "guard", shieldMs: 2500, resist: 0.35 },
+    { cost: 20, cooldown: 3200, mode: "cone", range: 102, power: 440, damage: 18, knock: 0.92 }
   ]
 };
 const statsFor = player => CLASS_STATS[player.fighterClass] || CLASS_STATS.brawler;
@@ -162,7 +165,7 @@ wss.on("connection", socket => {
     } else if (msg.type === "skill") {
       if (player.room.phase !== "active" || !player.alive || !player.room.roundPlayers.has(player.id)) return;
       const slot = Number(msg.slot);
-      if (!Number.isInteger(slot) || slot < 1 || slot > 3) return;
+      if (!Number.isInteger(slot) || slot < 1 || slot > 4) return;
       const skill = (SKILLS[player.fighterClass] || SKILLS.brawler)[slot - 1];
       const now = Date.now();
       if (now - (player.skillAt[slot - 1] || 0) < skill.cooldown) return;
