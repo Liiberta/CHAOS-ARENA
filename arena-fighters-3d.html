@@ -208,7 +208,28 @@ applyGraphicsScale();
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.96;mount.appendChild(renderer.domElement);
 window.__chaos3dPhase='Grafikfläche eingerichtet; Welt wird aufgebaut';
 scene.add(new THREE.HemisphereLight(0x9bcaff,0x182033,1.05));const sun=new THREE.DirectionalLight(0xffffff,1.55);sun.position.set(-8,16,9);sun.castShadow=true;sun.shadow.mapSize.set(isMobile?768:2048,isMobile?768:2048);sun.shadow.camera.near=.5;sun.shadow.camera.far=140;sun.shadow.camera.left=-24;sun.shadow.camera.right=24;sun.shadow.camera.top=24;sun.shadow.camera.bottom=-24;sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-0.00012;sun.shadow.normalBias=0.025;scene.add(sun);const cyan=new THREE.PointLight(0x12cfff,25,30);cyan.position.set(8,5,-8);scene.add(cyan);
-const mat=(c,m=.2,r=.45)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
+/* CINEMATIC ANIME LIGHTING: three readable light bands, cool shadow separation and a restrained edge rim.
+   Applied through the shared material factory so the arena keeps one coherent illustrated look. */
+function chaosAnimeMaterial(material){
+ material.onBeforeCompile=shader=>{
+  shader.fragmentShader=shader.fragmentShader.replace(
+   '#include <lights_fragment_end>',
+   `#include <lights_fragment_end>
+    float chaosLightLuma=dot(reflectedLight.directDiffuse,vec3(0.2126,0.7152,0.0722));
+    float chaosBand=floor(clamp(chaosLightLuma,0.0,1.5)*2.65+0.5)/2.65;
+    if(chaosLightLuma>0.0001){
+      reflectedLight.directDiffuse*=chaosBand/chaosLightLuma;
+      reflectedLight.directDiffuse=mix(reflectedLight.directDiffuse,reflectedLight.directDiffuse*vec3(0.82,0.91,1.12),0.16);
+    }
+    float chaosFacing=max(dot(normalize(normal),normalize(vViewPosition)),0.0);
+    float chaosRim=pow(1.0-chaosFacing,3.0);
+    totalEmissiveRadiance+=vec3(0.16,0.43,0.68)*chaosRim*0.24;`
+  );
+ };
+ material.customProgramCacheKey=()=> 'chaos-anime-cel-rim-v1';
+ return material;
+}
+const mat=(c,m=.2,r=.45)=>chaosAnimeMaterial(new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r}));
 // Initialize shared cliff materials immediately with the other core materials.
 const cliffButtressMat=mat(0x515b57,.12,.92),cliffShadowMat=mat(0x303b39,.08,.98),cliffWaterMat=mat(0x718f89,.18,.34);
 
