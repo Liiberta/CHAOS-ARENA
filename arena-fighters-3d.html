@@ -8368,61 +8368,13 @@ function directionalImpact(pos,from,color=0xfff0d6){
  }
 }
 function impactBurst(pos,color=0xffa45b){impactShake=Math.min(.34,impactShake+.16);for(let i=0;i<8;i++){const m=new THREE.Mesh(new THREE.TetrahedronGeometry(.09+Math.random()*.07),new THREE.MeshBasicMaterial({color,transparent:true,opacity:1}));m.position.copy(pos);m.position.y+=1.25+Math.random()*.45;scene.add(m);effects.push({m,t:.32+Math.random()*.16,life:.48,v:new THREE.Vector3((Math.random()-.5)*5,1.5+Math.random()*4,(Math.random()-.5)*5),spin:(Math.random()-.5)*12})}}
-function hit(f){
- if(!f||!f.userData||!f.userData.alive)return;
- const u=f.userData;
- if(u.cool>0)return;
- u.comboStep=u.comboTimer>0?(u.comboStep%3)+1:1;
- u.comboTimer=1.05;
- const step=u.comboStep,finisher=step===3;
- if(f===player&&localFirstPerson&&firstPersonRig)firstPersonRig.userData.swing=.28;
- const counterAttack=(u.counterWindow||0)>0;
- u.counterWindow=0;
- u.cool=finisher?.64:.39;
- u.anim=finisher?.4:.3;
- slashArc(f);
- if(f===player&&online){
-  sendNet({type:'attack'});
-  pulse(player.position.clone().add(player.userData.face),classes[player.userData.kind].color);
-  return;
- }
- const targets=f===player?bots:[player];
- for(const t of targets){
-  if(!t||!t.userData.alive)continue;
-  const d=t.position.clone().sub(f.position);d.y=0;const len=d.length();
-  if(len<2.25&&d.normalize().dot(u.face)>.05){
-   const guarded=!!t.userData.guarding;
-   const skillGuard=(t.userData.skillGuard||0)>0;
-   const guardAge=performance.now()*.001-(t.userData.guardStarted||-99);
-   const parried=guarded&&guardAge>=0&&guardAge<=.24;
-   const multiplier=(finisher?1.2:step===2?.94:1)*(counterAttack?1.35:1);
-   const damage=parried?0:classes[u.kind].power*(u.bot?(u.damageScale||1):1)*multiplier*(guarded?.38:1)*(skillGuard?.48:1);
-   if(parried){
-    t.userData.counterWindow=.8;
-    u.cool=Math.max(u.cool,.58);u.hitReact=.38;u.flash=.2;
-    u.vel.addScaledVector(t.userData.face,-5.5);
-    impactBurst(t.position,0x8ff7ff);pulse(t.position,0x8ff7ff);
-   }else{
-    if(t.userData.bot&&t.userData.kind==='guardian'&&guarded)t.userData.aiCounterWindow=.52;
-    t.userData.hp-=damage;
-    floatingDamage(t.position,damage,guarded);
-    t.userData.vel.add(u.face.clone().multiplyScalar(guarded?1.8:finisher?9.5:7));
-    t.userData.flash=.2;t.userData.hitReact=guarded?.12:finisher?.32:.24;
-    impactBurst(t.position,guarded?0x48dfff:classes[u.kind].color);
-   }
-   if(t.userData.hp<=0){t.userData.alive=false;t.visible=false;if(f===player)wins++}
-  }
- }
- pulse(f.position.clone().add(u.face.clone()),classes[u.kind].color);
-}
-function jump(){if(player&&player.userData.alive&&player.position.y<.03){if(online)sendNet({type:'jump'});player.userData.vel.y=8.5;pulse(player.position,0x9feaff)}}
- const classSkillSets={
+const classSkillSets={
  brawler:[{name:'STURM',cost:24,cool:4.2,range:3.25,damage:23,force:10,mode:'charge'},{name:'BODENBRUCH',cost:34,cool:7.5,range:4.1,damage:29,force:9,mode:'area'},{name:'EISENHAUT',cost:28,cool:10,range:0,damage:0,force:0,mode:'guard'},{name:'KNOCHENBRECHER',cost:18,cool:2.8,range:2.25,damage:15,force:6,mode:'cone'}],
  scout:[{name:'PHASENSCHNITT',cost:20,cool:3.8,range:3,damage:19,force:8,mode:'charge'},{name:'KLINGENFÄCHER',cost:30,cool:6.5,range:4.5,damage:21,force:6,mode:'cone'},{name:'NACHBILD',cost:25,cool:9,range:0,damage:0,force:0,mode:'evade'},{name:'KREUZSCHNITT',cost:16,cool:2.2,range:2.1,damage:13,force:5,mode:'cone'}],
  guardian:[{name:'SCHILDSTOSS',cost:22,cool:4.8,range:3,damage:20,force:8,mode:'bash'},{name:'GRAVITON',cost:32,cool:7.2,range:3.8,damage:25,force:8,mode:'area'},{name:'AEGIS',cost:30,cool:11,range:0,damage:0,force:0,mode:'guard'},{name:'HAMMERFALL',cost:20,cool:3.2,range:2.5,damage:18,force:7,mode:'cone'}]
 };
 function refreshSkillLabels(){const set=classSkillSets[chosen]||classSkillSets.brawler;for(let i=0;i<4;i++){const b=document.getElementById('skill'+(i+1));if(b)b.textContent=set[i].name;}}
-function skillVisual(f,slot,cfg){const u=f.userData;u.anim=.38;if(f===player&&localFirstPerson&&firstPersonRig)firstPersonRig.userData.swing=.38;const color=classes[u.kind].color;if(cfg.mode==='area'||cfg.mode==='guard'){const ring=new THREE.Mesh(new THREE.TorusGeometry(.8,.075,8,48),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9,depthWrite:false}));ring.rotation.x=Math.PI/2;ring.position.copy(f.position);ring.position.y=.12;scene.add(ring);effects.push({m:ring,t:.48,life:.48,expand:true,expandSpeed:cfg.mode==='area'?4.2:2.1});}else{slashArc(f);if(cfg.mode==='charge'||cfg.mode==='bash')dashTrail(f);}}
+function skillVisual(f,slot,cfg){const u=f.userData;u.anim=.38;if(f===player&&localFirstPerson&&firstPersonRig)firstPersonRig.userData.swing=.38;const color=classes[u.kind].color;if(cfg.mode==='area'||cfg.mode==='guard'){const ring=new THREE.Mesh(new THREE.TorusGeometry(.8,.075,8,48),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9,depthWrite:false}));ring.rotation.x=Math.PI/2;ring.position.copy(f.position);ring.position.y=.12;scene.add(ring);effects.push({m:ring,t:.48,life:.48,expand:true,expandSpeed:cfg.mode==='area'?4.2:2.1});}else{slashArc(f);if(cfg.mode==='charge'||cfg.mode==='bash'||cfg.mode==='evade')dashTrail(f);}}
 function castSkill(slot){
  if(!player||!player.userData.alive||slot<1||slot>4)return;
  const u=player.userData,cfg=(classSkillSets[u.kind]||classSkillSets.brawler)[slot-1],now=performance.now()*.001;
