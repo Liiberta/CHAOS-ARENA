@@ -8475,23 +8475,29 @@ function poseFighter(f,dt,walking){
  const anticipation=u.anim>0&&phase<.28?(1-phase/.28):0;
  const followThrough=u.anim>0&&phase>.68?(phase-.68)/.32:0;
  const classGuard=guardian?1.18:1,classWindup=brawler?1.05:scout?.7:1.2;
- const bob=THREE.MathUtils.lerp(Math.sin(t*2.1)*.018,Math.abs(gait)*.045,u.moveBlend);
+ // Distinct neutral combat silhouettes: heavy pressure, mobile blade stance, or planted shield guard.
+ const stanceBreath=Math.sin(t*(guardian?1.45:scout?2.35:1.8))*(guardian?.012:.018);
+ const stanceArmLead=brawler?-.16:scout?-.08:-.2;
+ const stanceArmRear=brawler?-.3:scout?-.12:-.24;
+ const stanceShoulder=guardian?-.035:brawler?-.018:.012;
+ const stanceTorso=guardian?-.025:brawler?-.045:.018;
+ const bob=THREE.MathUtils.lerp(Math.sin(t*2.1)*.018,Math.abs(gait)*.045,u.moveBlend)+stanceBreath;
  u.legs[0].rotation.x=gait*.48+stagger*(.22+heavy*.16)-attack*.22*drive+guard*.08+evade*.48;
  u.legs[1].rotation.x=-gait*.48-stagger*(.22+heavy*.16)+attack*.14*drive-guard*.08-evade*.34;
  u.legs[0].rotation.z=walking?gait2*.045:0;
  u.legs[1].rotation.z=walking?-gait2*.045:0;
- u.arms[0].rotation.x=-gait*.28+anticipation*.34+attack*(step===2?-.58:.42)*drive+windup*classWindup-guard*.92*classGuard-stagger*(.8+heavy*.3)+followThrough*.12;
- u.arms[1].rotation.x=gait*.28-anticipation*.22-attack*(step===3?(brawler?3.0:2.7):step===2?1.35:2.05)*drive-windup*.16-guard*.92*classGuard-stagger*(.8+heavy*.3)-followThrough*.18;
- u.arms[0].rotation.z=.08+guard*.48+stagger*.24+attack*.14*side;
- u.arms[1].rotation.z=-.08-guard*.48-stagger*.24-attack*.22*side;
+ u.arms[0].rotation.x=stanceArmLead-gait*.28+anticipation*.34+attack*(step===2?-.58:.42)*drive+windup*classWindup-guard*.92*classGuard-stagger*(.8+heavy*.3)+followThrough*.12;
+ u.arms[1].rotation.x=stanceArmRear+gait*.28-anticipation*.22-attack*(step===3?(brawler?3.0:2.7):step===2?1.35:2.05)*drive-windup*.16-guard*.92*classGuard-stagger*(.8+heavy*.3)-followThrough*.18;
+ u.arms[0].rotation.z=(scout?.16:guardian?-.08:.04)+guard*.48+stagger*.24+attack*.14*side;
+ u.arms[1].rotation.z=(scout?-.18:guardian?.08:-.04)-guard*.48-stagger*.24-attack*.22*side;
  if(u.weapon){u.weapon.rotation.x=-attack*(step===3?.82:.48)+stagger*.35;u.weapon.rotation.z=attack*(step===2?-.42:.2)+anticipation*.12;}
  if(u.offhand)u.offhand.rotation.x=-attack*.25+stagger*.25-guard*.25;
  if(u.shield){u.shield.rotation.z=guard*-.2;u.shield.material.emissive.setHex(guard?0x15536a:0);}
  if(u.shieldSigil)u.shieldSigil.material.emissiveIntensity=guard?1.8:.75;
- u.torso.rotation.x=-attack*(step===3?.25:.14)+windup*.13-guard*.09+stagger*(.22+heavy*.32)+walking*.035-evade*.24;
+ u.torso.rotation.x=stanceTorso-attack*(step===3?.25:.14)+windup*.13-guard*.09+stagger*(.22+heavy*.32)+walking*.035-evade*.24;
  u.torso.rotation.y=(walking?gait2*.035:0)+stagger*hitSide*(.12+heavy*.13);
  u.torso.rotation.z=(walking?gait2*.045:0)+stagger*hitSide*(.1+heavy*.08)+attack*.12*side+evade*.3*(u.kind==='scout'?1:.72);
- u.torso.position.y=1.35+bob+attack*.035-guard*.035;
+ u.torso.position.y=1.35+bob+attack*.035-guard*.035+stanceShoulder;
  u.torso.material.emissive.setHex(u.flash>0?0xff2200:windup?0xff9a32:guard?0x38cfff:0);
 }
 function updateF(f,dt,move,bot=false){const u=f.userData;if(!u.alive)return;u.cool=Math.max(0,u.cool-dt);u.specialCool=Math.max(0,(u.specialCool||0)-dt);u.skillGuard=Math.max(0,(u.skillGuard||0)-dt);u.counterWindow=Math.max(0,(u.counterWindow||0)-dt);if(u.aiGuard>0)u.aiGuard=Math.max(0,u.aiGuard-dt);if(bot){
