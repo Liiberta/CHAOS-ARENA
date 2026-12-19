@@ -8336,6 +8336,26 @@ function slashArc(f){
  };
  const base=u.kind==='brawler'?1.12:u.kind==='scout'?.94:1.18;
  const radius=base*(finisher?1.28:step===2?.9:1);
+ // Tapered, hand-painted energy ribbon: a bright inner edge and a colored outer blade.
+ // It reads as a single anime sword/impact stroke instead of a thin geometric neon ring.
+ const ribbon=(r,width,life,twist=0)=>{
+  const positions=[],colors=[],indices=[],segments=24;
+  const outer=new THREE.Color(color),inner=new THREE.Color(0xeafaff);
+  for(let i=0;i<=segments;i++){
+   const t=i/segments,a=t*Math.PI*(finisher?1.62:step===2?1.02:1.24),taper=Math.pow(Math.sin(Math.PI*t),.72),w=width*(.12+.88*taper);
+   for(let edge=0;edge<2;edge++){
+    const rr=r+(edge===0?-w:w);
+    positions.push(Math.cos(a)*rr,Math.sin(a)*rr,0);
+    const c=edge===0?inner:outer;colors.push(c.r,c.g,c.b);
+   }
+   if(i<segments){const n=i*2;indices.push(n,n+1,n+2,n+1,n+3,n+2);}
+  }
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.setIndex(indices);geo.computeVertexNormals();
+  const mesh=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.88,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
+  mesh.position.copy(f.position);mesh.position.y+=1.24+(finisher?.08:0);mesh.rotation.set(Math.PI/2,angle-.59+twist,0);mesh.scale.set(1,1,1);scene.add(mesh);effects.push({m:mesh,t:life,life,expand:true,expandSpeed:.42});
+ };
+ ribbon(radius,finisher?.22:.145,finisher?.34:.24,side*.18);
+ if(finisher)ribbon(radius*.72,.075,.29,-side*.12);
  make(radius,u.kind==='scout'?.035:.075,Math.PI*(finisher?1.65:step===2?1.05:1.28),0,finisher?1.12:.94,finisher?.42:.28,side*.18);
  if(u.kind==='brawler')make(radius*.78,.045,Math.PI*1.12,.12,.92,.24,-side*.12);
  else if(u.kind==='scout')make(radius*1.18,.022,Math.PI*.92,.18,.9,.2,side*.28);
