@@ -8387,26 +8387,6 @@ function castSkill(slot){
  for(const target of bots){if(!target.userData.alive)continue;const v=target.position.clone().sub(player.position);v.y=0;const dist=v.length();if(dist>cfg.range||dist<.01)continue;const dot=v.clone().normalize().dot(u.face);if(cfg.mode!=='area'&&dot<(cfg.mode==='cone'?.35:.18))continue;const damage=cfg.damage*(1-.18*dist/cfg.range)*(u.damageScale||1);target.userData.hp-=damage;target.userData.flash=.24;target.userData.hitReact=cfg.mode==='bash'?.4:.3;target.userData.vel.add(v.normalize().multiplyScalar(cfg.force));floatingDamage(target.position,damage,false);directionalImpact(target.position,player.position,classes[u.kind].color);impactBurst(target.position,classes[u.kind].color);if(target.userData.hp<=0){target.userData.alive=false;target.visible=false;wins++;}}
  pulse(player.position.clone().add(u.face.clone().multiplyScalar(1.1)),classes[u.kind].color);
 }
-function castSpecial(){
-  if(!player||!player.userData.alive)return;
-  const u=player.userData;
-  if(online){if(u.specialCool>0)return;u.specialCool=({brawler:7,scout:5,guardian:6}[u.kind]||6);sendNet({type:'special'});specialWave(player);u.anim=.34;return;}
-  const cfg={brawler:{cost:42,cooldown:7,radius:5.1,damage:27,force:10},scout:{cost:30,cooldown:5,radius:4.2,damage:20,force:8},guardian:{cost:36,cooldown:6,radius:4.7,damage:23,force:7}};
-  const c=cfg[u.kind]||cfg.brawler;
-  if(energy<c.cost||u.specialCool>0)return;
-  energy-=c.cost;u.specialCool=c.cooldown;u.anim=.34;if(localFirstPerson&&firstPersonRig)firstPersonRig.userData.swing=.34;specialWave(player);
-  for(const target of bots){
-   const v=target.position.clone().sub(player.position);v.y=0;const distance=v.length();
-   if(!target.userData.alive||distance>c.radius)continue;
-   const falloff=1-.28*(distance/c.radius),damage=c.damage*falloff*(u.damageScale||1);
-   target.userData.hp-=damage;target.userData.flash=.24;target.userData.hitReact=.3;
-   target.userData.vel.add((distance>.01?v.normalize():u.face.clone()).multiplyScalar(c.force*falloff));
-   floatingDamage(target.position,damage,false);directionalImpact(target.position,player.position,classes[u.kind].color);
-   impactBurst(target.position,classes[u.kind].color);
-   if(target.userData.hp<=0){target.userData.alive=false;target.visible=false;wins++;}
-  }
-  pulse(player.position.clone().add(u.face.clone().multiplyScalar(1.1)),classes[u.kind].color);
- }
 function dashTrail(f){
  const u=f.userData,back=u.face.clone().multiplyScalar(-1),color=classes[u.kind].color;
  const sideAxis=new THREE.Vector3(-u.face.z,0,u.face.x);
@@ -8428,7 +8408,6 @@ function dashTrail(f){
   effects.push({m,t:.24+Math.random()*.16,life:.4,v:velocity,spin:(Math.random()-.5)*8});
  }
 }
-function dash(){if(!player||energy<18||!player.userData.alive)return;energy-=18;dashTrail(player);if(online){sendNet({type:'dash',x:player.userData.face.x,y:-player.userData.face.z});player.userData.vel.add(player.userData.face.clone().multiplyScalar(5));}else player.userData.vel.add(player.userData.face.clone().multiplyScalar(12));pulse(player.position,0x75edff)}
 function movement(){let x=stick.x,z=stick.z;if(keys.a||keys.arrowleft)x--;if(keys.d||keys.arrowright)x++;if(keys.w||keys.arrowup)z--;if(keys.s||keys.arrowdown)z++;const forward=new THREE.Vector3(0,0,-1).applyAxisAngle(new THREE.Vector3(0,1,0),cameraYaw),right=new THREE.Vector3(1,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),cameraYaw);const v=right.multiplyScalar(x).add(forward.multiplyScalar(-z));if(v.length()>1)v.normalize();return v}
 function stepOnlineJump(f,dt){const u=f.userData;if(!u||!u.alive)return;f.position.y+=u.vel.y*dt;u.vel.y-=20*dt;if(f.position.y<=0){f.position.y=0;u.vel.y=0}u.shadow.scale.setScalar(1+f.position.y*.08)}
 function poseFighter(f,dt,walking){
