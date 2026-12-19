@@ -8391,7 +8391,8 @@ function hit(f){
   if(!t||!t.userData.alive)continue;
   const d=t.position.clone().sub(f.position);d.y=0;const len=d.length();
   if(len<2.25&&d.normalize().dot(u.face)>.05){
-   const guarded=!!t.userData.guarding;\n   const skillGuard=(t.userData.skillGuard||0)>0;
+   const guarded=!!t.userData.guarding;
+   const skillGuard=(t.userData.skillGuard||0)>0;
    const guardAge=performance.now()*.001-(t.userData.guardStarted||-99);
    const parried=guarded&&guardAge>=0&&guardAge<=.24;
    const multiplier=(finisher?1.2:step===2?.94:1)*(counterAttack?1.35:1);
