@@ -14,6 +14,23 @@ const CLASS_STATS = {
   scout: { speed: 285, attackCooldown: 420, attackRange: 105, attackPower: 470, attackDamage: 15, specialCooldown: 5000, specialRange: 145, specialPower: 780, specialDamage: 24, dashCooldown: 1550, dashCost: 18, specialCost: 30, guardDrain: 34, guardResist: 0.28, guardSpeed: 300 },
   guardian: { speed: 205, attackCooldown: 550, attackRange: 112, attackPower: 510, attackDamage: 18, specialCooldown: 6000, specialRange: 175, specialPower: 900, specialDamage: 29, dashCooldown: 2200, dashCost: 28, specialCost: 36, guardDrain: 22, guardResist: 0.14, guardSpeed: 360 }
 };
+const SKILLS = {
+  brawler: [
+    { cost: 24, cooldown: 4200, mode: "charge", range: 112, power: 650, damage: 23, knock: 1.18 },
+    { cost: 34, cooldown: 7500, mode: "area", range: 145, power: 850, damage: 29, knock: 1.25 },
+    { cost: 28, cooldown: 10000, mode: "guard", shieldMs: 2000, resist: 0.48 }
+  ],
+  scout: [
+    { cost: 20, cooldown: 3800, mode: "charge", range: 105, power: 560, damage: 19, knock: 0.92 },
+    { cost: 30, cooldown: 6500, mode: "cone", range: 170, power: 620, damage: 21, knock: 0.82 },
+    { cost: 25, cooldown: 9000, mode: "evade", evadeMs: 320, impulse: 650 }
+  ],
+  guardian: [
+    { cost: 22, cooldown: 4800, mode: "bash", range: 108, power: 520, damage: 20, knock: 1.1, stunMs: 350 },
+    { cost: 32, cooldown: 7200, mode: "area", range: 135, power: 700, damage: 25, knock: 1.18 },
+    { cost: 30, cooldown: 11000, mode: "guard", shieldMs: 2500, resist: 0.35 }
+  ]
+};
 const statsFor = player => CLASS_STATS[player.fighterClass] || CLASS_STATS.brawler;
 const rooms = new Map();
 
@@ -65,7 +82,7 @@ function startRound(room) {
   room.winnerId = null;
   room.roundPlayers = new Set(room.players.keys());
   for (const p of room.players.values()) {
-    p.hp = 100; p.alive = true; p.energy = 100; p.guarding = false; p.guardStartedAt = 0; p.stunUntil = 0; p.counterUntil = 0; p.comboStep = 0; p.comboAt = 0; p.knockX = 0; p.knockY = 0;
+    p.hp = 100; p.alive = true; p.energy = 100; p.guarding = false; p.guardStartedAt = 0; p.stunUntil = 0; p.counterUntil = 0; p.skillAt = [0, 0, 0]; p.skillGuardUntil = 0; p.skillGuardResist = 0; p.evadeUntil = 0; p.comboStep = 0; p.comboAt = 0; p.knockX = 0; p.knockY = 0;
     p.x = ARENA.x / 2 + (Math.random() - .5) * 180;
     p.y = ARENA.y / 2 + (Math.random() - .5) * 120;
     p.input = { x: 0, y: 0 };
@@ -113,7 +130,7 @@ wss.on("connection", socket => {
       if (room.players.size >= MAX_PLAYERS) return send(socket, { type: "error", message: "Raum ist voll." });
       const fighterClass = ["brawler", "scout", "guardian"].includes(msg.fighterClass) ? msg.fighterClass : "brawler";
       player = { id: randomUUID(), socket, room, name: String(msg.name || "Spieler").replace(/[<>]/g, "").slice(0, 18), fighterClass,
-        x: ARENA.x / 2 + (Math.random() - .5) * 80, y: ARENA.y / 2 + (Math.random() - .5) * 80, vx: 0, vy: 0, input: { x: 0, y: 0 }, facingX: 1, facingY: 0, attackAt: 0, specialAt: 0, dashAt: 0, jumpAt: 0, comboStep: 0, comboAt: 0, counterUntil: 0, hp: 100, alive: room.phase !== "active", energy: 100, guarding: false, guardStartedAt: 0, stunUntil: 0, score: 0, knockX: 0, knockY: 0 };
+        x: ARENA.x / 2 + (Math.random() - .5) * 80, y: ARENA.y / 2 + (Math.random() - .5) * 80, vx: 0, vy: 0, input: { x: 0, y: 0 }, facingX: 1, facingY: 0, attackAt: 0, specialAt: 0, dashAt: 0, jumpAt: 0, comboStep: 0, comboAt: 0, counterUntil: 0, skillAt: [0, 0, 0], skillGuardUntil: 0, skillGuardResist: 0, evadeUntil: 0, hp: 100, alive: room.phase !== "active", energy: 100, guarding: false, guardStartedAt: 0, stunUntil: 0, score: 0, knockX: 0, knockY: 0 };
       player.ready = false;
       room.players.set(player.id, player);
       if (!room.hostId) room.hostId = player.id;
@@ -142,6 +159,56 @@ wss.on("connection", socket => {
       if (player.room.phase !== "active" || !player.alive || !player.room.roundPlayers.has(player.id)) return;
       if (msg.enabled === true && !player.guarding) player.guardStartedAt = Date.now();
       player.guarding = msg.enabled === true && player.energy > 0;
+    } else if (msg.type === "skill") {
+      if (player.room.phase !== "active" || !player.alive || !player.room.roundPlayers.has(player.id)) return;
+      const slot = Number(msg.slot);
+      if (!Number.isInteger(slot) || slot < 1 || slot > 3) return;
+      const skill = (SKILLS[player.fighterClass] || SKILLS.brawler)[slot - 1];
+      const now = Date.now();
+      if (now - (player.skillAt[slot - 1] || 0) < skill.cooldown) return;
+      if (player.energy < skill.cost) return send(socket, { type: "error", message: `Zu wenig Energie für ${skill.mode === "guard" ? "Verteidigung" : "Fähigkeit"} (benötigt: ${skill.cost}).` });
+      player.skillAt[slot - 1] = now;
+      player.energy = Math.max(0, player.energy - skill.cost);
+      if (skill.mode === "guard") {
+        player.skillGuardUntil = now + skill.shieldMs;
+        player.skillGuardResist = skill.resist;
+      } else if (skill.mode === "evade") {
+        player.evadeUntil = now + skill.evadeMs;
+        player.knockX += player.facingX * skill.impulse;
+        player.knockY += player.facingY * skill.impulse;
+      } else {
+        if (skill.mode === "charge" || skill.mode === "bash") {
+          const impulse = skill.mode === "bash" ? 280 : 390;
+          player.knockX += player.facingX * impulse;
+          player.knockY += player.facingY * impulse;
+        }
+        for (const target of player.room.players.values()) {
+          if (target.id === player.id || !target.alive || now < (target.evadeUntil || 0)) continue;
+          const dx = target.x - player.x, dy = target.y - player.y;
+          const distance = Math.hypot(dx, dy) || 1;
+          if (distance > skill.range) continue;
+          if (skill.mode !== "area") {
+            const aimDot = (dx / distance) * player.facingX + (dy / distance) * player.facingY;
+            if (aimDot < (skill.mode === "cone" ? 0.18 : 0.42)) continue;
+          }
+          const blocked = target.guarding && target.energy > 0;
+          const perfectParry = blocked && now - (target.guardStartedAt || 0) <= 240;
+          const shielded = now < (target.skillGuardUntil || 0);
+          const damage = perfectParry ? 0 : Math.max(0, Math.round(skill.damage * (blocked ? (target.fighterClass === "guardian" ? 0.3 : 0.55) : shielded ? target.skillGuardResist : 1)));
+          const resist = blocked ? statsFor(target).guardResist : shielded ? 0.35 : 1;
+          target.hp = Math.max(0, target.hp - damage);
+          target.knockX += dx / distance * skill.power * resist * skill.knock;
+          target.knockY += dy / distance * skill.power * resist * skill.knock;
+          if (skill.stunMs && !perfectParry) target.stunUntil = Math.max(target.stunUntil, now + skill.stunMs);
+          if (perfectParry) {
+            player.stunUntil = now + 420;
+            target.counterUntil = now + 800;
+          }
+          if (target.hp === 0) target.alive = false;
+          broadcast(player.room, { type: "hit", attackerId: player.id, targetId: target.id, damage, hp: target.hp, blocked, parried: perfectParry, special: true, skill: slot, eliminated: !target.alive });
+        }
+      }
+      broadcast(player.room, { type: "combat", attacker: player.id, action: `skill${slot}`, comboStep: 0 });
     } else if (msg.type === "input") {
       if (player.room.phase !== "active" || !player.alive || !player.room.roundPlayers.has(player.id)) return;
       const x = Number(msg.x), y = Number(msg.y);
@@ -200,9 +267,10 @@ wss.on("connection", socket => {
         if (!special) { const aimDot = (dx / distance) * player.facingX + (dy / distance) * player.facingY; if (aimDot < 0.35) continue; }
         const blocked = target.guarding && target.energy > 0;
         const perfectParry = blocked && now - (target.guardStartedAt || 0) <= 240;
-        const appliedDamage = blocked
-          ? (perfectParry ? 0 : Math.max(1, Math.round(damage * (target.fighterClass === "guardian" ? 0.3 : 0.55))))
-          : damage;
+        const shielded = now < (target.skillGuardUntil || 0);
+        const appliedDamage = perfectParry ? 0 : blocked
+          ? Math.max(1, Math.round(damage * (target.fighterClass === "guardian" ? 0.3 : 0.55)))
+          : shielded ? Math.max(1, Math.round(damage * (target.skillGuardResist || 0.5))) : damage;
         const knockbackScale = blocked ? statsFor(target).guardResist : 1;
         target.knockX += dx / distance * power * knockbackScale * (!special && comboStep === 3 ? 1.28 : 1);
         target.knockY += dy / distance * power * knockbackScale;
