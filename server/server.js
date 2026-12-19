@@ -16,22 +16,22 @@ const CLASS_STATS = {
 };
 const SKILLS = {
   brawler: [
-    { cost: 24, cooldown: 4200, mode: "charge", range: 112, power: 650, damage: 23, knock: 1.18 },
-    { cost: 34, cooldown: 7500, mode: "area", range: 145, power: 850, damage: 29, knock: 1.25 },
+    { cost: 24, cooldown: 4200, mode: "charge", range: 78, power: 650, damage: 23, knock: 1.18 },
+    { cost: 34, cooldown: 7500, mode: "area", range: 99, power: 850, damage: 29, knock: 1.25 },
     { cost: 28, cooldown: 10000, mode: "guard", shieldMs: 2000, resist: 0.48 },
-    { cost: 18, cooldown: 2800, mode: "cone", range: 92, power: 390, damage: 15, knock: 0.78 }
+    { cost: 18, cooldown: 2800, mode: "cone", range: 54, power: 390, damage: 15, knock: 0.78 }
   ],
   scout: [
-    { cost: 20, cooldown: 3800, mode: "charge", range: 105, power: 560, damage: 19, knock: 0.92 },
-    { cost: 30, cooldown: 6500, mode: "cone", range: 170, power: 620, damage: 21, knock: 0.82 },
+    { cost: 20, cooldown: 3800, mode: "charge", range: 72, power: 560, damage: 19, knock: 0.92 },
+    { cost: 30, cooldown: 6500, mode: "cone", range: 109, power: 620, damage: 21, knock: 0.82 },
     { cost: 25, cooldown: 9000, mode: "evade", evadeMs: 320, impulse: 650 },
-    { cost: 16, cooldown: 2200, mode: "cone", range: 86, power: 330, damage: 13, knock: 0.72 }
+    { cost: 16, cooldown: 2200, mode: "cone", range: 51, power: 330, damage: 13, knock: 0.72 }
   ],
   guardian: [
-    { cost: 22, cooldown: 4800, mode: "bash", range: 108, power: 520, damage: 20, knock: 1.1, stunMs: 350 },
-    { cost: 32, cooldown: 7200, mode: "area", range: 135, power: 700, damage: 25, knock: 1.18 },
+    { cost: 22, cooldown: 4800, mode: "bash", range: 72, power: 520, damage: 20, knock: 1.1, stunMs: 350 },
+    { cost: 32, cooldown: 7200, mode: "area", range: 92, power: 700, damage: 25, knock: 1.18 },
     { cost: 30, cooldown: 11000, mode: "guard", shieldMs: 2500, resist: 0.35 },
-    { cost: 20, cooldown: 3200, mode: "cone", range: 102, power: 440, damage: 18, knock: 0.92 }
+    { cost: 20, cooldown: 3200, mode: "cone", range: 60, power: 440, damage: 18, knock: 0.92 }
   ]
 };
 const statsFor = player => CLASS_STATS[player.fighterClass] || CLASS_STATS.brawler;
@@ -177,8 +177,8 @@ wss.on("connection", socket => {
         player.skillGuardResist = skill.resist;
       } else if (skill.mode === "evade") {
         player.evadeUntil = now + skill.evadeMs;
-        player.knockX += player.facingX * skill.impulse;
-        player.knockY += player.facingY * skill.impulse;
+        player.knockX -= player.facingX * skill.impulse;
+        player.knockY -= player.facingY * skill.impulse;
       } else {
         if (skill.mode === "charge" || skill.mode === "bash") {
           const impulse = skill.mode === "bash" ? 280 : 390;
@@ -223,28 +223,6 @@ wss.on("connection", socket => {
       const aimX = Number(msg.aimX), aimY = Number(msg.aimY), aimLength = Math.hypot(aimX, aimY);
        if (Number.isFinite(aimX) && Number.isFinite(aimY) && aimLength > 0.1) { player.facingX = aimX / aimLength; player.facingY = aimY / aimLength; }
        else if (length > 0.1) { player.facingX = x / length; player.facingY = y / length; }
-    } else if (msg.type === "jump") {
-      if (player.room.phase !== "active" || !player.alive || !player.room.roundPlayers.has(player.id)) return;
-      const now = Date.now();
-      if (now - player.jumpAt < 650) return;
-      player.jumpAt = now;
-      broadcast(player.room, { type: "jump", playerId: player.id });
-    } else if (msg.type === "dash") {
-      if (player.room.phase !== "active" || !player.alive || !player.room.roundPlayers.has(player.id)) return;
-      const now = Date.now();
-      const dashStats = statsFor(player);
-      const cooldown = dashStats.dashCooldown;
-      if (now - player.dashAt < cooldown) return;
-      if (player.energy < dashStats.dashCost) return send(socket, { type: "error", message: `Zu wenig Energie für Dash (benötigt: ${dashStats.dashCost}).` });
-      const x = Number(msg.x), y = Number(msg.y);
-      if (!Number.isFinite(x) || !Number.isFinite(y)) return;
-      const length = Math.hypot(x, y);
-      if (length < 0.1) return;
-      player.dashAt = now;
-      player.energy = Math.max(0, player.energy - dashStats.dashCost);
-      player.knockX += x / length * 520;
-      player.knockY += y / length * 520;
-      broadcast(player.room, { type: "dash", playerId: player.id });
     } else if (msg.type === "attack" || msg.type === "special") {
       if (player.room.phase !== "active" || !player.alive || !player.room.roundPlayers.has(player.id)) return;
       const now = Date.now();
@@ -263,7 +241,7 @@ wss.on("connection", socket => {
       const power = special ? stats.specialPower : stats.attackPower;
       const damage = special ? stats.specialDamage : Math.round(stats.attackDamage * comboMultiplier);
       for (const target of player.room.players.values()) {
-        if (target.id === player.id || !target.alive) continue;
+        if (target.id === player.id || !target.alive || now < (target.evadeUntil || 0)) continue;
         const dx = target.x - player.x, dy = target.y - player.y;
         const distance = Math.hypot(dx, dy) || 1;
         if (distance > range) continue;
