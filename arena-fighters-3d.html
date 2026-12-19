@@ -57,7 +57,7 @@ input:focus{border-color:#d6bd8b!important;box-shadow:0 0 0 2px #d6bd8b33}
 #rotateNotice h2{font-size:21px;letter-spacing:.1em;margin:0 0 10px;color:#f4e5c7;}
 #rotateNotice p{font-size:14px;line-height:1.55;margin:0;color:#d1ddda;}
 @keyframes phoneTurn{0%,15%{transform:rotate(0)}65%,85%{transform:rotate(90deg)}100%{transform:rotate(90deg)}}
-@media screen and (orientation:portrait) and (max-width:900px){#rotateNotice{display:grid;}#top,#bottom,#help,#intro{visibility:hidden!important;}}
+@media screen and (orientation:portrait) and (max-width:900px){body.game-active #rotateNotice{display:grid;}body.game-active #top,body.game-active #bottom,body.game-active #help{visibility:hidden!important;}}
 </style></head><body>
 <div id="game"></div><div id="rotateNotice" role="status" aria-live="polite"><div class="rotateCard"><span class="rotateIcon" aria-hidden="true">📱</span><h2>BITTE QUERFORMAT</h2><p>CHAOS ARENA ist für das Spielen im Querformat optimiert.<br>Drehe dein iPhone, um weiterzuspielen.</p></div></div><div id="top"><div class="panel"><div id="brand">CHAOS ARENA / 3D FIGHTERS</div><div id="sub">ECHTE 3D-KÄMPFER · PROTOTYP</div></div><div class="panel" id="stats">ONLINE ARENA<br>SPIELER: –<br>STATUS: BEREIT</div></div>
 <div id="help">ONLINE: STICK + BLICK ZIEHEN · HIT · JUMP · DASH · BLOCK · SPECIAL</div>
@@ -9520,5 +9520,9 @@ if(!animationFrameId)animate();
  }
  setTimeout(function(){refresh();if(!interval)interval=setInterval(refresh,750);},9000);
 })();
+</script>
+<script>
+// Keep the start/lobby screen usable in either orientation; require landscape only after entering a match.
+(()=>{const intro=document.getElementById('intro');if(!intro)return;const sync=()=>document.body.classList.toggle('game-active',getComputedStyle(intro).display==='none');new MutationObserver(sync).observe(intro,{attributes:true,attributeFilter:['style','class']});sync();})();
 </script>
 </body></html>
