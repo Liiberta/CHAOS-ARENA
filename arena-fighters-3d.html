@@ -8460,8 +8460,10 @@ function poseFighter(f,dt,walking){
  u.flash=Math.max(0,(u.flash||0)-dt);u.hitReact=Math.max(0,(u.hitReact||0)-dt);u.hitReactHeavy=Math.max(0,(u.hitReactHeavy||0)-dt);
  const t=clock.elapsedTime,scout=u.kind==='scout',guardian=u.kind==='guardian',brawler=u.kind==='brawler';
  const speed=scout?12:brawler?8.5:7.2;
- const gait=walking?Math.sin(t*speed):Math.sin(t*1.7+(guardian?1.1:0))*.035;
- const gait2=walking?Math.cos(t*speed):0;
+ u.moveBlend=THREE.MathUtils.damp(u.moveBlend||0,walking?1:0,walking?11:14,dt);
+ const idleGait=Math.sin(t*1.7+(guardian?1.1:0))*.035;
+ const gait=THREE.MathUtils.lerp(idleGait,Math.sin(t*speed),u.moveBlend);
+ const gait2=Math.cos(t*speed)*u.moveBlend;
  const duration=u.comboStep===3?.4:.3;
  const phase=u.anim>0?THREE.MathUtils.clamp(1-u.anim/duration,0,1):1;
  const attack=u.anim>0?Math.sin(phase*Math.PI):0;
@@ -8473,7 +8475,7 @@ function poseFighter(f,dt,walking){
  const anticipation=u.anim>0&&phase<.28?(1-phase/.28):0;
  const followThrough=u.anim>0&&phase>.68?(phase-.68)/.32:0;
  const classGuard=guardian?1.18:1,classWindup=brawler?1.05:scout?.7:1.2;
- const bob=walking?Math.abs(gait)*.045:Math.sin(t*2.1)*.018;
+ const bob=THREE.MathUtils.lerp(Math.sin(t*2.1)*.018,Math.abs(gait)*.045,u.moveBlend);
  u.legs[0].rotation.x=gait*.48+stagger*(.22+heavy*.16)-attack*.22*drive+guard*.08+evade*.48;
  u.legs[1].rotation.x=-gait*.48-stagger*(.22+heavy*.16)+attack*.14*drive-guard*.08-evade*.34;
  u.legs[0].rotation.z=walking?gait2*.045:0;
@@ -8509,7 +8511,7 @@ if(arenaDistance>10.35){
  if(outward>0){u.vel.x-=nx*outward;u.vel.z-=nz*outward;}
 }
 f.position.x=THREE.MathUtils.clamp(f.position.x,-10.35,10.35);f.position.z=THREE.MathUtils.clamp(f.position.z,-10.35,10.35);
-const walking=move&&move.lengthSq()>.01;poseFighter(f,dt,walking);f.rotation.y=Math.atan2(u.face.x,u.face.z);u.shadow.scale.setScalar(1+f.position.y*.08)}
+const walking=move&&move.lengthSq()>.01;poseFighter(f,dt,walking);const targetYaw=Math.atan2(u.face.x,u.face.z),yawDelta=Math.atan2(Math.sin(targetYaw-f.rotation.y),Math.cos(targetYaw-f.rotation.y));f.rotation.y+=yawDelta*(1-Math.exp(-14*dt));u.shadow.scale.setScalar(1+f.position.y*.08)}
 let localRoundClearTimer=0;
 function clearLocalBots(){
  bots.forEach(b=>{scene.remove(b);b.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if(m.map)m.map.dispose();m.dispose()})}})});
