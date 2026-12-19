@@ -195,7 +195,7 @@ wss.on("connection", socket => {
             if (aimDot < (skill.mode === "cone" ? 0.18 : 0.42)) continue;
           }
           const blocked = target.guarding && target.energy > 0;
-          const perfectParry = blocked && now - (target.guardStartedAt || 0) <= 240;
+          const perfectParry = blocked && now - (target.guardStartedAt || 0) <= 210;
           const shielded = now < (target.skillGuardUntil || 0);
           const damage = perfectParry ? 0 : Math.max(0, Math.round(skill.damage * (blocked ? (target.fighterClass === "guardian" ? 0.3 : 0.55) : shielded ? target.skillGuardResist : 1)));
           const resist = blocked ? statsFor(target).guardResist : shielded ? 0.35 : 1;
@@ -204,8 +204,8 @@ wss.on("connection", socket => {
           target.knockY += dy / distance * skill.power * resist * skill.knock;
           if (skill.stunMs && !perfectParry) target.stunUntil = Math.max(target.stunUntil, now + skill.stunMs);
           if (perfectParry) {
-            player.stunUntil = now + 420;
-            target.counterUntil = now + 800;
+            player.stunUntil = now + 460;
+            target.counterUntil = now + 900;
           }
           if (target.hp === 0) target.alive = false;
           broadcast(player.room, { type: "hit", attackerId: player.id, targetId: target.id, damage, hp: target.hp, blocked, parried: perfectParry, special: true, skill: slot, eliminated: !target.alive });
@@ -247,7 +247,7 @@ wss.on("connection", socket => {
         if (distance > range) continue;
         if (!special) { const aimDot = (dx / distance) * player.facingX + (dy / distance) * player.facingY; if (aimDot < 0.35) continue; }
         const blocked = target.guarding && target.energy > 0;
-        const perfectParry = blocked && now - (target.guardStartedAt || 0) <= 240;
+        const perfectParry = blocked && now - (target.guardStartedAt || 0) <= 210;
         const shielded = now < (target.skillGuardUntil || 0);
         const appliedDamage = perfectParry ? 0 : blocked
           ? Math.max(1, Math.round(damage * (target.fighterClass === "guardian" ? 0.3 : 0.55)))
@@ -260,8 +260,8 @@ wss.on("connection", socket => {
           if (target.energy <= 0) target.guarding = false;
         }
         if (perfectParry) {
-          player.stunUntil = now + 420;
-          target.counterUntil = now + 800;
+          player.stunUntil = now + 460;
+          target.counterUntil = now + 900;
           player.knockX -= target.facingX * 180;
           player.knockY -= target.facingY * 180;
         }
