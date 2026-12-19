@@ -10,28 +10,28 @@ const TICK_RATE = 20;
 const MAX_PLAYERS = 4;
 const ARENA = { x: 900, y: 600, radius: 250 };
 const CLASS_STATS = {
-  brawler: { speed: 230, attackCooldown: 720, attackRange: 115, attackPower: 700, attackDamage: 22, specialCooldown: 7000, specialRange: 210, specialPower: 1050, specialDamage: 34, dashCooldown: 2200, dashCost: 28, specialCost: 42, guardDrain: 34, guardResist: 0.28, guardSpeed: 300 },
-  scout: { speed: 285, attackCooldown: 420, attackRange: 105, attackPower: 470, attackDamage: 15, specialCooldown: 5000, specialRange: 145, specialPower: 780, specialDamage: 24, dashCooldown: 1550, dashCost: 18, specialCost: 30, guardDrain: 34, guardResist: 0.28, guardSpeed: 300 },
-  guardian: { speed: 205, attackCooldown: 550, attackRange: 112, attackPower: 510, attackDamage: 18, specialCooldown: 6000, specialRange: 175, specialPower: 900, specialDamage: 29, dashCooldown: 2200, dashCost: 28, specialCost: 36, guardDrain: 22, guardResist: 0.14, guardSpeed: 360 }
+  brawler: { speed: 230, attackCooldown: 720, attackRange: 115, attackPower: 135, attackDamage: 22, specialCooldown: 7000, specialRange: 210, specialPower: 220, specialDamage: 34, dashCooldown: 2200, dashCost: 28, specialCost: 42, guardDrain: 34, guardResist: 0.28, guardSpeed: 300 },
+  scout: { speed: 285, attackCooldown: 420, attackRange: 105, attackPower: 95, attackDamage: 15, specialCooldown: 5000, specialRange: 145, specialPower: 160, specialDamage: 24, dashCooldown: 1550, dashCost: 18, specialCost: 30, guardDrain: 34, guardResist: 0.28, guardSpeed: 300 },
+  guardian: { speed: 205, attackCooldown: 550, attackRange: 112, attackPower: 110, attackDamage: 18, specialCooldown: 6000, specialRange: 175, specialPower: 190, specialDamage: 29, dashCooldown: 2200, dashCost: 28, specialCost: 36, guardDrain: 22, guardResist: 0.14, guardSpeed: 360 }
 };
 const SKILLS = {
   brawler: [
-    { cost: 24, cooldown: 4200, mode: "charge", range: 78, power: 650, damage: 23, knock: 1.18 },
-    { cost: 34, cooldown: 7500, mode: "area", range: 99, power: 850, damage: 29, knock: 1.25 },
+    { cost: 24, cooldown: 4200, mode: "charge", range: 78, power: 180, damage: 23, knock: 1.18 },
+    { cost: 34, cooldown: 7500, mode: "area", range: 99, power: 240, damage: 29, knock: 1.25 },
     { cost: 28, cooldown: 10000, mode: "guard", shieldMs: 2000, resist: 0.48 },
-    { cost: 18, cooldown: 2800, mode: "cone", range: 54, power: 390, damage: 15, knock: 0.78 }
+    { cost: 18, cooldown: 2800, mode: "cone", range: 54, power: 110, damage: 15, knock: 0.78 }
   ],
   scout: [
-    { cost: 20, cooldown: 3800, mode: "charge", range: 72, power: 560, damage: 19, knock: 0.92 },
-    { cost: 30, cooldown: 6500, mode: "cone", range: 109, power: 620, damage: 21, knock: 0.82 },
-    { cost: 25, cooldown: 9000, mode: "evade", evadeMs: 320, impulse: 650 },
-    { cost: 16, cooldown: 2200, mode: "cone", range: 51, power: 330, damage: 13, knock: 0.72 }
+    { cost: 20, cooldown: 3800, mode: "charge", range: 72, power: 150, damage: 19, knock: 0.92 },
+    { cost: 30, cooldown: 6500, mode: "cone", range: 109, power: 165, damage: 21, knock: 0.82 },
+    { cost: 25, cooldown: 9000, mode: "evade", evadeMs: 320, impulse: 210 },
+    { cost: 16, cooldown: 2200, mode: "cone", range: 51, power: 100, damage: 13, knock: 0.72 }
   ],
   guardian: [
-    { cost: 22, cooldown: 4800, mode: "bash", range: 72, power: 520, damage: 20, knock: 1.1, stunMs: 350 },
-    { cost: 32, cooldown: 7200, mode: "area", range: 92, power: 700, damage: 25, knock: 1.18 },
+    { cost: 22, cooldown: 4800, mode: "bash", range: 72, power: 160, damage: 20, knock: 1.1, stunMs: 350 },
+    { cost: 32, cooldown: 7200, mode: "area", range: 92, power: 210, damage: 25, knock: 1.18 },
     { cost: 30, cooldown: 11000, mode: "guard", shieldMs: 2500, resist: 0.35 },
-    { cost: 20, cooldown: 3200, mode: "cone", range: 60, power: 440, damage: 18, knock: 0.92 }
+    { cost: 20, cooldown: 3200, mode: "cone", range: 60, power: 130, damage: 18, knock: 0.92 }
   ]
 };
 const statsFor = player => CLASS_STATS[player.fighterClass] || CLASS_STATS.brawler;
@@ -181,7 +181,7 @@ wss.on("connection", socket => {
         player.knockY -= player.facingY * skill.impulse;
       } else {
         if (skill.mode === "charge" || skill.mode === "bash") {
-          const impulse = skill.mode === "bash" ? 280 : 390;
+          const impulse = skill.mode === "bash" ? 95 : 145;
           player.knockX += player.facingX * impulse;
           player.knockY += player.facingY * impulse;
         }
