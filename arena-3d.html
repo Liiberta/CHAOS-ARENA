@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>CHAOS ARENA — Inseln des Gleichgewichts</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07101d;font-family:Inter,ui-sans-serif,system-ui,Arial;color:#f4f8ff}#game{position:fixed;inset:0}canvas{display:block}
+#brand{position:fixed;top:20px;left:22px;pointer-events:none;text-shadow:0 2px 18px #0008}#brand strong{display:block;font-size:clamp(18px,3vw,27px);letter-spacing:.14em}#brand span{font-size:11px;letter-spacing:.24em;color:#9eb6d1}
+#hud{position:fixed;top:20px;right:20px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;max-width:min(680px,calc(100vw - 190px))}.pill{background:#071526bb;border:1px solid #ffffff25;border-radius:14px;padding:10px 14px;backdrop-filter:blur(12px);font-size:13px}.pill b{color:#7fe9ff}
+#mission{position:fixed;left:22px;bottom:22px;max-width:330px;background:#071526c9;border:1px solid #ffffff24;border-radius:16px;padding:14px 17px;backdrop-filter:blur(14px)}#mission h2{font-size:12px;letter-spacing:.16em;margin:0 0 7px;color:#7fe9ff}#mission p{font-size:13px;line-height:1.5;margin:0;color:#d4e1f1}#progress{height:5px;background:#ffffff20;border-radius:8px;margin-top:12px;overflow:hidden}#bar{height:100%;width:0;background:linear-gradient(90deg,#50d9ff,#ff9b50);transition:width .25s}
+#hint{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#071526c9;border:1px solid #ffffff25;border-radius:12px;padding:10px 15px;font-size:12px;color:#d6e5f6;white-space:nowrap}
+#start{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at center,#102c43a8,#050b16eF);z-index:5;transition:opacity .5s}#start.hidden{opacity:0;pointer-events:none}.panel{width:min(520px,calc(100% - 34px));padding:32px;border:1px solid #ffffff28;border-radius:24px;background:#091729eF;box-shadow:0 25px 100px #0008;text-align:center}.eyebrow{font-size:10px;letter-spacing:.3em;color:#7fe9ff}.panel h1{font-size:clamp(28px,6vw,48px);line-height:1.02;letter-spacing:.08em;margin:14px 0}.panel p{color:#b6c8dc;line-height:1.6;font-size:14px}.panel button{margin-top:14px;border:0;border-radius:12px;padding:14px 25px;background:linear-gradient(100deg,#54dfff,#ff9c5b);color:#06111e;font-weight:900;letter-spacing:.12em;cursor:pointer}.controls{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;font-size:11px;color:#9fb3ca;margin-top:18px}
+#toast{position:fixed;top:27%;left:50%;transform:translate(-50%,-10px);opacity:0;padding:12px 18px;border-radius:12px;background:#071526eF;border:1px solid #ffffff30;font-size:14px;transition:.3s;pointer-events:none}#toast.show{opacity:1;transform:translate(-50%,0)}
+#mobile{display:none;position:fixed;bottom:24px;right:18px;gap:9px}#mobile button{width:54px;height:54px;border-radius:50%;border:1px solid #ffffff50;background:#071526bb;color:white;font-size:20px;touch-action:none}
+@media(max-width:700px){#brand{top:12px;left:13px}#hud{top:12px;right:12px;max-width:calc(100vw - 150px);gap:6px}.pill{padding:7px 8px;font-size:10px}#mission{left:12px;bottom:12px;max-width:235px;padding:10px 12px}#hint{bottom:105px;font-size:10px}#mobile{display:flex}.panel{padding:24px 20px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="brand"><strong>CHAOS ARENA</strong><span>ISLANDS OF BALANCE · PROTOTYP 01</span></div>
+<div id="hud"><div class="pill">ENERGIE <b id="score">0 / 5</b></div><div class="pill">ZEIT <b id="time">90</b></div><div class="pill">WELT-EVENT <b id="event">RUHIG</b></div><div class="pill">INSELN <b id="islandScore">0</b></div><div class="pill">CHECKPOINT <b id="checkpoint">HAUPTINSEL</b></div></div>
+<div id="mission"><h2>DEINE MISSION</h2><p id="objective">Sammle fünf Energiekristalle und bringe sie zum Resonanz-Tor in der Mitte.</p><div id="progress"><div id="bar"></div></div></div>
+<div id="hint">WASD bewegen · Leertaste springen · Elementringe laden sichtbar auf – dann ausweichen · Maus ziehen: Kamera drehen</div>
+<div id="toast"></div>
+<div id="mobile"><button data-k="w">▲</button><button data-k="a">◀</button><button data-k="s">▼</button><button data-k="d">▶</button><button data-k=" ">⤒</button></div>
+<div id="start"><div class="panel"><div class="eyebrow">EINE NEUE WELT ERWACHT</div><h1>INSELN DES<br>GLEICHGEWICHTS</h1><p>Eine schwebende Welt zwischen Wasser und Feuer. Beobachte die leuchtenden Elementringe, weiche den Strömen aus und bringe die Energie zurück zum Resonanz-Tor.</p><div class="controls"><span>WASD · BEWEGEN</span><span>SPACE · SPRINGEN</span><span>MAUS · UMSCHAUEN</span></div><button id="play">ARENA BETRETEN</button></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const mount=document.querySelector('#game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x071526);scene.fog=new THREE.FogExp2(0x071526,.018);
+const camera=new THREE.PerspectiveCamera(62, innerWidth/innerHeight,.1,180);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0x9bdcff,0x18202d,2.1));
+const sun=new THREE.DirectionalLight(0xffe4c2,3.2);sun.position.set(-12,22,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
+const mat=(c,rough=.7,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});
+const waterMat=new THREE.MeshStandardMaterial({color:0x087dba,roughness:.22,metalness:.3,emissive:0x032d55,emissiveIntensity:.6});
+const fireMat=new THREE.MeshStandardMaterial({color:0xff672d,roughness:.35,emissive:0xb72d08,emissiveIntensity:1.4});
+const stone=mat(0x34495a),edge=mat(0x607d8e,.55,.3),grass=mat(0x315d58),dark=mat(0x14293a);
+function box(parent,x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function sphere(parent,x,y,z,r,m){const o=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
+function cylinder(parent,x,y,z,rt,rb,h,m,n=12){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
+// Main floating island and layered rocky underside
+const world=new THREE.Group();scene.add(world);
+const base=new THREE.Mesh(new THREE.CylinderGeometry(18,14,3.8,64),stone);base.position.y=-1.9;base.receiveShadow=true;base.castShadow=true;world.add(base);
+const top=new THREE.Mesh(new THREE.CylinderGeometry(18,18,0.65,64),grass);top.position.y=.12;top.receiveShadow=true;world.add(top);
+for(let i=0;i<18;i++){let a=i*Math.PI*2/18;let r=15.8;const b=box(world,Math.cos(a)*r,-3.3,Math.sin(a)*r,2.5,2.5,2.5, i%2?stone:dark);b.rotation.set(.2*i,.3*i,.1*i)}
+// Floating rock formations
+const platforms=[];
+const targetRings=[];
+function platform(x,y,z,r,phase=0){const g=new THREE.Group();g.position.set(x,y,z);world.add(g);const d=new THREE.Mesh(new THREE.CylinderGeometry(r,r*.8,1.3,8),edge);d.castShadow=true;d.receiveShadow=true;g.add(d);const cap=new THREE.Mesh(new THREE.CylinderGeometry(r*.96,r*.96,.22,8),grass);cap.position.y=.72;cap.receiveShadow=true;g.add(cap);const targetRing=new THREE.Mesh(new THREE.TorusGeometry(r*.72,.11,10,40),new THREE.MeshStandardMaterial({color:0xffdf75,emissive:0xc58b18,emissiveIntensity:1.5,transparent:true,opacity:.95}));targetRing.rotation.x=Math.PI/2;targetRing.position.y=.9;targetRing.visible=false;g.add(targetRing);targetRings.push(targetRing);platforms.push({g,x,y,z,phase,r,kind:platforms.length,lastPulse:-1});return g}
+platform(-10,2,-7,4,.2);platform(10,2,-8,4,1.8);platform(-11,3,8,3.5,2.7);platform(11,2.5,8,3.6,4);platform(0,4,-14,3.3,5);
+for(const p of platforms){const crystal=sphere(p.g,0,1.35,0,.35,mat(0x8beaff,.2,.6));crystal.material.emissive=new THREE.Color(0x159bd8);crystal.material.emissiveIntensity=1.8;}
+// Elemental channels crossing the island
+const water=new THREE.Mesh(new THREE.TorusGeometry(12,.42,12,100),waterMat);water.rotation.x=Math.PI/2;water.position.y=.52;world.add(water);
+const fire=new THREE.Mesh(new THREE.TorusGeometry(7.5,.32,10,80),fireMat);fire.rotation.x=Math.PI/2;fire.position.y=.56;world.add(fire);
+const vents=[];for(let i=0;i<6;i++){let a=i*Math.PI/3;let x=Math.cos(a)*10,z=Math.sin(a)*10;const v=new THREE.Group();v.position.set(x,.5,z);world.add(v);cylinder(v,0,.15,0,.8,.95,.3,dark);const flame=sphere(v,0,.8,0,.45,fireMat);flame.scale.y=1.5;vents.push({v,flame,phase:i});}
+// Central resonator
+const gate=new THREE.Group();world.add(gate);cylinder(gate,0,.65,0,2.2,2.5,.5,dark,32);const ring=new THREE.Mesh(new THREE.TorusGeometry(1.75,.16,16,64),mat(0x77eaff,.25,.6));ring.position.y=2.2;gate.add(ring);const ring2=new THREE.Mesh(new THREE.TorusGeometry(1.2,.09,12,48),mat(0xffa05d,.25,.5));ring2.position.y=2.2;gate.add(ring2);const core=sphere(gate,0,2.2,0,.65,mat(0x9ceeff,.15,.4));core.material.emissive=new THREE.Color(0x26aaff);core.material.emissiveIntensity=2.2;
+// A timed rift event warns players before a dangerous energy strike.
+const rift=new THREE.Group();world.add(rift);const riftRing=new THREE.Mesh(new THREE.TorusGeometry(2.5,.12,12,48),new THREE.MeshStandardMaterial({color:0xff7b45,emissive:0xd43c16,emissiveIntensity:2}));riftRing.rotation.x=Math.PI/2;rift.add(riftRing);const riftBeam=new THREE.Mesh(new THREE.CylinderGeometry(.22,.75,12,16,1,true),new THREE.MeshBasicMaterial({color:0xff7847,transparent:true,opacity:.32,side:THREE.DoubleSide}));riftBeam.position.y=6;rift.add(riftBeam);rift.visible=false;let riftCycle=-1,riftX=0,riftZ=0,lastRiftHit=-1;
+// Rotating resonance sweep: a readable, jumpable arena obstacle
+const sweepPivot=new THREE.Group();sweepPivot.position.y=1.05;world.add(sweepPivot);
+const sweepMat=new THREE.MeshStandardMaterial({color:0x7feaff,emissive:0x168acb,emissiveIntensity:2.1,metalness:.45,roughness:.25});
+const sweep=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,10.8,16),sweepMat);sweep.rotation.z=Math.PI/2;sweep.position.x=5.4;sweep.castShadow=true;sweepPivot.add(sweep);
+const sweepGlow=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,10.8,12),new THREE.MeshBasicMaterial({color:0x36bfff,transparent:true,opacity:.12}));sweepGlow.rotation.z=Math.PI/2;sweepGlow.position.x=5.4;sweepPivot.add(sweepGlow);
+// Decorative pillars
+for(let i=0;i<8;i++){let a=i*Math.PI/4;let x=Math.cos(a)*16,z=Math.sin(a)*16;cylinder(world,x,.9,z,.32,.5,2,edge,8);sphere(world,x,2.1,z,.23,i%2?waterMat:fireMat)}
+// Sky particles and stars
+const stars=new THREE.BufferGeometry(),pts=[];for(let i=0;i<500;i++){let a=Math.random()*Math.PI*2,r=25+Math.random()*65;pts.push(Math.cos(a)*r,Math.random()*55-8,Math.sin(a)*r)}stars.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));scene.add(new THREE.Points(stars,new THREE.PointsMaterial({color:0xa8dfff,size:.12,transparent:true,opacity:.8})));
+// Player avatar, intentionally original abstract explorer
+const player=new THREE.Group();scene.add(player);player.position.set(0,.6,13);
+const bodyMat=mat(0xe4f3ff,.35,.15),accent=mat(0x35c9e8,.3,.3),visor=mat(0x102e43,.18,.4);
+const torso=sphere(player,0,1.15,0,.58,bodyMat);torso.scale.set(.72,1.05,.55);
+const head=sphere(player,0,2.05,0,.42,bodyMat);const face=box(player,0,2.08,.365,.43,.16,.08,visor);const fin=box(player,0,1.42,-.45,.12,.8,.12,accent);fin.rotation.x=-.25;
+for(let s of [-1,1]){const arm=sphere(player,s*.52,1.28,0,.19,accent);arm.scale.set(.7,1.7,.7);const foot=sphere(player,s*.22,.25,.1,.22,visor);foot.scale.set(1,.7,1.4)}
+const halo=new THREE.Mesh(new THREE.TorusGeometry(.58,.055,8,32),accent);halo.position.y=2.55;halo.rotation.x=Math.PI/2;player.add(halo);
+const shadow=new THREE.Mesh(new THREE.CircleGeometry(.65,24),new THREE.MeshBasicMaterial({color:0x020810,transparent:true,opacity:.35}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.03;player.add(shadow);
+// Energy fragments, placed on the routes
+const shards=[];const shardMat=mat(0x9af5ff,.16,.5);shardMat.emissive=new THREE.Color(0x27baff);shardMat.emissiveIntensity=2;
+const positions=[[-8,3.65,-6],[9,3.65,-7],[-10,4.65,8],[10,4.15,8],[0,5.65,-14],[0,.9,10],[14,.9,0],[-14,.9,0]];
+for(const [x,y,z] of positions){const g=new THREE.Group();g.position.set(x,y,z);world.add(g);const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.55,0),shardMat);gem.rotation.z=.2;g.add(gem);const glow=new THREE.Mesh(new THREE.TorusGeometry(.65,.035,8,24),waterMat);glow.rotation.x=Math.PI/2;g.add(glow);shards.push({g,gem,baseY:y,active:true});}
+const keys={};let started=false,score=0,time=90,elapsed=0,camYaw=0,camPitch=.32,velocityY=0,onGround=true,won=false,toastTimer=0,lastSweepHit=-10,islandPoints=0,islandCycle=-1,islandAwarded=-1,lastElementHit=-1;
+const scoreEl=document.querySelector('#score'),timeEl=document.querySelector('#time'),eventEl=document.querySelector('#event'),islandScoreEl=document.querySelector('#islandScore'),checkpointEl=document.querySelector('#checkpoint'),bar=document.querySelector('#bar'),objective=document.querySelector('#objective'),toast=document.querySelector('#toast');
+function say(t){toast.textContent=t;toast.classList.add('show');toastTimer=2}
+function updateScore(){scoreEl.textContent=score+' / 5';bar.style.width=(score/5*100)+'%'}
+function collect(){for(const s of shards){if(!s.active)continue;const dx=player.position.x-s.g.position.x,dz=player.position.z-s.g.position.z,dy=player.position.y-s.g.position.y;if(dx*dx+dz*dz<(standingPlatform?.kind===2?3.2:2.1)&&Math.abs(dy)<(standingPlatform?.kind===2?3.2:2.6)){s.active=false;s.g.visible=false;score++;updateScore();say('Energie aufgenommen · '+score+'/5');if(score>=5)objective.textContent='Geschafft! Kehre zum Resonanz-Tor in der Mitte zurück.';}}}
+function finish(){if(score>=5&&Math.hypot(player.position.x,player.position.z)<2.7){won=true;objective.textContent='Das Gleichgewicht ist wiederhergestellt. Du hast die Arena gemeistert!';say('RESONANZ HERGESTELLT · ARENA GESCHAFFT');document.querySelector('#mission h2').textContent='MISSION ERFÜLLT';}}
+let checkpoint={x:0,y:.62,z:13,platform:null},checkpointName="Hauptinsel",standingPlatform=null;function respawnAtCheckpoint(){const p=checkpoint.platform,y=p?p.g.position.y+.84:checkpoint.y;player.position.set(p?p.g.position.x:checkpoint.x,y,p?p.g.position.z:checkpoint.z);velocityY=0;onGround=true;standingPlatform=p||null;}let dragging=false,lastX=0,lastY=0;renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointerup',()=>dragging=false);renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;camYaw-=(e.clientX-lastX)*.006;camPitch=Math.max(.12,Math.min(.75,camPitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY});
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.code==='Space'){keys.space=true;e.preventDefault()}});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.code==='Space')keys.space=false});
+document.querySelectorAll('#mobile button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+document.querySelector('#play').addEventListener('click',()=>{started=true;elapsed=0;document.querySelector('#start').classList.add('hidden');renderer.domElement.requestPointerLock?.()});
+document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement===renderer.domElement){document.addEventListener('mousemove',lockMove)}else document.removeEventListener('mousemove',lockMove)});
+function lockMove(e){camYaw-=e.movementX*.0025;camPitch=Math.max(.12,Math.min(.75,camPitch+e.movementY*.0015))}
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);elapsed+=dt;
+water.rotation.z+=dt*.08;fire.rotation.z-=dt*.12;sweepPivot.rotation.y+=dt*.72;ring.rotation.y+=dt*.5;ring2.rotation.y-=dt*.7;core.rotation.y+=dt*.8;halo.rotation.z+=dt*.7;
+platforms.forEach((p,i)=>{p.prevY=p.g.position.y;p.g.position.y=p.y+Math.sin(elapsed*.8+p.phase)*.42;p.g.rotation.y=Math.sin(elapsed*.3+p.phase)*.12});if(onGround&&standingPlatform){const p=standingPlatform,dx=player.position.x-p.g.position.x,dz=player.position.z-p.g.position.z;if(dx*dx+dz*dz<(p.r*.9)**2){player.position.y+=p.g.position.y-p.prevY;}else{onGround=false;standingPlatform=null;}}
+vents.forEach(v=>{let pulse=.7+Math.sin(elapsed*5+v.phase)*.35;v.flame.scale.set(.8*pulse,1.5*pulse,.8*pulse);v.flame.position.y=.8+.12*Math.sin(elapsed*4+v.phase)});
+shards.forEach((s,i)=>{if(s.active){s.g.rotation.y+=dt*.9;s.g.position.y=s.baseY+Math.sin(elapsed*2+i)*.16}});
+
+if(started&&!won){time=Math.max(0,90-elapsed);timeEl.textContent=Math.ceil(time);
+const islandCycleNow=Math.floor(elapsed/18),islandPhase=elapsed%18,islandTarget=islandCycleNow%platforms.length;if(islandCycleNow!==islandCycle){islandCycle=islandCycleNow;islandAwarded=-1;}targetRings.forEach((ring,i)=>{ring.visible=i===islandTarget;ring.scale.setScalar(1+.08*Math.sin(elapsed*5));});let islandStatus=islandPhase<8?'INSELWECHSEL':islandPhase<16?'ZIELINSEL AKTIV':'WECHSEL VORBEREITEN';if(islandPhase>=8&&islandPhase<16){const p=platforms[islandTarget],dx=player.position.x-p.g.position.x,dz=player.position.z-p.g.position.z;if(islandAwarded!==islandCycleNow&&dx*dx+dz*dz<Math.pow(p.r*.58,2)&&Math.abs(player.position.y-(p.g.position.y+.84))<.55){islandAwarded=islandCycleNow;islandPoints++;islandScoreEl.textContent=islandPoints;say('Inselwechsel geschafft! +1 Punkt');}}const cycle=Math.floor(elapsed/30),phase=elapsed%30;if(cycle!==riftCycle){riftCycle=cycle;const spots=[[-6,-3],[6,-4],[-5,7],[7,6],[0,-10],[12,0],[-12,0]];const spot=spots[(cycle*3+1)%spots.length];riftX=spot[0];riftZ=spot[1];rift.position.set(riftX,.5,riftZ);lastRiftHit=-1;}rift.visible=phase>=14&&phase<22;riftRing.scale.setScalar(phase<18?1+Math.sin(elapsed*8)*.08:1.4);const riftStatus=phase>=18&&phase<22?'RISS-AUSBRUCH':phase>=14&&phase<18?'RISS WARNT':'';const elementCycle=Math.floor(elapsed/10),elementPhase=elapsed%10,waterWarning=elementPhase<1.5,waterActive=elementPhase>=1.5&&elementPhase<3.5,fireWarning=elementPhase>=5&&elementPhase<6.5,fireActive=elementPhase>=6.5&&elementPhase<8.5,elementStatus=waterWarning?'WASSER LÄDT':waterActive?'WASSERSTROM AKTIV':fireWarning?'FEUER LÄDT':fireActive?'FEUERSTROM AKTIV':'ELEMENTE RUHIG';eventEl.textContent=[riftStatus,islandStatus,elementStatus].filter(Boolean).join(' · ');if(phase>=18&&phase<22&&lastRiftHit!==cycle&&Math.hypot(player.position.x-riftX,player.position.z-riftZ)<3.1&&player.position.y<2.1){lastRiftHit=cycle;respawnAtCheckpoint();say('Riss-Ausbruch! Zurück zum letzten sicheren Punkt.');}if(time===0){say('Zeit abgelaufen – erkunde weiter und probiere es erneut.');started=false;document.querySelector('#start').classList.remove('hidden');document.querySelector('.panel h1').innerHTML='VERSUCH<br>BEENDET';document.querySelector('.panel p').textContent='Die Inseln bleiben bestehen. Starte einen neuen Versuch und sammle die Energie schneller.';document.querySelector('#play').textContent='NEU STARTEN';document.querySelector('#play').onclick=()=>location.reload()}
+const forward=new THREE.Vector3(-Math.sin(camYaw),0,-Math.cos(camYaw)),right=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));let move=new THREE.Vector3();if(keys.w||keys.arrowup)move.add(forward);if(keys.s||keys.arrowdown)move.sub(forward);if(keys.d||keys.arrowright)move.add(right);if(keys.a||keys.arrowleft)move.sub(right);if(move.lengthSq()>0){move.normalize();player.position.addScaledVector(move,dt*7);player.rotation.y=Math.atan2(move.x,move.z)}
+if((keys.space||keys[' '])&&onGround){velocityY=8.5;onGround=false;standingPlatform=null;keys.space=false;keys[' ']=false}
+const previousY=player.position.y;velocityY-=20*dt;player.position.y+=velocityY*dt;
+let safe=false;if(Math.hypot(player.position.x,player.position.z)<17.5&&player.position.y<=.62){player.position.y=.62;velocityY=0;onGround=true;standingPlatform=null;safe=true;checkpoint={x:player.position.x,y:.62,z:player.position.z,platform:null};checkpointName="Hauptinsel";checkpointEl.textContent="HAUPTINSEL";}
+for(const p of platforms){const dx=player.position.x-p.g.position.x,dz=player.position.z-p.g.position.z,top=p.g.position.y+.83,inside=dx*dx+dz*dz<(p.r*.9)**2;if(inside&&previousY>=top-.22&&player.position.y<=top+.3&&velocityY<=0){player.position.y=top+.01;velocityY=0;onGround=true;standingPlatform=p;safe=true;checkpoint={x:p.g.position.x,y:top+.01,z:p.g.position.z,platform:p};checkpointName="Schwebende Insel";checkpointEl.textContent="INSEL";}}
+if(onGround&&standingPlatform){const p=standingPlatform;if(p.kind===0){const wind=new THREE.Vector3(-p.x,0,-p.z).normalize();player.position.addScaledVector(wind,dt*1.35);}else if(p.kind===1){const springCycle=Math.floor(elapsed/6),springPhase=elapsed%6;if(springPhase>3.7&&springPhase<4.35&&p.lastPulse!==springCycle){p.lastPulse=springCycle;velocityY=7.4;onGround=false;standingPlatform=null;say('Sprungquelle aktiviert! Lass dich hochtragen.');}}else if(p.kind===2){}}if(!safe&&player.position.y<-.4){respawnAtCheckpoint();say('Zurück zum letzten sicheren Punkt · '+checkpointName)}
+const rr=Math.hypot(player.position.x,player.position.z);if(rr>18){let a=Math.atan2(player.position.z,player.position.x);player.position.x=Math.cos(a)*17.5;player.position.z=Math.sin(a)*17.5}
+waterMat.emissiveIntensity=waterWarning?1.35:waterActive?2.4:.6;fireMat.emissiveIntensity=fireWarning?2.1:fireActive?2.8:1.4;const inWater=Math.abs(rr-12)<.95,inFire=Math.abs(rr-7.5)<.75,elementActive=waterActive&&inWater||fireActive&&inFire,elementKey=elementCycle*2+(fireActive?1:0);if(elementActive&&player.position.y<1.75&&lastElementHit!==elementKey){lastElementHit=elementKey;velocityY=5.1;onGround=false;standingPlatform=null;const push=new THREE.Vector3(player.position.x,0,player.position.z).normalize();player.position.addScaledVector(push,1.35);say(waterActive?'Wasserstrom! Lass dich nicht mitreißen.':'Feuerstrom! Spring aus der Flammenbahn.');}
+// The rotating arm can be avoided with a well-timed jump.
+const playerAngle=Math.atan2(player.position.z,player.position.x),sweepAngle=sweepPivot.rotation.y;let angleGap=Math.atan2(Math.sin(playerAngle-sweepAngle),Math.cos(playerAngle-sweepAngle));if(rr>2.5&&rr<10.7&&Math.abs(angleGap)<.095&&player.position.y<2.35&&elapsed-lastSweepHit>1.2){lastSweepHit=elapsed;velocityY=5.2;onGround=false;standingPlatform=null;const push=new THREE.Vector3(player.position.x,0,player.position.z).normalize();player.position.addScaledVector(push,1.15);say('Resonanz-Welle! Spring über den Lichtbalken.');}
+if(onGround&&standingPlatform){const zone=standingPlatform.kind===0?'WINDINSEL':standingPlatform.kind===1?'SPRUNGQUELLE':standingPlatform.kind===2?'ECHO-INSEL':'SCHWEBENDE INSEL';eventEl.textContent+=' · '+zone;}collect();finish();
+}
+const target=new THREE.Vector3(player.position.x,player.position.y+1.15,player.position.z);const dist=12;const offset=new THREE.Vector3(Math.sin(camYaw)*Math.cos(camPitch)*dist,Math.sin(camPitch)*dist+3,Math.cos(camYaw)*Math.cos(camPitch)*dist);camera.position.lerp(target.clone().add(offset),.09);camera.lookAt(target);
+renderer.render(scene,camera);if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)toast.classList.remove('show')}
+}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>

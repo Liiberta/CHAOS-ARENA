@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: chaos-arena-multiplayer
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: Version-2
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
