@@ -8521,7 +8521,7 @@ function updateF(f,dt,move,bot=false){const u=f.userData;if(!u.alive)return;u.co
  }
 }
 
-if(move&&move.lengthSq()>0){u.face.copy(move).normalize();if(!online||f!==player)f.position.addScaledVector(move,classes[u.kind].speed*dt)}
+if(move&&move.lengthSq()>0){if(!bot)u.face.copy(move).normalize();if(!online||f!==player)f.position.addScaledVector(move,classes[u.kind].speed*dt)}
 f.position.addScaledVector(u.vel,dt);u.vel.multiplyScalar(Math.pow(.08,dt));u.vel.y-=20*dt;f.position.y+=u.vel.y*dt;if(f.position.y<0){f.position.y=0;u.vel.y=0}
 const arenaDistance=Math.hypot(f.position.x,f.position.z);
 // Keep every fighter on the circular combat platform. The old square clamp allowed
